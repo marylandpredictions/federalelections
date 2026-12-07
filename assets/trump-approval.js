@@ -10,6 +10,7 @@
   const populationLabel = code => ({lv: 'LV', rv: 'RV', a: 'Adults', v: 'Voters'}[code] || code);
 
   let chartSeries = [];
+  let chartPolls = [];
   let chartMode = 'split';
 
   function el(tag, attrs = {}, text) {
@@ -65,10 +66,10 @@
         ? `${poll.sampleSize.toLocaleString('en-US')} ${populationLabel(poll.population)}`
         : `— ${populationLabel(poll.population)}`;
       const approve = document.createElement('td');
-      approve.className = 'is-approve';
+      approve.className = poll.approve > poll.disapprove ? 'is-approve is-leading' : 'is-approve';
       approve.textContent = fmtPct(poll.approve);
       const disapprove = document.createElement('td');
-      disapprove.className = 'is-disapprove';
+      disapprove.className = poll.disapprove > poll.approve ? 'is-disapprove is-leading' : 'is-disapprove';
       disapprove.textContent = fmtPct(poll.disapprove);
       const net = document.createElement('td');
       net.className = poll.net >= 0 ? 'is-approve' : 'is-disapprove';
@@ -106,15 +107,19 @@
 
     const width = 960;
     const height = 420;
-    const margin = {top: 18, right: 18, bottom: 42, left: 46};
+    const margin = {top: 18, right: 150, bottom: 42, left: 46};
     const innerW = width - margin.left - margin.right;
     const innerH = height - margin.top - margin.bottom;
     const xs = series.map(p => Date.parse(`${p.date}T12:00:00Z`));
     const minX = Math.min(...xs);
     const maxX = Math.max(...xs);
-    const values = mode === 'net'
-      ? series.map(p => p.net)
-      : series.flatMap(p => [p.approve, p.disapprove]);
+    const polls = chartPolls
+      .map(poll => ({...poll, t: Date.parse(`${poll.endDate}T12:00:00Z`)}))
+      .filter(poll => poll.t >= minX && poll.t <= maxX);
+    const values = (mode === 'net'
+      ? [...series.map(p => p.net), ...polls.map(p => p.net)]
+      : [...series.flatMap(p => [p.approve, p.disapprove]), ...polls.flatMap(p => [p.approve, p.disapprove])])
+      .filter(Number.isFinite);
     let minY = Math.min(...values);
     let maxY = Math.max(...values);
     if (mode === 'net') {
@@ -176,11 +181,42 @@
       }, fmtDate(series[i].date)));
     }
 
+    const dots = el('g', {class: 'poll-dots', 'aria-hidden': 'true'});
+    const maxWeight = Math.max(1e-6, ...polls.map(poll => poll.weight || 0));
+    for (const poll of polls) {
+      const r = (2.5 + 3.5 * Math.sqrt((poll.weight || 0) / maxWeight)).toFixed(2);
+      const keys = mode === 'net' ? ['net'] : ['approve', 'disapprove'];
+      for (const key of keys) {
+        const v = poll[key];
+        if (!Number.isFinite(v) || v < minY || v > maxY) continue;
+        dots.append(el('circle', {class: `poll-dot poll-dot-${key}`, cx: x(poll.t).toFixed(2), cy: y(v).toFixed(2), r}));
+      }
+    }
+    plot.append(dots);
+
+    const last = series[series.length - 1];
+    const endLabel = (key, value, name, yy) => {
+      const text = el('text', {class: `end-label end-${key}`, x: width - margin.right + 10, y: yy + 5});
+      text.append(el('tspan', {}, key === 'net' ? fmtNet(value) : fmtPct(value)));
+      text.append(el('tspan', {class: 'end-name', dx: 6}, name));
+      return text;
+    };
     if (mode === 'net') {
       plot.append(el('path', {class: 'series-net', d: line('net')}));
+      svg.append(endLabel('net', last.net, 'Net', y(last.net)));
     } else {
       plot.append(el('path', {class: 'series-approve', d: line('approve')}));
       plot.append(el('path', {class: 'series-disapprove', d: line('disapprove')}));
+      let ya = y(last.approve);
+      let yd = y(last.disapprove);
+      if (Math.abs(ya - yd) < 20) {
+        const mid = (ya + yd) / 2;
+        const sign = ya >= yd ? 1 : -1;
+        ya = mid + sign * 10;
+        yd = mid - sign * 10;
+      }
+      svg.append(endLabel('approve', last.approve, 'Approve', ya));
+      svg.append(endLabel('disapprove', last.disapprove, 'Disapprove', yd));
     }
 
     const cursor = el('line', {
@@ -297,6 +333,7 @@
       if (!response.ok) throw Error(`HTTP ${response.status}`);
       const data = await response.json();
       chartSeries = data.series || [];
+      chartPolls = data.recentPolls || [];
       setCurrent(data);
       setPollTable(data.recentPolls || []);
       updateLegend();

@@ -101,6 +101,11 @@
   function orderCandidates(candidates, options) {
     return (root.FEACandidateOrder?.orderCandidates || ((rows) => [...(rows || [])].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0))))(candidates, options);
   }
+  function partyTagHtml(candidate) {
+    const code=String(candidate?.partyCode||candidate?.party||'').toUpperCase();
+    const tag=root.FEACandidateOrder?.partyTag?.(candidate)??({D:'DEM',R:'GOP'}[code]||'IND');
+    return tag?`<span class="candidate-party-tag" data-party-tag="${tag}">${tag}</span>`:'';
+  }
   function candidateLead(candidates,total) {
     if(!(total>0)||!Array.isArray(candidates)||!candidates.length||candidates.some(c=>!Number.isFinite(c.votes)||c.votes<0))return null;
     const rows=orderCandidates(candidates,{live:true});
@@ -116,7 +121,7 @@
     const body=rows.map(c=>{
       const color=options.color?.(c);
       const swatch=/^#[0-9a-f]{6}$/i.test(color||'')?`<span class="tooltip-party-bar" style="background:${color}"></span>`:'';
-      return `<tr><td>${swatch}${esc(c.name)} <small>(${esc(c.partyCode||c.party||'O')})</small></td><td>${c.votes.toLocaleString('en-US')}</td><td>${(c.votes/snapshot.total*100).toFixed(1)}%</td></tr>`;
+      return `<tr><td>${swatch}${esc(c.name)} ${c.name==='Other candidates'?'':partyTagHtml(c)}</td><td>${c.votes.toLocaleString('en-US')}</td><td>${(c.votes/snapshot.total*100).toFixed(1)}%</td></tr>`;
     }).join('');
     const lead=candidateLead(snapshot.candidates,snapshot.total),margin=lead?(lead.margin===0?'Even':`${lead.party} +${lead.margin.toFixed(1)}`):'—';
     const context=snapshot.round==='first-choice'?'First-choice historical returns':snapshot.round==='final-ranked-choice'?'Final ranked-choice returns':'Published historical returns';
@@ -129,7 +134,7 @@
     const lead=snapshot?candidateLead(snapshot.candidates,snapshot.total):null;
     const ordered=snapshot?orderCandidates(snapshot.candidates):[];
     return `<section class="comparison-column" aria-label="${esc(heading+' '+subtitle)}"><header><strong class="comparison-year">${esc(heading)}</strong><span>${esc(subtitle)}</span>${snapshot?.total?`<small class="comparison-reporting">${snapshot.total.toLocaleString()} votes</small>`:''}</header><div class="comparison-candidates">${snapshot?ordered.map(c=>{
-      const color=theme.candidateColor(c,ordered),ink=theme.foreground(color),party=c.partyCode||c.party||'O';
+      const color=theme.candidateColor(c,ordered),ink=theme.foreground(color),party=root.FEACandidateOrder?.partyTag?.(c)??(c.partyCode||c.party||'O');
       return `<div class="comparison-candidate ${snapshot.total&&c.votes===Math.max(...ordered.map(r=>r.votes))?'is-history-leader':''}" style="--candidate-color:${color};--candidate-ink:${ink}"><small>${esc(party)}</small><strong>${esc(c.name)}</strong><b>${snapshot.total?(c.votes/snapshot.total*100).toFixed(1)+'<em>%</em>':'—'}</b><span>${snapshot.total?Number(c.votes).toLocaleString()+' votes':'—'}</span></div>`;
     }).join(''):'<div class="comparison-unavailable"><strong>—</strong><span>No verified result for these boundaries</span></div>'}</div><footer><span>Lead margin</span><strong>${lead?lead.margin===0?'Even':esc(lead.party)+' +'+lead.margin.toFixed(1):'—'}</strong></footer></section>`;
   }
@@ -265,6 +270,7 @@
     comparisonColumn,
     demographicProfile,
     orderCandidates,
+    partyTagHtml,
     candidateLead,
     historicalTooltip,
     shift,

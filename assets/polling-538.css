@@ -1,0 +1,401 @@
+/* Polling averages in the classic FiveThirtyEight interactive style:
+   white page, black headline and dek, mono-style small caps labels,
+   green approve / orange disapprove, faint poll dots behind the average. */
+
+body.polling-538 {
+  color-scheme: light;
+  --bg: #ffffff;
+  --chrome: #ffffff;
+  --paper: #ffffff;
+  --paper-2: #f4f4f4;
+  --ink: #222222;
+  --muted: #777777;
+  --line: #d9d9d9;
+  --gold: #222222;
+  --approve: #009f29;
+  --disapprove: #ff7400;
+  --rule: #222222;
+  --rule-light: #e3e3e3;
+  background: #ffffff !important;
+  color: var(--ink);
+}
+
+body.polling-538 .approval-page {
+  --approve: #009f29;
+  --disapprove: #ff7400;
+  max-width: 1020px;
+  padding-top: 40px;
+}
+
+/* Header: plain white bar with a thin rule, like the old 538 masthead. */
+body.polling-538 .site-header {
+  background: #ffffff;
+  border-bottom: 1px solid var(--rule-light);
+  box-shadow: none;
+  backdrop-filter: none;
+  color: var(--ink);
+}
+
+body.polling-538 .brand strong,
+body.polling-538 .brand small,
+body.polling-538 .site-nav a,
+body.polling-538 .site-nav summary {
+  color: var(--ink);
+}
+
+body.polling-538 .site-nav {
+  background: transparent;
+  border-color: transparent;
+}
+
+body.polling-538 .site-nav a:hover,
+body.polling-538 .site-nav summary:hover,
+body.polling-538 .site-nav a.active,
+body.polling-538 .site-nav summary.active {
+  background: transparent;
+  color: #000000;
+  text-decoration-color: #000000;
+}
+
+body.polling-538 .nav-dropdown summary::after {
+  border-color: var(--ink);
+}
+
+body.polling-538 .nav-dropdown-menu {
+  background: #ffffff;
+  border-color: var(--rule-light);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .12);
+}
+
+body.polling-538 .theme-toggle {
+  display: none;
+}
+
+/* Headline block. */
+body.polling-538 .approval-hero {
+  max-width: none;
+  margin-bottom: 8px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+body.polling-538 .approval-hero .kicker {
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+body.polling-538 .approval-hero h1 {
+  margin: 10px 0 0;
+  color: #000000;
+  background: none;
+  -webkit-text-fill-color: #000000;
+  font-size: clamp(2rem, 4.4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: 0;
+}
+
+body.polling-538 .approval-dek {
+  max-width: 680px;
+  margin: 12px 0 0;
+  color: #444444;
+  font-size: 1.08rem;
+  line-height: 1.5;
+}
+
+/* Sections are flat: no cards, just heavy top rules. */
+body.polling-538 .approval-summary,
+body.polling-538 .approval-section {
+  margin-top: 34px;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 2px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+body.polling-538 .approval-summary-heading .kicker,
+body.polling-538 .approval-section-heading .kicker,
+body.polling-538 .approval-stats dt,
+body.polling-538 .approval-asof,
+body.polling-538 .approval-meter-labels,
+body.polling-538 .approval-table thead th,
+body.polling-538 .approval-table caption,
+body.polling-538 .primary-standings-break {
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+body.polling-538 .approval-summary-heading h2,
+body.polling-538 .approval-section-heading h2,
+body.polling-538 .approval-method h2 {
+  color: #000000;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+/* Big current numbers, colored like the lines. */
+body.polling-538 .approval-stats {
+  grid-template-columns: repeat(4, minmax(0, max-content));
+  gap: 14px 46px;
+  padding: 16px 0 4px;
+}
+
+body.polling-538 .approval-stats dd {
+  color: #000000;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+body.polling-538 .approval-stats .is-approve { color: var(--approve); }
+body.polling-538 .approval-stats .is-disapprove { color: var(--disapprove); }
+
+body.polling-538 .approval-meter-track {
+  height: 8px;
+  border-radius: 0;
+  background: #eeeeee;
+}
+
+/* Toggle: underlined text tabs instead of pills. */
+body.polling-538 .approval-view-toggle {
+  gap: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+body.polling-538 .approval-view-toggle button {
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+body.polling-538 .approval-view-toggle button.is-active {
+  background: transparent;
+  border-bottom-color: #000000;
+  color: #000000;
+}
+
+body.polling-538 .approval-chart-guide,
+body.polling-538 .approval-table-guide {
+  font-size: .82rem;
+}
+
+/* Chart. */
+body.polling-538 .approval-chart .grid line {
+  stroke: #e6e6e6;
+}
+
+body.polling-538 .approval-chart .axis {
+  fill: #999999;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+body.polling-538 .approval-chart .series-approve,
+body.polling-538 .approval-chart .series-disapprove,
+body.polling-538 .approval-chart .series-net {
+  stroke-width: 3.2;
+}
+
+body.polling-538 .approval-chart .series-approve { stroke: var(--approve); }
+body.polling-538 .approval-chart .series-disapprove { stroke: var(--disapprove); }
+body.polling-538 .approval-chart .series-net { stroke: #222222; }
+body.polling-538 .approval-chart .zero-line { stroke: #999999; }
+body.polling-538 .approval-chart .cursor-line { stroke: #222222; stroke-dasharray: 2 3; }
+body.polling-538 .approval-chart .marker { fill: #ffffff; }
+body.polling-538 .approval-chart .marker-approve { stroke: var(--approve); }
+body.polling-538 .approval-chart .marker-disapprove { stroke: var(--disapprove); }
+body.polling-538 .approval-chart .marker-net { stroke: #222222; }
+
+body.polling-538 .approval-chart .poll-dot {
+  fill-opacity: .28;
+  stroke: none;
+  pointer-events: none;
+}
+
+body.polling-538 .approval-chart .poll-dot-approve { fill: var(--approve); }
+body.polling-538 .approval-chart .poll-dot-disapprove { fill: var(--disapprove); }
+body.polling-538 .approval-chart .poll-dot-net { fill: #222222; }
+
+body.polling-538 .approval-chart .end-label {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+body.polling-538 .approval-chart .end-label tspan.end-name {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+body.polling-538 .approval-chart .end-approve { fill: var(--approve); }
+body.polling-538 .approval-chart .end-disapprove { fill: var(--disapprove); }
+body.polling-538 .approval-chart .end-net { fill: #222222; }
+
+body.polling-538 .approval-tooltip {
+  border: 1px solid #cccccc;
+  border-radius: 0;
+  background: #ffffff;
+  color: #222222;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .14);
+}
+
+body.polling-538 .approval-tooltip strong {
+  color: var(--muted);
+  font-size: .7rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+body.polling-538 .approval-legend {
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+body.polling-538 .approval-legend-approve::before { background: var(--approve); }
+body.polling-538 .approval-legend-disapprove::before { background: var(--disapprove); }
+body.polling-538 .approval-legend-net::before { background: #222222; }
+
+/* Poll list: thin ruled rows, no zebra, no box. */
+body.polling-538 .approval-table-wrap {
+  border: 0;
+  border-radius: 0;
+}
+
+body.polling-538 .approval-table {
+  font-size: .92rem;
+}
+
+body.polling-538 .approval-table caption {
+  padding: 0 0 10px;
+  background: transparent;
+}
+
+body.polling-538 .approval-table thead th {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+}
+
+body.polling-538 .approval-table th,
+body.polling-538 .approval-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+body.polling-538 .approval-table tbody tr:nth-child(even) {
+  background: transparent;
+}
+
+body.polling-538 .approval-table tbody tr:hover {
+  background: #f7f7f7;
+}
+
+body.polling-538 .approval-table tbody th a {
+  color: #000000;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+body.polling-538 .approval-table tbody th a:hover {
+  text-decoration: underline;
+}
+
+/* Leading number in each poll row gets a tinted block, as on 538. */
+body.polling-538 .approval-table td.is-approve,
+body.polling-538 .approval-table td.is-disapprove {
+  font-weight: 700;
+}
+
+body.polling-538 .approval-table td.is-leading.is-approve {
+  background: color-mix(in srgb, var(--approve) 16%, #ffffff);
+}
+
+body.polling-538 .approval-table td.is-leading.is-disapprove {
+  background: color-mix(in srgb, var(--disapprove) 16%, #ffffff);
+}
+
+body.polling-538 .approval-method {
+  background: transparent;
+}
+
+body.polling-538 .approval-method p,
+body.polling-538 .approval-source {
+  color: #555555;
+}
+
+body.polling-538 .approval-page a:focus-visible,
+body.polling-538 .approval-chart:focus-visible,
+body.polling-538 .approval-view-toggle button:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 3px;
+}
+
+/* 2028 primary standings. */
+body.polling-538 .primary-standings {
+  border-top: 0;
+}
+
+body.polling-538 .primary-standings li {
+  border-bottom: 1px solid var(--rule-light);
+}
+
+body.polling-538 .primary-standings .pct {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+body.polling-538 .primary-standings-toggle {
+  border: 1px solid #222222;
+  border-radius: 0;
+  background: #ffffff;
+  color: #222222;
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+body.polling-538 .primary-standings-toggle:hover {
+  background: #222222;
+  color: #ffffff;
+}
+
+body.polling-538 .approval-chart [class^="series-c"] { stroke-width: 3; }
+body.polling-538 .approval-chart .series-c0 { stroke: #4d7cff; }
+body.polling-538 .approval-chart .series-c1 { stroke: #e35d7a; }
+body.polling-538 .approval-chart .series-c2 { stroke: #12a454; }
+body.polling-538 .approval-chart .series-c3 { stroke: #d4a017; }
+body.polling-538 .approval-chart .series-c4 { stroke: #8b5cf6; }
+body.polling-538 .approval-chart .series-c5 { stroke: #0f9aa8; }
+body.polling-538 .approval-chart .series-c6 { stroke: #f97316; }
+body.polling-538 .approval-chart .series-c7 { stroke: #64748b; }
+
+body.polling-538 .result-chip .result-name {
+  color: #555555;
+}
+
+@media (max-width: 720px) {
+  body.polling-538 .approval-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}

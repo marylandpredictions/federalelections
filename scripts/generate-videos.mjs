@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 
 const CHANNEL_ID = "UCNFTZPs_CNhoCRCr5u441YA";
 const CHANNEL_URL = "https://www.youtube.com/@FedElections";
@@ -97,8 +97,7 @@ async function main() {
   const upcomingLivestream = livestreams.find((video) => video.status === "upcoming") || null;
   const latestLivestream = livestreams.find((video) => video.status === "replay" || video.status === "live") || null;
 
-  const payload = {
-    generatedAt: new Date().toISOString(),
+  const content = {
     channelId: CHANNEL_ID,
     channelUrl: CHANNEL_URL,
     upcomingLivestream,
@@ -106,6 +105,19 @@ async function main() {
     latestUploads: uploads
   };
 
+  let previous = null;
+  try {
+    previous = JSON.parse(await readFile("data/videos.json", "utf8"));
+  } catch {}
+  if (previous) {
+    const { generatedAt, ...previousContent } = previous;
+    if (JSON.stringify(previousContent) === JSON.stringify(content)) {
+      console.log("YouTube videos unchanged; data/videos.json left as is");
+      return;
+    }
+  }
+
+  const payload = { generatedAt: new Date().toISOString(), ...content };
   await writeFile("data/videos.json", `${JSON.stringify(payload, null, 2)}\n`);
   console.log(`Wrote data/videos.json with ${uploads.length} public uploads`);
 }

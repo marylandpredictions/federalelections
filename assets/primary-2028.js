@@ -244,7 +244,7 @@
 
     const width = 960;
     const height = 420;
-    const margin = {top: 18, right: 18, bottom: 42, left: 46};
+    const margin = {top: 18, right: 180, bottom: 42, left: 46};
     const innerW = width - margin.left - margin.right;
     const innerH = height - margin.top - margin.bottom;
     const xs = series.map(p => Date.parse(`${p.date}T12:00:00Z`));
@@ -299,6 +299,21 @@
       });
       if (d) plot.append(el('path', {class: `series-c${index % 8}`, d}));
     });
+
+    const endLabels = ids.slice(0, 5).map((id, index) => {
+      const point = [...series].reverse().find(p => (p.candidates || []).some(c => c.id === id && Number.isFinite(c.pct)));
+      const pct = point?.candidates.find(c => c.id === id)?.pct;
+      return Number.isFinite(pct) ? {index, pct, name: shortName(names[id] || id), yy: y(pct)} : null;
+    }).filter(Boolean).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < endLabels.length; i++) {
+      endLabels[i].yy = Math.max(endLabels[i].yy, endLabels[i - 1].yy + 18);
+    }
+    for (const label of endLabels) {
+      const text = el('text', {class: 'end-label', x: width - margin.right + 10, y: label.yy + 5, fill: COLORS[label.index % COLORS.length]});
+      text.append(el('tspan', {}, fmtPct(label.pct)));
+      text.append(el('tspan', {class: 'end-name', dx: 6}, label.name));
+      svg.append(text);
+    }
 
     const cursor = el('line', {
       class: 'cursor-line',

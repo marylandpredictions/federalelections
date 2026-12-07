@@ -7,6 +7,14 @@
     return String(candidate?.partyCode || candidate?.party || "").trim().toUpperCase() || "O";
   }
 
+  const PARTY_TAGS = { D: "DEM", R: "GOP", L: "LIB", G: "GRN", GRN: "GRN", LIB: "LIB" };
+
+  // Short party tag shown beside a candidate name. Write-in totals are not candidates.
+  function partyTag(candidate) {
+    if (/^(total\s+)?write-?ins?$/i.test(String(candidate?.name || "").trim())) return "";
+    return PARTY_TAGS[partyCode(candidate)] || "IND";
+  }
+
   function nameKey(candidate) {
     return String(candidate?.name || "").trim();
   }
@@ -53,6 +61,7 @@
 
   const api = {
     partyCode,
+    partyTag,
     hasReportedVotes,
     compareCandidates,
     orderCandidates,

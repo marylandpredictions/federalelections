@@ -44,3 +44,15 @@ test('Results UI re-exports orderCandidates', () => {
     ['A', 'B']
   );
 });
+
+test('Party tags read GOP / DEM / IND beside candidate names', () => {
+  const require = createRequire(import.meta.url);
+  const {partyTag} = require('../../assets/candidate-order.js');
+  assert.equal(partyTag({name: 'Paul LePage', partyCode: 'R'}), 'GOP');
+  assert.equal(partyTag({name: 'Matthew Dunlap', party: 'Democratic'}), 'DEM');
+  assert.equal(partyTag({name: 'Bill Hill', partyCode: 'NP'}), 'IND');
+  assert.equal(partyTag({name: 'Jim McDermott', partyCode: 'L'}), 'LIB');
+  assert.equal(partyTag({name: 'Total Write-ins', partyCode: 'O'}), '');
+  const ui = require('../../assets/results-ui.js');
+  assert.equal(ui.partyTagHtml({name: 'A', partyCode: 'R'}), '<span class="candidate-party-tag" data-party-tag="GOP">GOP</span>');
+});

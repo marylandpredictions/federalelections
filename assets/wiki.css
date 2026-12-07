@@ -1,4 +1,23 @@
 @import url("https://fonts.googleapis.com/css2?family=Roboto:wght@700;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..900;1,9..40,300..900&family=Unbounded:wght@500..900&display=swap");
+
+/* Joyride 2.0 (Type Juice) is a licensed font. Place the webfont files in
+   assets/fonts/ under these names; until then titles fall back to Unbounded. */
+@font-face {
+  font-family: "Joyride";
+  src: local("Joyride Std"), local("JoyrideStd"), url("fonts/Joyride-Std.woff2") format("woff2"), url("fonts/Joyride-Std.otf") format("opentype");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Joyride";
+  src: local("Joyride Std Italic"), local("JoyrideStd-Italic"), url("fonts/Joyride-Std-Italic.woff2") format("woff2"), url("fonts/Joyride-Std-Italic.otf") format("opentype");
+  font-weight: 100 1000;
+  font-style: italic;
+  font-display: swap;
+}
 
 @font-face {
   font-family: "Telegraf";
@@ -469,6 +488,24 @@ button {
   transform: translateY(-1px);
   box-shadow: none;
   filter: none;
+  text-decoration-color: #C6D2FF;
+}
+
+.site-header a,
+.site-header button,
+.site-header summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.site-header a:focus,
+.site-header button:focus,
+.site-header summary:focus {
+  outline: none;
+}
+
+.site-nav a:focus-visible,
+.site-nav summary:focus-visible {
+  color: var(--ink);
   text-decoration-color: #C6D2FF;
 }
 
@@ -1805,8 +1842,7 @@ button {
 }
 
 .theme-toggle:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--ink) 55%, transparent);
-  outline-offset: 3px;
+  border-color: var(--ink);
 }
 
 .theme-icon {
@@ -9655,4 +9691,24 @@ body {
 @media (max-width: 360px) {
   .site-nav { gap: 0; }
   .site-nav > a, .site-nav > .nav-dropdown > summary { padding-inline: 4px; font-size: .74rem; }
+}
+
+/* Sitewide type: Joyride 2.0 for titles, DM Sans for everything else. */
+:root {
+  --font-display: "Joyride", "Unbounded", "DM Sans", "Segoe UI", Arial, sans-serif;
+  --font-body: "DM Sans", "Segoe UI", Arial, sans-serif;
+}
+
+body,
+body * {
+  font-family: var(--font-body) !important;
+}
+
+body :is(h1, h2, h3, .brand strong) {
+  font-family: var(--font-display) !important;
+  letter-spacing: 0;
+}
+
+body :is(code, pre, kbd, samp) {
+  font-family: ui-monospace, Consolas, "Courier New", monospace !important;
 }

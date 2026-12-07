@@ -1422,3 +1422,15 @@ body.results-board {
     right: calc(var(--desk-panel-width, 370px) + 32px);
   }
 }
+
+/* Site chrome above the board. The board fills the remaining viewport. */
+html body.results-board.has-site-header { display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh; }
+html body.results-board.has-site-header.has-status-rail { grid-template-rows:auto minmax(0,1fr) var(--feed-rail-height); }
+.results-board.has-site-header > .site-header { position:relative;inset:auto;z-index:1000;padding:8px clamp(14px,3vw,44px); }
+.results-board.has-site-header > .site-header .brand-mark { height:34px; }
+.results-board.has-site-header .election-night-page { width:100%;height:100%; }
+
+.candidate-party-tag { display:inline-block;margin-left:4px;padding:2px 4px;border-radius:3px;background:var(--party-o,#7b8798);color:#fff;font:800 9px/1 "Telegraf","Segoe UI",Arial,sans-serif;letter-spacing:.06em;vertical-align:middle;white-space:nowrap; }
+.candidate-party-tag[data-party-tag="DEM"] { background:var(--party-d,#1687e8); }
+.candidate-party-tag[data-party-tag="GOP"] { background:var(--party-r,#df2e38); }
+.candidate-party-tag[data-party-tag="IND"] { background:var(--party-i,#9867e8); }
