@@ -10,7 +10,7 @@
   let heartbeat,watchdog,lastReceiver=0,lastHeard=Date.now(),channel,observer,timer=0,last='',sequence=0,pending,frame=0,received=0;
   function feedback(text){let p=document.getElementById('clean-display-feedback');if(!p){p=document.createElement('p');p.id='clean-display-feedback';p.setAttribute('role','status');document.getElementById('board-menu')?.append(p);}p.textContent=text;}
   function scrub(tree){
-    tree.querySelectorAll('script,iframe,object,embed,base,meta,link,style,dialog,#board-menu,.desk-appearance,#clean-display-feedback').forEach(n=>n.remove());
+    tree.querySelectorAll('script,iframe,object,embed,base,meta,link,style,dialog,#board-menu,.desk-appearance,#clean-display-feedback,.site-header').forEach(n=>n.remove());
     for(const n of tree.querySelectorAll('*'))for(const a of [...n.attributes]){
       if(/^on/i.test(a.name)||['srcdoc','autofocus','contenteditable'].includes(a.name))n.removeAttribute(a.name);
       if(['href','src','xlink:href','action','formaction'].includes(a.name)&&!a.value.startsWith('#')){
@@ -27,7 +27,7 @@
     scrub(copy);
     const html=copy.innerHTML;if(html.length>MAX_BYTES){feedback('This view is too large to send. Close extra detail and try again.');return;}
     const styles=[...document.querySelectorAll('link[rel="stylesheet"]')].map(n=>new URL(n.href,location.href)).filter(u=>u.origin===location.origin&&u.pathname.startsWith('/assets/')).map(u=>u.href);
-    const data={html,bodyClass:document.body.className,bodyStyle:document.body.getAttribute('style')||'',presentation:document.body.dataset.presentation||'',theme:document.documentElement.dataset.theme||'',styles};
+    const data={html,bodyClass:document.body.className.replace(/\bhas-site-header\b/g,'').trim(),bodyStyle:document.body.getAttribute('style')||'',presentation:document.body.dataset.presentation||'',theme:document.documentElement.dataset.theme||'',styles};
     const signature=JSON.stringify(data);if(signature===last)return;last=signature;
     channel.postMessage({...data,type:'frame',sequence:++sequence});
   }

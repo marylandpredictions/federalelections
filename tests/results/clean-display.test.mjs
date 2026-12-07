@@ -13,6 +13,8 @@ test('Clean display is isolated from feed polling and local preferences; page in
  assert.doesNotMatch(code,/fetch\(|localStorage|sessionStorage|\/api\//);
  assert.match(code,/x.sequence<=received/);assert.match(code,/pending=x/);assert.match(code,/setTimeout\(capture,350\)/);
  assert.match(code,/script,iframe,object,embed/);assert.match(code,/observer\?\.disconnect/);
+ assert.match(code,/\.site-header'\)\.forEach|,\.site-header'/);assert.match(code,/replace\(\/\\bhas-site-header\\b\/g/);
+ assert.match(readFileSync('assets/clean-display.css','utf8'),/html\[data-clean-display\] \.site-header \{\s*display:none/);
  for(const page of ['features/map-maker/2026.html','features/map-maker/2027.html','features/map-maker/2028.html','results.html','election-night.html'])assert.equal((readFileSync(page,'utf8').match(/src="\/assets\/clean-display.js/g)||[]).length,1);
  assert.match(readFileSync('features/map-maker.html','utf8'),/features\/map-maker\/2028/);
 });

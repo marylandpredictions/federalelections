@@ -2,6 +2,7 @@
 html[data-clean-display],html[data-clean-display] body { margin:0!important;width:100%;height:100dvh!important;overflow:hidden!important; }
 #clean-display-wait { position:fixed;inset:35% 10% auto;text-align:center;color:#e7eefb;font:24px system-ui; }
 html[data-clean-display] body { background:var(--board-bg,#1c2c44); }
+html[data-clean-display] .site-header { display:none!important; }
 #clean-display-content { display:contents; }
 html[data-clean-display] :is(.board-overflow,#board-menu,.maker-tools,.maker-draw-button,#maker-draw-tools,.prediction-map-controls,.election-map-controls,#maker-county-reset,#maker-status,#night-controls,#night-drawer,#night-calls,#desk-map-legend,#desk-race-index,.focus-resize-handle,.focused-close,.sheet-toggle,.desk-panel-tools,.maker-detail-actions,.maker-rating-control,#maker-county-apply,.prediction-map-tooltip,.election-map-tooltip,.map-tooltip,.desk-tabs,.comparison-rail,.county-focus-band button) { display:none!important; }
 html[data-clean-display] .map-maker .maker-workspace,
