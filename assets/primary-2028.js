@@ -77,7 +77,7 @@
     const enopDd = document.createElement('dd');
     enopDd.textContent = Number.isFinite(block.current?.enop)
       ? Number(block.current.enop).toFixed(2)
-      : '—';
+      : 'n/a';
     enopWrap.append(enopDt, enopDd);
     host.append(enopWrap);
   }
@@ -183,12 +183,12 @@
       const dates = document.createElement('td');
       dates.textContent = poll.startDate === poll.endDate
         ? fmtDate(poll.endDate)
-        : `${fmtDate(poll.startDate)} – ${fmtDate(poll.endDate)}`;
+        : `${fmtDate(poll.startDate)} to ${fmtDate(poll.endDate)}`;
 
       const sample = document.createElement('td');
       sample.textContent = poll.sampleSize
         ? `${poll.sampleSize.toLocaleString('en-US')} ${populationLabel(poll.population)}`
-        : `— ${populationLabel(poll.population)}`;
+        : populationLabel(poll.population) || 'n/a';
 
       const results = document.createElement('td');
       results.className = 'results';

@@ -32,7 +32,7 @@
     disapprove.className = 'is-disapprove';
     net.textContent = fmtNet(current.net);
     net.className = current.net >= 0 ? 'is-approve' : 'is-disapprove';
-    $('approval-enop').textContent = Number.isFinite(current.enop) ? current.enop.toFixed(2) : '—';
+    $('approval-enop').textContent = Number.isFinite(current.enop) ? current.enop.toFixed(2) : 'n/a';
     const total = current.approve + current.disapprove;
     const approveShare = total > 0 ? (100 * current.approve) / total : 50;
     $('approval-meter-approve').style.width = `${approveShare}%`;
@@ -60,11 +60,11 @@
       const dates = document.createElement('td');
       dates.textContent = poll.startDate === poll.endDate
         ? fmtDate(poll.endDate)
-        : `${fmtDate(poll.startDate)} – ${fmtDate(poll.endDate)}`;
+        : `${fmtDate(poll.startDate)} to ${fmtDate(poll.endDate)}`;
       const sample = document.createElement('td');
       sample.textContent = poll.sampleSize
         ? `${poll.sampleSize.toLocaleString('en-US')} ${populationLabel(poll.population)}`
-        : `— ${populationLabel(poll.population)}`;
+        : populationLabel(poll.population) || 'n/a';
       const approve = document.createElement('td');
       approve.className = poll.approve > poll.disapprove ? 'is-approve is-leading' : 'is-approve';
       approve.textContent = fmtPct(poll.approve);
