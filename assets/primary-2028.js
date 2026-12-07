@@ -284,6 +284,29 @@
       }, fmtDate(series[i].date)));
     }
 
+    // Poll dots sit under the lines: one dot per poll per charted candidate,
+    // colored like the candidate and sized by the poll's weight.
+    const polls = (block.recentPolls || [])
+      .map(poll => ({...poll, t: Date.parse(`${poll.endDate}T12:00:00Z`)}))
+      .filter(poll => poll.t >= minX && poll.t <= maxX);
+    const maxWeight = Math.max(1e-6, ...polls.map(poll => poll.weight || 0));
+    const dots = el('g', {class: 'poll-dots', 'aria-hidden': 'true'});
+    ids.forEach((id, index) => {
+      for (const poll of polls) {
+        const hit = (poll.answers || []).find(a => a.id === id);
+        if (!hit || !Number.isFinite(hit.pct) || hit.pct < minY || hit.pct > maxY) continue;
+        const r = (2.5 + 3.5 * Math.sqrt((poll.weight || 0) / maxWeight)).toFixed(2);
+        dots.append(el('circle', {
+          class: 'poll-dot',
+          cx: x(poll.t).toFixed(2),
+          cy: y(hit.pct).toFixed(2),
+          r,
+          style: `fill: ${COLORS[index % COLORS.length]}`,
+        }));
+      }
+    });
+    plot.append(dots);
+
     ids.forEach((id, index) => {
       let d = '';
       let drawing = false;

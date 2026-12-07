@@ -7,8 +7,8 @@
 <script src="/assets/theme.js?v=20261030-features2"></script>
 <link rel="stylesheet" href="/assets/wiki.css?v=20261206-type1">
 <link rel="stylesheet" href="/assets/trump-approval.css?v=20261113-approval9">
-<link rel="stylesheet" href="/assets/polling-538.css?v=20261206-538b">
-<script defer src="/assets/trump-approval.js?v=20261206-538b"></script>
+<link rel="stylesheet" href="/assets/polling-538.css?v=20261206-538c">
+<script defer src="/assets/trump-approval.js?v=20261206-538c"></script>
 </head><body class="polling-538">
 <header class="site-header">
     <a class="brand" href="/">
@@ -30,6 +30,29 @@
   <h1>How popular is Donald Trump?</h1>
   <p class="approval-dek">An average of Trump’s job approval polls. A pollster’s weight depends on its latest poll, so a firm that polls often cannot dominate the line.</p>
 </header>
+
+<section class="approval-section" aria-labelledby="approval-chart-title">
+  <div class="approval-section-heading">
+    <div>
+      <p class="kicker">Trend</p>
+      <h2 id="approval-chart-title">Approval over time</h2>
+    </div>
+    <div class="approval-view-toggle" role="group" aria-label="Chart series">
+      <button type="button" id="approval-view-split" class="is-active" aria-pressed="true">Approve / disapprove</button>
+      <button type="button" id="approval-view-net" aria-pressed="false">Net approval</button>
+    </div>
+  </div>
+  <p id="approval-chart-guide" class="approval-chart-guide">Hover or focus for each day.</p>
+  <div id="approval-chart" class="approval-chart" aria-busy="true">Loading chart…</div>
+  <aside id="approval-tooltip" class="approval-tooltip" role="tooltip" hidden>
+    <strong id="approval-tooltip-date"></strong>
+    <p id="approval-tooltip-values"></p>
+  </aside>
+  <div id="approval-legend" class="approval-legend" aria-label="Series legend">
+    <span class="approval-legend-approve">Approve</span>
+    <span class="approval-legend-disapprove">Disapprove</span>
+  </div>
+</section>
 
 <section class="approval-summary" aria-labelledby="approval-current-title">
   <div class="approval-summary-heading">
@@ -54,28 +77,7 @@
   </div>
 </section>
 
-<section class="approval-section" aria-labelledby="approval-chart-title">
-  <div class="approval-section-heading">
-    <div>
-      <p class="kicker">Trend</p>
-      <h2 id="approval-chart-title">Approval over time</h2>
-    </div>
-    <div class="approval-view-toggle" role="group" aria-label="Chart series">
-      <button type="button" id="approval-view-split" class="is-active" aria-pressed="true">Approve / disapprove</button>
-      <button type="button" id="approval-view-net" aria-pressed="false">Net approval</button>
-    </div>
-  </div>
-  <p id="approval-chart-guide" class="approval-chart-guide">Hover or focus for each day.</p>
-  <div id="approval-chart" class="approval-chart" aria-busy="true">Loading chart…</div>
-  <aside id="approval-tooltip" class="approval-tooltip" role="tooltip" hidden>
-    <strong id="approval-tooltip-date"></strong>
-    <p id="approval-tooltip-values"></p>
-  </aside>
-  <div id="approval-legend" class="approval-legend" aria-label="Series legend">
-    <span class="approval-legend-approve">Approve</span>
-    <span class="approval-legend-disapprove">Disapprove</span>
-  </div>
-</section>
+
 
 <section class="approval-section" aria-labelledby="approval-table-title">
   <div class="approval-section-heading">

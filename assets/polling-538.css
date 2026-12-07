@@ -124,16 +124,23 @@ body.polling-538 .approval-method h2 {
   letter-spacing: 0;
 }
 
-/* Big current numbers, colored like the lines. */
+/* Current numbers sit below the chart, each value next to its option name. */
 body.polling-538 .approval-stats {
-  grid-template-columns: repeat(4, minmax(0, max-content));
-  gap: 14px 46px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
   padding: 16px 0 4px;
+}
+
+body.polling-538 .approval-stats > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
 
 body.polling-538 .approval-stats dd {
   color: var(--ink);
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-size: clamp(1.3rem, 2.6vw, 1.9rem);
   font-weight: 800;
   line-height: 1;
 }
@@ -197,7 +204,6 @@ body.polling-538 .approval-chart .series-net {
 
 body.polling-538 .approval-chart .series-approve { stroke: var(--approve); }
 body.polling-538 .approval-chart .series-disapprove { stroke: var(--disapprove); }
-body.polling-538 .approval-chart .series-net { stroke: var(--ink); }
 body.polling-538 .approval-chart .zero-line { stroke: var(--muted); }
 body.polling-538 .approval-chart .cursor-line { stroke: var(--ink); stroke-dasharray: 2 3; }
 body.polling-538 .approval-chart .marker { fill: var(--paper); }
@@ -230,8 +236,6 @@ body.polling-538 .approval-chart .end-label tspan.end-name {
 
 body.polling-538 .approval-chart .end-approve { fill: var(--approve); }
 body.polling-538 .approval-chart .end-disapprove { fill: var(--disapprove); }
-body.polling-538 .approval-chart .end-net { fill: var(--ink); }
-
 body.polling-538 .approval-tooltip {
   border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
   border-radius: 0;
@@ -256,7 +260,9 @@ body.polling-538 .approval-legend {
 
 body.polling-538 .approval-legend-approve::before { background: var(--approve); }
 body.polling-538 .approval-legend-disapprove::before { background: var(--disapprove); }
-body.polling-538 .approval-legend-net::before { background: var(--ink); }
+body.polling-538 .approval-legend-net::before {
+  background: linear-gradient(to right, var(--disapprove), var(--ink) 50%, var(--approve));
+}
 
 /* Poll list: thin ruled rows, no zebra, no box. */
 body.polling-538 .approval-table-wrap {

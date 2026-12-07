@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="/assets/wiki.css?v=20261206-type1">
 <link rel="stylesheet" href="/assets/trump-approval.css?v=20261113-primary8">
 <link rel="stylesheet" href="/assets/primary-2028.css?v=20261113-primary8">
-<link rel="stylesheet" href="/assets/polling-538.css?v=20261206-538b">
-<script defer src="/assets/primary-2028.js?v=20261206-538b"></script>
+<link rel="stylesheet" href="/assets/polling-538.css?v=20261206-538c">
+<script defer src="/assets/primary-2028.js?v=20261206-538c"></script>
 </head><body class="polling-538">
 <header class="site-header">
     <a class="brand" href="/">
@@ -32,6 +32,23 @@
   <p class="approval-dek">Averages of national primary polls for both parties. Each candidate’s line uses only the polls that tested that candidate. A pollster’s weight depends on its latest poll, so frequent pollsters don’t dominate.</p>
 </header>
 
+<section class="approval-section" aria-labelledby="primary-chart-title">
+  <div class="approval-section-heading">
+    <div>
+      <p class="kicker">Trend</p>
+      <h2 id="primary-chart-title">Support over time</h2>
+    </div>
+    <div class="approval-view-toggle" id="primary-party-toggle" role="group" aria-label="Party"></div>
+  </div>
+  <p id="primary-chart-guide" class="approval-chart-guide">Hover or focus for each day.</p>
+  <div id="primary-chart" class="approval-chart" aria-busy="true">Loading chart…</div>
+  <aside id="primary-tooltip" class="approval-tooltip" role="tooltip" hidden>
+    <strong id="primary-tooltip-date"></strong>
+    <p id="primary-tooltip-values"></p>
+  </aside>
+  <div id="primary-legend" class="approval-legend" aria-label="Candidate legend"></div>
+</section>
+
 <section class="approval-summary" aria-labelledby="primary-current-title">
   <div class="approval-summary-heading">
     <div>
@@ -49,22 +66,7 @@
   <button type="button" id="primary-standings-toggle" class="primary-standings-toggle" hidden>Show all</button>
 </section>
 
-<section class="approval-section" aria-labelledby="primary-chart-title">
-  <div class="approval-section-heading">
-    <div>
-      <p class="kicker">Trend</p>
-      <h2 id="primary-chart-title">Support over time</h2>
-    </div>
-    <div class="approval-view-toggle" id="primary-party-toggle" role="group" aria-label="Party"></div>
-  </div>
-  <p id="primary-chart-guide" class="approval-chart-guide">Hover or focus for each day.</p>
-  <div id="primary-chart" class="approval-chart" aria-busy="true">Loading chart…</div>
-  <aside id="primary-tooltip" class="approval-tooltip" role="tooltip" hidden>
-    <strong id="primary-tooltip-date"></strong>
-    <p id="primary-tooltip-values"></p>
-  </aside>
-  <div id="primary-legend" class="approval-legend" aria-label="Candidate legend"></div>
-</section>
+
 
 <section class="approval-section" aria-labelledby="primary-table-title">
   <div class="approval-section-heading">

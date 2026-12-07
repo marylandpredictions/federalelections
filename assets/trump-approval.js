@@ -13,6 +13,34 @@
   let chartPolls = [];
   let chartMode = 'split';
 
+  // Net colors scale with size: 0 stays the plain text color, and the color
+  // moves toward green (positive) or orange (negative) as the net grows.
+  const NET_SCALE = 30;
+  function netColor(value) {
+    const v = Number(value);
+    if (!Number.isFinite(v)) return 'var(--ink)';
+    const share = Math.min(100, (Math.abs(v) / NET_SCALE) * 100);
+    const tone = v >= 0 ? 'var(--approve)' : 'var(--disapprove)';
+    return `color-mix(in srgb, ${tone} ${share.toFixed(1)}%, var(--ink))`;
+  }
+
+  // Vertical gradient for the net line: top of the plot is the highest value.
+  function netGradient(y, minY, maxY) {
+    const defs = el('defs');
+    const grad = el('linearGradient', {
+      id: 'approval-net-gradient',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0, x2: 0, y1: y(maxY), y2: y(minY),
+    });
+    const steps = 8;
+    for (let i = 0; i <= steps; i++) {
+      const value = maxY - ((maxY - minY) * i) / steps;
+      grad.append(el('stop', {offset: `${(i / steps) * 100}%`, style: `stop-color: ${netColor(value)}`}));
+    }
+    defs.append(grad);
+    return defs;
+  }
+
   function el(tag, attrs = {}, text) {
     const node = document.createElementNS(svgNS, tag);
     for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
@@ -32,6 +60,7 @@
     disapprove.className = 'is-disapprove';
     net.textContent = fmtNet(current.net);
     net.className = current.net >= 0 ? 'is-approve' : 'is-disapprove';
+    net.style.color = netColor(current.net);
     $('approval-enop').textContent = Number.isFinite(current.enop) ? current.enop.toFixed(2) : 'n/a';
     const total = current.approve + current.disapprove;
     const approveShare = total > 0 ? (100 * current.approve) / total : 50;
@@ -73,6 +102,7 @@
       disapprove.textContent = fmtPct(poll.disapprove);
       const net = document.createElement('td');
       net.className = poll.net >= 0 ? 'is-approve' : 'is-disapprove';
+      net.style.color = netColor(poll.net);
       net.textContent = fmtNet(poll.net);
       const weight = document.createElement('td');
       weight.textContent = poll.weight.toFixed(2);
@@ -189,7 +219,9 @@
       for (const key of keys) {
         const v = poll[key];
         if (!Number.isFinite(v) || v < minY || v > maxY) continue;
-        dots.append(el('circle', {class: `poll-dot poll-dot-${key}`, cx: x(poll.t).toFixed(2), cy: y(v).toFixed(2), r}));
+        const attrs = {class: `poll-dot poll-dot-${key}`, cx: x(poll.t).toFixed(2), cy: y(v).toFixed(2), r};
+        if (mode === 'net') attrs.style = `fill: ${netColor(poll.net)}`;
+        dots.append(el('circle', attrs));
       }
     }
     plot.append(dots);
@@ -202,8 +234,11 @@
       return text;
     };
     if (mode === 'net') {
-      plot.append(el('path', {class: 'series-net', d: line('net')}));
-      svg.append(endLabel('net', last.net, 'Net', y(last.net)));
+      svg.append(netGradient(y, minY, maxY));
+      plot.append(el('path', {class: 'series-net', d: line('net'), style: 'stroke: url(#approval-net-gradient)'}));
+      const netLabel = endLabel('net', last.net, 'Net', y(last.net));
+      netLabel.setAttribute('style', `fill: ${netColor(last.net)}`);
+      svg.append(netLabel);
     } else {
       plot.append(el('path', {class: 'series-approve', d: line('approve')}));
       plot.append(el('path', {class: 'series-disapprove', d: line('disapprove')}));
@@ -248,10 +283,11 @@
       if (mode === 'net') {
         const netClass = point.net >= 0 ? 'is-approve' : 'is-disapprove';
         tipValues.innerHTML =
-          `<span class="tip-net ${netClass}">Net ${fmtNet(point.net)}</span>`;
+          `<span class="tip-net ${netClass}" style="color: ${netColor(point.net)}">Net ${fmtNet(point.net)}</span>`;
         markerNet.setAttribute('visibility', 'visible');
         markerNet.setAttribute('cx', xx);
         markerNet.setAttribute('cy', y(point.net));
+        markerNet.setAttribute('style', `stroke: ${netColor(point.net)}`);
         markerApprove.setAttribute('visibility', 'hidden');
         markerDisapprove.setAttribute('visibility', 'hidden');
       } else {
