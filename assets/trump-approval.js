@@ -214,7 +214,7 @@
     const dots = el('g', {class: 'poll-dots', 'aria-hidden': 'true'});
     const maxWeight = Math.max(1e-6, ...polls.map(poll => poll.weight || 0));
     for (const poll of polls) {
-      const r = (2.5 + 3.5 * Math.sqrt((poll.weight || 0) / maxWeight)).toFixed(2);
+      const r = (1.8 + 3 * Math.sqrt((poll.weight || 0) / maxWeight)).toFixed(2);
       const keys = mode === 'net' ? ['net'] : ['approve', 'disapprove'];
       for (const key of keys) {
         const v = poll[key];
@@ -363,13 +363,19 @@
   async function boot() {
     bindToggle();
     try {
-      const response = await fetch('/data/polling/trump-approval.json?v=20261108-5', {
+      const response = await fetch('/data/polling/trump-approval.json?v=20261206-6', {
         signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) throw Error(`HTTP ${response.status}`);
       const data = await response.json();
       chartSeries = data.series || [];
-      chartPolls = data.recentPolls || [];
+      // pollHistory rows are [endDate, approve, disapprove, dotWeight] for every poll,
+      // so dots cover the whole chart. Older data files only have recentPolls.
+      chartPolls = Array.isArray(data.pollHistory)
+        ? data.pollHistory.map(([endDate, approve, disapprove, weight]) => ({
+          endDate, approve, disapprove, net: approve - disapprove, weight,
+        }))
+        : (data.recentPolls || []);
       setCurrent(data);
       setPollTable(data.recentPolls || []);
       updateLegend();

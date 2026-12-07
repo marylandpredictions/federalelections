@@ -60,7 +60,9 @@ test('soft decay keeps more than a short hard window', () => {
 
 test('builds packaged release JSON shape without thin-end spikes', () => {
   const release = buildTrumpApproval(sample, {asOf: '2026-09-30'});
-  assert.equal(release.schemaVersion, 3);
+  assert.equal(release.schemaVersion, 4);
+  assert.ok(release.pollHistory.length > 0);
+  assert.equal(release.pollHistory[0].length, 4);
   assert.equal(release.subject, 'Donald Trump');
   assert.equal(release.asOf, '2026-09-30');
   assert.ok(release.current.pollCount >= 8);

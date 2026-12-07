@@ -1,7 +1,25 @@
 (() => {
   const $ = id => document.getElementById(id);
   const svgNS = 'http://www.w3.org/2000/svg';
-  const COLORS = ['#4d7cff', '#e35d7a', '#12a454', '#d4a017', '#8b5cf6', '#0f9aa8', '#f97316', '#64748b'];
+  // Every candidate gets one color, used for the line, dots, labels, bar, and list.
+  // The first PALETTE_SIZE colors are CSS variables (--series-N in primary-2028.css,
+  // with light and dark values). Extra candidates get generated hues.
+  const PALETTE_SIZE = 13;
+  let colorIndex = new Map();
+  const seriesColor = index => index < PALETTE_SIZE
+    ? `var(--series-${index})`
+    : `hsl(${Math.round((index * 137.508) % 360)} 62% 50%)`;
+  const colorOf = id => seriesColor(colorIndex.get(id) ?? 0);
+  function assignColors(block) {
+    colorIndex = new Map();
+    const add = list => {
+      for (const c of list || []) if (!colorIndex.has(c.id)) colorIndex.set(c.id, colorIndex.size);
+    };
+    add(block.current?.field);
+    add(block.current?.candidates);
+    add(block.current?.expanded);
+    for (const point of block.series || []) add(point.candidates);
+  }
   const fmtPct = value => `${Number(value).toFixed(1)}%`;
   const fmtDate = iso => {
     const d = new Date(`${iso}T12:00:00Z`);
@@ -12,7 +30,7 @@
   const shortName = name => {
     const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
     if (parts.length <= 1) return name;
-    if (parts[0] === 'JB' || parts[0] === 'AOC' || parts[0] === 'RFK') {
+    if (parts[0] === 'AOC' || parts[0] === 'RFK') {
       return NAME_SUFFIX.test(parts.at(-1)) ? parts.join(' ') : parts[0];
     }
     if (NAME_SUFFIX.test(parts.at(-1)) && parts.length >= 2) {
@@ -91,31 +109,25 @@
       ? block.current.field
       : (block.current?.candidates || []);
     const top = candidates.slice(0, 4);
-    const topSum = top.reduce((sum, c) => sum + c.pct, 0);
-    const rest = Math.max(0, candidates.slice(4).reduce((sum, c) => sum + c.pct, 0));
-    const total = topSum + rest;
+    const restList = candidates.slice(4).filter(c => c.pct > 0);
+    const rest = restList.reduce((sum, c) => sum + c.pct, 0);
+    const total = top.reduce((sum, c) => sum + c.pct, 0) + rest;
     if (total <= 0) return;
 
-    top.forEach((candidate, index) => {
+    // One segment per candidate, so the "others" part keeps each candidate's color.
+    [...top, ...restList].forEach(candidate => {
       const span = document.createElement('span');
       span.style.width = `${(100 * candidate.pct) / total}%`;
-      span.style.background = COLORS[index % COLORS.length];
+      span.style.background = colorOf(candidate.id);
       span.title = `${candidate.name} ${fmtPct(candidate.pct)}`;
       track.append(span);
     });
-    if (rest > 0) {
-      const other = document.createElement('span');
-      other.style.width = `${(100 * rest) / total}%`;
-      other.style.background = 'color-mix(in srgb, var(--ink) 18%, transparent)';
-      other.title = `Others ${fmtPct(rest)}`;
-      track.append(other);
-    }
 
     const left = document.createElement('span');
     left.textContent = top[0] ? `${shortName(top[0].name)} ${fmtPct(top[0].pct)}` : '';
     const right = document.createElement('span');
     right.textContent = rest > 0
-      ? `Others ${fmtPct(rest)}`
+      ? `Everyone else ${fmtPct(rest)}`
       : (top[1] ? `${shortName(top[1].name)} ${fmtPct(top[1].pct)}` : '');
     labels.append(left, right);
   }
@@ -145,7 +157,7 @@
       name.className = 'name';
       const swatch = document.createElement('span');
       swatch.className = 'swatch';
-      swatch.style.background = COLORS[index % COLORS.length];
+      swatch.style.background = colorOf(candidate.id);
       name.append(swatch, document.createTextNode(candidate.name));
       const pct = document.createElement('div');
       pct.className = 'pct';
@@ -235,9 +247,9 @@
       .map(c => c.id);
     const names = Object.fromEntries((latestNamed?.candidates || series[0].candidates || []).map(c => [c.id, c.name]));
     legend.replaceChildren();
-    ids.forEach((id, index) => {
+    ids.forEach(id => {
       const span = document.createElement('span');
-      span.style.color = COLORS[index % COLORS.length];
+      span.style.color = colorOf(id);
       span.append(document.createTextNode(names[id] || id));
       legend.append(span);
     });
@@ -286,22 +298,29 @@
 
     // Poll dots sit under the lines: one dot per poll per charted candidate,
     // colored like the candidate and sized by the poll's weight.
-    const polls = (block.recentPolls || [])
+    // pollHistory rows are [endDate, dotWeight, [[id, pct], ...]] for every poll.
+    // Older data files only have recentPolls.
+    const history = Array.isArray(block.pollHistory)
+      ? block.pollHistory.map(([endDate, weight, answers]) => ({
+        endDate, weight, answers: answers.map(([id, pct]) => ({id, pct})),
+      }))
+      : (block.recentPolls || []);
+    const polls = history
       .map(poll => ({...poll, t: Date.parse(`${poll.endDate}T12:00:00Z`)}))
       .filter(poll => poll.t >= minX && poll.t <= maxX);
     const maxWeight = Math.max(1e-6, ...polls.map(poll => poll.weight || 0));
     const dots = el('g', {class: 'poll-dots', 'aria-hidden': 'true'});
-    ids.forEach((id, index) => {
+    ids.forEach(id => {
       for (const poll of polls) {
         const hit = (poll.answers || []).find(a => a.id === id);
         if (!hit || !Number.isFinite(hit.pct) || hit.pct < minY || hit.pct > maxY) continue;
-        const r = (2.5 + 3.5 * Math.sqrt((poll.weight || 0) / maxWeight)).toFixed(2);
+        const r = (1.8 + 3 * Math.sqrt((poll.weight || 0) / maxWeight)).toFixed(2);
         dots.append(el('circle', {
           class: 'poll-dot',
           cx: x(poll.t).toFixed(2),
           cy: y(hit.pct).toFixed(2),
           r,
-          style: `fill: ${COLORS[index % COLORS.length]}`,
+          style: `fill: ${colorOf(id)}`,
         }));
       }
     });
@@ -320,19 +339,19 @@
         d += `${drawing ? 'L' : 'M'}${x(xs[i]).toFixed(2)} ${y(pct).toFixed(2)}`;
         drawing = true;
       });
-      if (d) plot.append(el('path', {class: `series-c${index % 8}`, d}));
+      if (d) plot.append(el('path', {class: `series-c${index % 8}`, d, style: `stroke: ${colorOf(id)}`}));
     });
 
-    const endLabels = ids.slice(0, 5).map((id, index) => {
+    const endLabels = ids.slice(0, 5).map(id => {
       const point = [...series].reverse().find(p => (p.candidates || []).some(c => c.id === id && Number.isFinite(c.pct)));
       const pct = point?.candidates.find(c => c.id === id)?.pct;
-      return Number.isFinite(pct) ? {index, pct, name: shortName(names[id] || id), yy: y(pct)} : null;
+      return Number.isFinite(pct) ? {id, pct, name: shortName(names[id] || id), yy: y(pct)} : null;
     }).filter(Boolean).sort((a, b) => a.yy - b.yy);
     for (let i = 1; i < endLabels.length; i++) {
       endLabels[i].yy = Math.max(endLabels[i].yy, endLabels[i - 1].yy + 18);
     }
     for (const label of endLabels) {
-      const text = el('text', {class: 'end-label', x: width - margin.right + 10, y: label.yy + 5, fill: COLORS[label.index % COLORS.length]});
+      const text = el('text', {class: 'end-label', x: width - margin.right + 10, y: label.yy + 5, style: `fill: ${colorOf(label.id)}`});
       text.append(el('tspan', {}, fmtPct(label.pct)));
       text.append(el('tspan', {class: 'end-name', dx: 6}, label.name));
       svg.append(text);
@@ -353,10 +372,11 @@
     const show = (point, clientX, clientY) => {
       tip.hidden = false;
       tipDate.textContent = fmtDate(point.date);
-      tipValues.innerHTML = (point.candidates || [])
+      // Every candidate on that day, highest first, in the same color as the chart.
+      tipValues.innerHTML = [...(point.candidates || [])]
         .filter(c => Number.isFinite(c.pct))
-        .slice(0, 5)
-        .map((c, index) => `<span style="color:${COLORS[index % COLORS.length]}"><i>${shortName(c.name)}</i> ${fmtPct(c.pct)}</span>`)
+        .sort((a, b) => b.pct - a.pct)
+        .map(c => `<span style="color:${colorOf(c.id)}"><i>${shortName(c.name)}</i> ${fmtPct(c.pct)}</span>`)
         .join('');
       const xx = x(Date.parse(`${point.date}T12:00:00Z`));
       cursor.setAttribute('visibility', 'visible');
@@ -415,6 +435,7 @@
       $('primary-chart').textContent = 'Chart unavailable.';
       return;
     }
+    assignColors(block);
     $('primary-current-title').textContent = `${block.label} primary`;
     $('primary-asof').textContent = `As of ${fmtDate(block.asOf)}`;
     $('primary-method-text').textContent = payload.method || '';
@@ -429,7 +450,7 @@
 
   async function boot() {
     try {
-      const response = await fetch('/data/polling/2028-primary.json?v=20261113-primary6', {
+      const response = await fetch('/data/polling/2028-primary.json?v=20261206-primary7', {
         signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) throw Error(`HTTP ${response.status}`);

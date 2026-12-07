@@ -58,6 +58,14 @@ export function normalizeApprovalPoll(raw) {
   return fromVoteHub(raw);
 }
 
+// Dot size for the chart: sample size, population, and pollster quality.
+// It does not depend on the date, so old polls keep their own size.
+function pollDotWeight(poll) {
+  return sampleSizeWeight(poll.sampleSize) *
+    (POPULATION_WEIGHT[poll.population] || 1) *
+    pollsterQuality(normalize(poll.pollster));
+}
+
 export function collapseSamePollsterDay(rows) {
   const byKey = new Map();
   for (const row of rows) {
@@ -254,6 +262,13 @@ export function buildTrumpApproval(rawPolls, {asOf, ingest = null} = {}) {
     },
     series,
     recentPolls,
+    // Every usable poll as [endDate, approve, disapprove, dotWeight], for chart dots.
+    pollHistory: polls.map(p => [
+      p.endDate,
+      Number(p.approve.toFixed(1)),
+      Number(p.disapprove.toFixed(1)),
+      Number(pollDotWeight(p).toFixed(3)),
+    ]),
   };
 }
 

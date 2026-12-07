@@ -38,6 +38,14 @@ export const PRIMARY_METHOD =
   'to 100. Undecided/Other omitted. This is FEA’s own aggregate, not VoteHub’s, Wikipedia’s, ' +
   'or Pollfinity’s published average.';
 
+// Dot size for the chart: sample size, population, and pollster quality.
+// It does not depend on the date, so old polls keep their own size.
+function pollDotWeight(poll) {
+  return sampleSizeWeight(poll.sampleSize) *
+    (POPULATION_WEIGHT[poll.population] || 1) *
+    pollsterQuality(canonicalPollster(poll.pollster));
+}
+
 export function collapseSamePollsterDay(rows) {
   const byKey = new Map();
   for (const row of rows) {
@@ -237,6 +245,19 @@ function buildPartyAverage(rawPolls, party, {asOf, ingest = null} = {}) {
     };
   });
 
+  // Every usable poll as [endDate, dotWeight, [[candidateId, pct], ...]] for the
+  // charted candidates, so the chart can draw dots across the whole history.
+  const trackedSet = new Set(trackedIds);
+  const pollHistory = polls
+    .map(p => [
+      p.endDate,
+      Number(pollDotWeight(p).toFixed(3)),
+      (p.answers || [])
+        .filter(a => trackedSet.has(a.id))
+        .map(a => [a.id, Number(a.pct.toFixed(1))]),
+    ])
+    .filter(row => row[2].length);
+
   const serialize = (c) => ({
     id: c.id,
     name: c.name,
@@ -283,6 +304,7 @@ function buildPartyAverage(rawPolls, party, {asOf, ingest = null} = {}) {
         .slice(0, 10)
         .map(a => ({id: a.id, name: a.name, pct: Number(a.pct.toFixed(1))})),
     })),
+    pollHistory,
     ingestNotes: ingest || null,
   };
 }

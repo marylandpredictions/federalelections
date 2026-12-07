@@ -205,3 +205,36 @@
 [data-theme="dark"] .approval-chart .series-c5 { stroke: #2dd4bf; }
 [data-theme="dark"] .approval-chart .series-c6 { stroke: #fb923c; }
 [data-theme="dark"] .approval-chart .series-c7 { stroke: #94a3b8; }
+
+/* Candidate palette. Each candidate keeps one color across the chart, bar, and list. */
+:root {
+  --series-0: #3b6ef5;
+  --series-1: #e11d48;
+  --series-2: #15803d;
+  --series-3: #ca8a04;
+  --series-4: #7c3aed;
+  --series-5: #0891b2;
+  --series-6: #ea580c;
+  --series-7: #475569;
+  --series-8: #c026d3;
+  --series-9: #65a30d;
+  --series-10: #92400e;
+  --series-11: #0f766e;
+  --series-12: #db2777;
+}
+
+[data-theme="dark"] {
+  --series-0: #7ea2ff;
+  --series-1: #fb7185;
+  --series-2: #4ade80;
+  --series-3: #facc15;
+  --series-4: #a78bfa;
+  --series-5: #22d3ee;
+  --series-6: #fb923c;
+  --series-7: #94a3b8;
+  --series-8: #e879f9;
+  --series-9: #a3e635;
+  --series-10: #d6a06b;
+  --series-11: #2dd4bf;
+  --series-12: #f472b6;
+}
