@@ -723,11 +723,7 @@ export class ResultsControl {
             isWinner: !!call,
             winner: !!call,
             callStatus: call?.status || "",
-            callLabel: call
-              ? call.provider === "NBC"
-                ? "NBC projects"
-                : "FEA projects"
-              : "",
+            callLabel: call ? "FEA projects" : "",
           };
         }),
       };

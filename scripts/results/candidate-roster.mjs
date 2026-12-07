@@ -51,6 +51,13 @@ export function matchBallotCandidate(candidate, roster) {
     const localMajor=major(party),providerMajor=major(candidate.partyCode);
     if((localMajor||providerMajor)&&localMajor!==providerMajor)
       throw Error('Provider party mismatch: '+candidate.name);
+    // Named third-party ballot lines (No Labels, Working Class, etc.) still reject
+    // a different non-major code when both sides declare an explicit party.
+    if(!localMajor&&!providerMajor){
+      const localKey=partyIdentity(party),providerKey=partyIdentity(candidate.partyCode);
+      if(localKey&&providerKey&&localKey!==providerKey)
+        throw Error('Provider party mismatch: '+candidate.name);
+    }
   }
   return {...candidate,name:local.name,...(party?{party,partyCode:party}:{}),
     ...(local.providerName?{providerName:local.providerName}:{}),

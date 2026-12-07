@@ -35,7 +35,8 @@ test('feature page includes a usable static table, source link, unique IDs and n
  assert.ok(html.includes(data.source.url));assert.match(html,/FEA calculations/);assert.match(html,/not a race forecast/);assert.doesNotMatch(html,/cdn.*d3|C:[\\/]|Data reproduced from|PDF export/);
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
  for(const state of data.states)assert.ok(html.includes(`data-state="${state.abbr}"`));
- assert.match(html,/aria-current="page">State polling bias/);assert.match(html,/<summary class="active">Features/);
+ assert.match(html,/<summary class="active">Features/);
+ assert.match(html,/href="\/features\/polling-bias">State polling bias/);
 });
 test('plain-language party labels distinguish polling direction without signed-number shorthand',()=>{
  assert.equal(ui.partyNumber(3.25),'D by 3.25');assert.equal(ui.partyNumber(-3.25),'R by 3.25');assert.equal(ui.partyNumber(0),'Even');assert.equal(ui.partyNumber(-.0001),'Even');assert.equal(ui.partyNumber(null),'Not available');

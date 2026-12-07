@@ -49,10 +49,7 @@ window.FEAEnhanceBoard = function (Page) {
           minute: "2-digit",
         }) + " ET"
       : "";
-  const projectionSource = (call) =>
-    call?.provider === "NBC" || /^nbc-/.test(call?.source || "")
-      ? "NBC"
-      : "FEA";
+  const projectionSource = () => "FEA";
   const requestDeadline = () => {
     if(typeof AbortController==='undefined')return {signal:undefined,clear(){}};
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
@@ -253,7 +250,9 @@ window.FEAEnhanceBoard = function (Page) {
     });
   };
   p.preloadLikelyDetailAssets = function () {}; // Deliberately lazy, including watched races.
+  const bubbleBase = () => window.FEADeskTheme?.resolved.tokens["map-neutral"] || "#8993a0";
   p.comparisonColorForRace = function (race) {
+    if (this.mapLens === "margin") return bubbleBase();
     const called = typeof isActuallyCalled === "function" && isActuallyCalled(race);
     if (this.isComparisonActive() && !Number.isFinite(this.baselineRaceMargin(race))) {
       // Called / uncontested seats with no baseline: show the winner, not grey.
@@ -268,6 +267,7 @@ window.FEAEnhanceBoard = function (Page) {
     return original.comparisonColorForRace.call(this, race);
   };
   p.comparisonColorForCounty = function (feature, race, lookup) {
+    if (this.mapLens === "margin") return bubbleBase();
     if(this.isComparisonActive()&&(!this.comparisonSource()?.countyCompatible||!this.baselineCountyRow(feature)))return window.FEADeskTheme?.resolved.tokens['map-neutral']||'#8993a0';
     if (
       !this.isComparisonActive() &&
@@ -515,6 +515,12 @@ window.FEAEnhanceBoard = function (Page) {
       if (race && changed.has(race.id))
         d3.select(nodes[i]).attr("fill", this.comparisonColorForRace(race));
     });
+  };
+  const fillMap = p.updateMapFills;
+  p.updateMapFills = function (...args) {
+    const result = fillMap.apply(this, args);
+    if (this.mapLens === "margin") this.drawVoteBubbles?.();
+    return result;
   };
   p.findLiveDetailForRace = async function (race) {
     const cached = this.liveRaceDetails.get(race.id);

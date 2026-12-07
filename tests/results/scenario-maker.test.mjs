@@ -157,7 +157,7 @@ test('Multi-year catalogues, president EV splits, tickets, and YAPms FEA shell',
  assert.match(readFileSync('features/map-maker.html','utf8'),/maker-hub-grid/);
  assert.doesNotMatch(readFileSync('features/map-maker.html','utf8'),/href="\/features\/map-maker\/2026"/);
  assert.match(readFileSync('archive.html','utf8'),/map-maker\/2026/);
- assert.match(readFileSync('archive.html','utf8'),/predictions\/2026\/senate/);
+ assert.doesNotMatch(readFileSync('archive.html','utf8'),/predictions\/2026\/senate/);
  assert.match(readFileSync('index.html','utf8'),/map-maker\/2028.*map-maker\/2027.*\/archive/s);
  assert.match(readFileSync('index.html','utf8'),/home-explore[\s\S]*map-maker\/2027/);
  const declared=JSON.parse(readFileSync('data/features/map-maker/declared-candidates-2027.json'));

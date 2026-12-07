@@ -86,10 +86,12 @@ test("All public primary navigation includes Features, Polling averages, and Tru
 test("HTTP integration: admin auth, calls, detail and summary refresh, no forecast reads, safe routes and save rejection", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "fea-server-test-"));
   await mkdir(join(root, "scripts/results"), { recursive: true });
+  await mkdir(join(root, "assets"), { recursive: true });
   await mkdir(join(root, "data"));
   for (const file of [
     "server.mjs",
     "scripts/generate-live-results.mjs",
+    "assets/candidate-order.js",
     "scripts/results/control.mjs",
     "scripts/results/recovery.mjs",
     "scripts/results/storage.mjs",

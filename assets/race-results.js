@@ -161,7 +161,14 @@
       county: p.renderCountyDetailMap,
       lock: p.lockCounty,
       extent: p.mapExtent,
+      map: p.renderMap,
+      data: p.loadData,
+      detail: p.loadLiveRaceDetail,
+      countyFeatures: p.loadCountyFeatures,
     };
+    const raceType = raceId.split("-")[0];
+    const raceState = raceId.split("-")[1] || "";
+    const statewide = raceType === "senate" || raceType === "governor";
     const noop = function () {};
     for (const name of ["positionFocusPanelForRace", "setPanelSize", "savePanelSize", "restorePanelSize", "resetPanelSize", "keepFocusedPanelInView", "hideFocusPanel"])
       p[name] = noop;
@@ -177,7 +184,40 @@
         return;
       }
       this.bindRacePage();
+      this.racePrefetch = old.detail.call(this, raceId);
       return old.init.apply(this, args);
+    };
+    // The race detail and county shapes load in parallel with the board instead of after it.
+    p.loadLiveRaceDetail = function (id) {
+      if (id === raceId && this.racePrefetch) {
+        const pending = this.racePrefetch;
+        this.racePrefetch = null;
+        return pending;
+      }
+      return old.detail.call(this, id);
+    };
+    p.loadCountyFeatures = function (state) {
+      const key = String(state || this.currentRace?.state || "");
+      this.countyFeatureRequests ||= new Map();
+      if (!this.countyFeatureRequests.has(key))
+        this.countyFeatureRequests.set(key, Promise.resolve(old.countyFeatures.call(this, state)).finally(() => this.countyFeatureRequests.delete(key)));
+      return this.countyFeatureRequests.get(key);
+    };
+    p.loadData = async function (...args) {
+      const result = await old.data.apply(this, args);
+      if (statewide && raceState !== "AK") this.loadCountyFeatures(raceState).catch(() => {});
+      return result;
+    };
+    // A statewide race page never shows the national map, so skip drawing it before the county map.
+    p.renderMap = async function (...args) {
+      if (statewide && !this.raceReady) {
+        const container = document.getElementById("election-map");
+        if (container && !container.querySelector("svg")) container.innerHTML = '<div class="election-map-loading">Loading map…</div>';
+        await Promise.all([this.loadResultStateFeatures(), this.loadHighwayFeatures()]);
+        this.stateFeatures = this.resultStateFeatures || this.stateFeatures;
+        return;
+      }
+      return old.map.apply(this, args);
     };
     p.restoreNightView = async function (view = {}) {
       const race = this.findDeskRace(raceId);
@@ -275,7 +315,16 @@
           this.countyTableSort = this.countyTableSort?.key === key
             ? { key, dir: -this.countyTableSort.dir }
             : { key, dir: key === "name" ? 1 : -1 };
+          this.countyPage = 0;
           this.renderRaceCounties(this.currentRace);
+          return;
+        }
+        const page = event.target.closest("[data-county-page]");
+        if (page) {
+          this.countyPage = (this.countyPage || 0) + (page.dataset.countyPage === "next" ? 1 : -1);
+          this.renderRaceCounties(this.currentRace);
+          const wrap = section.querySelector(".race-county-table-wrap");
+          if (wrap) wrap.scrollTop = 0;
           return;
         }
         if (event.target.closest("[data-unlock-county]")) {
@@ -295,8 +344,21 @@
       section?.addEventListener("input", (event) => {
         if (!event.target.matches("#race-county-search")) return;
         this.countyQuery = event.target.value;
+        this.countyPage = 0;
         this.renderRaceCounties(this.currentRace);
       });
+      if (section && typeof ResizeObserver === "function") {
+        let lastHeight = 0;
+        new ResizeObserver(() => {
+          const height = Math.round(section.clientHeight);
+          if (Math.abs(height - lastHeight) < 2) return;
+          lastHeight = height;
+          cancelAnimationFrame(this.countyResizeFrame);
+          this.countyResizeFrame = requestAnimationFrame(() => {
+            if (this.currentRace && section.dataset.raceKey) this.renderRaceCounties(this.currentRace);
+          });
+        }).observe(section);
+      }
       section?.addEventListener("mouseover", (event) => {
         const row = event.target.closest("tr[data-county-fips]");
         this.highlightCounty(row?.dataset.countyFips || null, "table");
@@ -353,13 +415,12 @@
       const reporting = data.expectedVotePercent ?? data.estimatedVoteReporting;
       const leader = ordered(data.candidates)[0];
       const winner = call && data.candidates?.find((c) => c.name === call.candidate);
-      const source = call?.provider === "NBC" || /^nbc-/.test(call?.source || "") ? "NBC" : "FEA";
       const watch = root.FEAResultsUI?.watchLabel?.(race.watch) || "";
       const status = document.getElementById("race-page-status");
       if (status) {
         const state = call ? "called" : total ? "counting" : "awaiting";
         const label = call
-          ? `${source} projects ${esc(call.candidate)} ${winner ? partyTag(winner) : ""}`
+          ? `FEA projects ${esc(call.candidate)} ${winner ? partyTag(winner) : ""}`
           : total
             ? `Counting${leader ? ` · ${esc(leader.name)} leads` : ""}`
             : "Awaiting results";
@@ -452,7 +513,7 @@
       const key = `${race.id}:${unit.one}`;
       if (section.dataset.raceKey !== key) {
         section.dataset.raceKey = key;
-        section.innerHTML = `<div class="race-county-head"><h2 class="race-section-title">${esc(unit.title)}</h2><label class="race-county-search"><span class="board-sr-only">${esc(unit.search)}</span><input id="race-county-search" type="search" placeholder="${esc(unit.search)}" autocomplete="off" value="${esc(this.countyQuery || "")}"></label><small id="race-county-count" role="status"></small></div><div id="race-county-detail"></div><div class="race-county-table-wrap"><table id="race-county-table" class="race-county-table"></table></div>`;
+        section.innerHTML = `<div class="race-county-head"><h2 class="race-section-title">${esc(unit.title)}</h2><label class="race-county-search"><span class="board-sr-only">${esc(unit.search)}</span><input id="race-county-search" type="search" placeholder="${esc(unit.search)}" autocomplete="off" value="${esc(this.countyQuery || "")}"></label><small id="race-county-count" role="status"></small></div><div id="race-county-detail"></div><div class="race-county-table-wrap"><table id="race-county-table" class="race-county-table"></table></div><nav class="race-county-pager" aria-label="${esc(unit.title)} pages" hidden></nav>`;
       }
       const featured = ordered(data.candidates).slice(0, 2);
       const rows = this.countyRows(race, data);
@@ -480,12 +541,37 @@
       };
       const table = document.getElementById("race-county-table");
       const headRow = `<thead><tr>${header(esc(unit.column), "name", "is-name")}${header("Leader", "lead")}${featured.map((c, i) => header(`${esc(lastName(c.name))} ${partyTag(c)}`, `share-${i}`, "is-share")).join("")}${header("Votes", "votes")}${header("Expected in", "reporting", "is-reporting")}${hasBaseline ? header("2024 pres.", "baseline", "is-history") : ""}${hasShift ? header("Shift", "shift", "is-history") : ""}</tr></thead>`;
-      const bodyRows = visible.map((row) => {
+      const bodyRows = (list) => list.map((row) => {
         const selected = row.fips === this.lockedCounty;
         const color = row.leader ? candidateColor(data.candidates?.find((c) => sameCandidate(c, row.leader)) || row.leader, data.candidates) : "";
         return `<tr data-county-fips="${esc(row.fips)}" tabindex="0" aria-selected="${selected}" class="${selected ? "is-selected" : ""}"><th scope="row" class="is-name">${esc(row.name)}</th><td class="is-leader">${row.leader ? `<span class="race-county-swatch" style="background:${color}"></span>${esc(lastName(row.leader.name))} <b>+${row.lead.toFixed(1)}</b>` : '<span class="is-muted">Awaiting</span>'}</td>${row.shares.map((share) => `<td class="is-share">${pct(share)}</td>`).join("")}<td>${row.total ? fmt(row.total) : "—"}</td><td class="is-reporting">${row.reporting !== null ? `${Math.round(row.reporting)}%` : "—"}</td>${hasBaseline ? `<td class="is-history">${signed(row.baseline)}</td>` : ""}${hasShift ? `<td class="is-history">${signed(row.shift)}</td>` : ""}</tr>`;
       }).join("");
-      table.innerHTML = `${headRow}<tbody>${bodyRows || `<tr><td colspan="9" class="is-muted">No ${esc(unit.one)} matches “${esc(query)}”.</td></tr>`}</tbody>`;
+      table.innerHTML = `${headRow}<tbody>${bodyRows(visible) || `<tr><td colspan="9" class="is-muted">No ${esc(unit.one)} matches “${esc(query)}”.</td></tr>`}</tbody>`;
+      const wrap = section.querySelector(".race-county-table-wrap");
+      const pager = section.querySelector(".race-county-pager");
+      let pageSize = visible.length || 1;
+      if (pager) pager.hidden = true;
+      if (wrap && pager && wrap.scrollHeight > wrap.clientHeight + 1) {
+        pager.hidden = false;
+        const headHeight = table.tHead?.offsetHeight || 0;
+        const rowHeight = table.tBodies[0]?.rows[0]?.offsetHeight || 34;
+        pageSize = Math.max(5, Math.floor((wrap.clientHeight - headHeight) / rowHeight));
+      }
+      const pages = Math.max(1, Math.ceil(visible.length / pageSize));
+      if (this.scrollCountyRowIntoView && this.lockedCounty) {
+        const index = visible.findIndex((row) => row.fips === this.lockedCounty);
+        if (index >= 0) this.countyPage = Math.floor(index / pageSize);
+      }
+      this.countyPage = Math.min(Math.max(0, this.countyPage || 0), pages - 1);
+      if (pages > 1) {
+        const start = this.countyPage * pageSize;
+        const end = Math.min(visible.length, start + pageSize);
+        table.tBodies[0].innerHTML = bodyRows(visible.slice(start, end));
+        pager.innerHTML = `<button type="button" data-county-page="prev" ${this.countyPage === 0 ? "disabled" : ""} aria-label="Previous page">‹ Prev</button><span>${start + 1}–${end} of ${visible.length}</span><button type="button" data-county-page="next" ${this.countyPage >= pages - 1 ? "disabled" : ""} aria-label="Next page">Next ›</button>`;
+      } else if (pager) {
+        pager.hidden = true;
+        pager.innerHTML = "";
+      }
       const count = document.getElementById("race-county-count");
       if (count) count.textContent = query ? `${visible.length} of ${rows.length}` : `${rows.length} reporting units`;
       const detail = document.getElementById("race-county-detail");
@@ -496,7 +582,6 @@
       }
       if (this.scrollCountyRowIntoView) {
         this.scrollCountyRowIntoView = false;
-        const wrap = section.querySelector(".race-county-table-wrap");
         const row = table.querySelector("tr.is-selected");
         if (wrap && row) wrap.scrollTop = Math.max(0, row.offsetTop - wrap.clientHeight / 2);
       }

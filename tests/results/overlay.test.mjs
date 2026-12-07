@@ -16,8 +16,8 @@ test('OBS starts without replay, observes explicit NBC/FEA calls across midnight
   const call={candidate:'A',status:'projected',calledAt:'2026-11-04T06:00:00Z',provider,source:provider==='NBC'?'nbc-auto':'fea-manual'};
   const e=m.accept({version:provider,races:[race('senate-OH',[call])]});
   assert.equal(e.length,1);assert.equal(m.races.size,2);
-  assert.match(s.FEAProjectionCard.content(e[0]),new RegExp(provider==='NBC'?'NBC PROJECTS':'PROJECTION UPDATE'));
-  assert.equal(s.FEAProjectionCard.source(call),provider);
+  assert.match(s.FEAProjectionCard.content(e[0]),new RegExp(provider==='NBC'?'FEA PROJECTS':'PROJECTION UPDATE'));
+  assert.equal(s.FEAProjectionCard.source(call),'FEA');
  }
  assert.equal(m.accept({version:'again',races:[m.races.get('senate-OH')]}).length,0);
  const events=m.accept({version:'retract',races:[race()]});
@@ -45,7 +45,7 @@ test('OBS queues 15 calls and replaces corrections immediately; queues remain bo
 test('Public and OBS cards share source/title/winner markup, escape names, and OBS omits interaction controls',async()=>{
  const s=await scope(),event={race:race(),call:{candidate:'<A & B>',source:'nbc-auto',provider:'FEA'}};
  const publicHTML=s.FEAProjectionCard.content(event),obsHTML=s.FEAProjectionCard.content(event,{interactive:false});
- assert.match(obsHTML,/NBC PROJECTS/);assert.match(obsHTML,/Ohio Senate/);assert.match(obsHTML,/&lt;A &amp; B&gt;/);
+ assert.match(obsHTML,/FEA PROJECTS/);assert.match(obsHTML,/Ohio Senate/);assert.match(obsHTML,/&lt;A &amp; B&gt;/);
  assert.equal(publicHTML.replace(/<button[^>]*>.*?<\/button>/g,''),obsHTML);
  assert.doesNotMatch(obsHTML,/<button/);
 });
@@ -67,12 +67,12 @@ test('Real overlay transport retains last data on failure, recovers with deltas,
  const c=await controller();assert.match(c.nodes.get('broadcast-ticker-track').innerHTML,/UNCALLED/);
  assert.ok(c.requests.some(r=>r.url==='/api/live-results'));
  c.setPayload({version:'v2',races:[race('senate-OH',[{candidate:'A',provider:'NBC',status:'projected'}])]});await c.tick();
- assert.match(c.nodes.get('broadcast-call-slot').innerHTML,/NBC PROJECTS/);
+ assert.match(c.nodes.get('broadcast-call-slot').innerHTML,/FEA PROJECTS/);
  assert.ok(c.requests.some(r=>r.url.includes('/changes?since=v1')));
- c.setFailure(true);await c.tick();assert.match(c.nodes.get('broadcast-health').textContent,/Updates delayed/);assert.match(c.nodes.get('broadcast-ticker-track').innerHTML,/NBC PROJECTS/);
+ c.setFailure(true);await c.tick();assert.match(c.nodes.get('broadcast-health').textContent,/Updates delayed/);assert.match(c.nodes.get('broadcast-ticker-track').innerHTML,/FEA PROJECTS/);
  c.setFailure(false);c.setPayload({version:'v3',races:[race()]});await c.tick();
  assert.match(c.nodes.get('broadcast-call-slot').innerHTML,/PROJECTION UPDATE/);assert.match(c.nodes.get('broadcast-call-slot').innerHTML,/Previous projection withdrawn/);
- assert.doesNotMatch(c.nodes.get('broadcast-ticker-track').innerHTML,/NBC PROJECTS/);
+ assert.doesNotMatch(c.nodes.get('broadcast-ticker-track').innerHTML,/FEA PROJECTS/);
  assert.ok(c.requests.some(r=>r.options?.headers?.['If-None-Match']==='"v2"'));
  assert.ok(c.requests.every(r=>!r.url.includes('result-calls.json')));
 });

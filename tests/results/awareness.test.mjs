@@ -72,7 +72,7 @@ test("Activity distinguishes first results, lead change, observed votes, correct
       { candidate: "Blair Example", provider: "NBC", status: "projected" },
     ],
   };
-  assert.equal(a.observe(changed, called, now + 2)[0].source, "NBC");
+  assert.equal(a.observe(changed, called, now + 2)[0].source, "FEA");
   const retracted = { ...called, calls: [] };
   assert.ok(
     a

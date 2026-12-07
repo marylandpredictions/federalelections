@@ -12,7 +12,8 @@ import {storageConfiguration} from '../../scripts/results/storage.mjs';
 async function fixture(t){
  const root=await mkdtemp(join(tmpdir(),'fea-cert-restart-'));t.after(async()=>{assert.ok(resolve(root).startsWith(resolve(tmpdir())));await rm(root,{recursive:true,force:true,maxRetries:5,retryDelay:100});});
  const app=join(root,'checkout-a'),disk=join(root,'disk');await mkdir(join(app,'data'),{recursive:true});await mkdir(join(app,'scripts'));await mkdir(disk);
- for(const f of ['server.mjs','scripts/generate-live-results.mjs','scripts/results'])await cp(f,join(app,f),{recursive:true});
+ await mkdir(join(app,'assets'),{recursive:true});
+ for(const f of ['server.mjs','scripts/generate-live-results.mjs','scripts/results','assets/candidate-order.js'])await cp(f,join(app,f),{recursive:true});
  const catalogue=JSON.parse(await readFile('data/election-night-races.json','utf8')).races.filter(r=>r.id==='senate-OH');
  await writeFile(join(app,'data/election-night-races.json'),JSON.stringify({races:catalogue}));await writeFile(join(app,'data/result-calls.json'),JSON.stringify({races:{}}));await writeFile(join(app,'data/results-provider.json'),JSON.stringify({sources:[]}));
  const raw={...catalogue[0],candidates:catalogue[0].candidates.map((c,i)=>({...c,votes:i?80:100})),lastUpdated:new Date().toISOString(),provider:'NBC',providerRaceId:'fixture',providerCall:null,counties:[]};

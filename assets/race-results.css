@@ -1,3 +1,42 @@
+/* Map borders: readable at every zoom level. */
+.results-board :is(.state-result-shape, .house-district-shape, .county-result-shape, .map-context-shape) { vector-effect: non-scaling-stroke; }
+.results-board .state-result-shape { stroke-width: 1.3px; }
+.results-board .house-district-shape { stroke-width: 0.8px; }
+.results-board .county-result-shape { stroke-width: 1px; }
+.results-board .map-context-shape { stroke-width: 1.1px; }
+.results-board .election-map-shape:is(:hover, :focus-visible) { stroke-width: 2px; }
+
+/* Map view toggle: Results / Margin / Shift. */
+.results-board .election-map-controls .map-lens-toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: var(--panel-bg);
+}
+.results-board .election-map-controls .map-lens-toggle button {
+  min-width: 0;
+  min-height: 30px;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.results-board .election-map-controls .map-lens-toggle button:hover:not(:disabled) { color: var(--text-primary); }
+.results-board .election-map-controls .map-lens-toggle button[aria-checked="true"] {
+  background: var(--panel-raised);
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--focus);
+}
+.results-board .election-map-controls .map-lens-toggle button:disabled { opacity: 0.4; cursor: not-allowed; }
+.results-board .map-vote-bubbles circle { transition: r 0.25s ease; }
+
 /* National overview: hover previews and the touch preview card. */
 .results-board.national-page #focused-race-panel,
 .results-board.national-page #board-menu label:has(#desk-window-preset) { display: none !important; }
@@ -341,6 +380,40 @@ html body.results-board.race-page.has-site-header.has-status-rail {
   border: 1px solid var(--panel-border);
   border-radius: 10px;
   overscroll-behavior: contain;
+}
+.results-board.race-page .race-county-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.results-board.race-page .race-county-pager[hidden] { display: none; }
+.results-board.race-page .race-county-pager button {
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: var(--control-bg, var(--panel-raised));
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.results-board.race-page .race-county-pager button:disabled { opacity: 0.4; cursor: default; }
+.results-board.race-page .race-county-pager button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (min-width: 1181px) {
+  .results-board.race-page .race-county-section {
+    contain: size;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    min-height: 480px;
+  }
+  .results-board.race-page .race-county-table-wrap { flex: 1 1 auto; min-height: 0; max-height: none; }
 }
 .results-board.race-page .race-county-table {
   width: 100%;

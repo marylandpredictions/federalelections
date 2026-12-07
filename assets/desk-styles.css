@@ -93,6 +93,13 @@
 .results-board .comparison-column footer span { font-size:10px; }
 .results-board .comparison-column footer strong { font-size:1.15rem; }
 .results-board .comparison-unavailable { display:grid; align-content:center; text-align:center; gap:10px; padding:12px; min-height:240px; color:var(--text-secondary); }
+.results-board .comparison-candidate.is-placeholder { border-left-color:transparent; }
+@supports (grid-template-rows:subgrid) {
+  .results-board .comparison-matrix { grid-template-rows:auto repeat(var(--comparison-rows,1),auto) auto; }
+  .results-board .comparison-column { display:grid; grid-row:1 / -1; grid-template-rows:subgrid; }
+  .results-board .comparison-candidates { display:contents; }
+  .results-board .comparison-unavailable { grid-row:span var(--comparison-span,1); min-height:0; }
+}
 .results-board .comparison-unavailable strong { font-size:3rem; }
 .results-board .comparison-unavailable span { font-size:12px; line-height:1.5; }
 .results-board .comparison-rail { position:sticky; top:0; display:grid; gap:5px; padding:8px 4px; max-height:calc(100dvh - 330px); overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; }

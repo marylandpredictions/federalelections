@@ -251,7 +251,7 @@ test("Board keeps the site header, has no footer/hero, a compact overflow, and d
     assert.match(html, /id="board-menu-button"[^>]*aria-expanded="false"/);
     assert.match(html, /Return to main site/);
     assert.doesNotMatch(html, /data-desk-appearance|desk-appearance\.js/);
-    assert.match(html, /data-theme-toggle/);
+    assert.doesNotMatch(html, /data-theme-toggle/);
     assert.doesNotMatch(html, /Ratings/);
   }
   const js = await readFile("assets/election-night.js", "utf8");

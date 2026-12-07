@@ -17,10 +17,7 @@
     );
   const reporting = (r) =>
     r?.expectedVotePercent ?? r?.estimatedVoteReporting ?? null;
-  const source = (call) =>
-    call?.provider === "NBC" || /^nbc-/i.test(call?.source || "")
-      ? "NBC"
-      : "FEA";
+  const source = () => "FEA";
   function closeGroups(races, schedule, desk = root.FEADesk) {
     const groups = new Map();
     for (const r of races || []) {

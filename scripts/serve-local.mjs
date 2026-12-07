@@ -6,6 +6,14 @@ import { gunzipSync } from "node:zlib";
 const root = resolve(process.cwd());
 const port = Number(process.env.PORT || 8000);
 const apiOrigin = process.env.FEA_API_ORIGIN || "http://127.0.0.1:8010";
+// A refused local connection takes seconds to fail on Windows; skip the API briefly after a failure.
+const API_RETRY_MS = 15000;
+let apiDownUntil = 0;
+const probeApi = () => fetch(apiOrigin, { method: "HEAD", signal: AbortSignal.timeout(5000) })
+  .then(() => { apiDownUntil = 0; })
+  .catch(() => { apiDownUntil = Date.now() + API_RETRY_MS + 1000; });
+probeApi();
+setInterval(probeApi, API_RETRY_MS).unref();
 
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
@@ -30,6 +38,11 @@ createServer(async (request, response) => {
 
   // Proxy live results APIs to the main election server when available.
   if (url.pathname.startsWith("/api/")) {
+    if (Date.now() < apiDownUntil) {
+      response.writeHead(502, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      response.end(JSON.stringify({ error: "Live results API unavailable", origin: apiOrigin }));
+      return;
+    }
     try {
       const upstream = await fetch(`${apiOrigin}${url.pathname}${url.search}`, {
         method: request.method,
@@ -47,7 +60,8 @@ createServer(async (request, response) => {
       if (etag) headers.ETag = etag;
       response.writeHead(upstream.status, headers);
       response.end(Buffer.from(await upstream.arrayBuffer()));
-    } catch {
+    } catch (error) {
+      if (error?.cause?.code === "ECONNREFUSED" || error?.name === "TimeoutError") apiDownUntil = Date.now() + API_RETRY_MS;
       response.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
       response.end(JSON.stringify({ error: "Live results API unavailable", origin: apiOrigin }));
     }

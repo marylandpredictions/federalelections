@@ -138,14 +138,17 @@
   }
   // Shared by the live board and scenario explorer: same historical cards,
   // typography and theme treatment, without manufacturing a current result.
-  function comparisonColumn(heading,subtitle,snapshot,theme){
+  function comparisonPlaceholders(count){
+    return Array.from({length:Math.max(0,count||0)},()=>'<div class="comparison-candidate is-placeholder" aria-hidden="true"></div>').join('');
+  }
+  function comparisonColumn(heading,subtitle,snapshot,theme,rows=0){
     const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const lead=snapshot?candidateLead(snapshot.candidates,snapshot.total):null;
     const ordered=snapshot?orderCandidates(snapshot.candidates):[];
     return `<section class="comparison-column" aria-label="${esc(heading+' '+subtitle)}"><header><strong class="comparison-year">${esc(heading)}</strong><span>${esc(subtitle)}</span>${snapshot?.total?`<small class="comparison-reporting">${snapshot.total.toLocaleString()} votes</small>`:''}</header><div class="comparison-candidates">${snapshot?ordered.map(c=>{
-      const color=theme.candidateColor(c,ordered),ink=theme.foreground(color),party=root.FEACandidateOrder?.partyTag?.(c)??(c.partyCode||c.party||'O');
-      return `<div class="comparison-candidate ${snapshot.total&&c.votes===Math.max(...ordered.map(r=>r.votes))?'is-history-leader':''}" style="--candidate-color:${color};--candidate-ink:${ink}"><small>${esc(party)}</small><strong>${esc(c.name)}</strong><b>${snapshot.total?(c.votes/snapshot.total*100).toFixed(1)+'<em>%</em>':'—'}</b><span>${snapshot.total?Number(c.votes).toLocaleString()+' votes':'—'}</span></div>`;
-    }).join(''):'<div class="comparison-unavailable"><strong>—</strong><span>No verified result for these boundaries</span></div>'}</div><footer><span>Lead margin</span><strong>${lead?lead.margin===0?'Even':esc(lead.party)+' +'+lead.margin.toFixed(1):'—'}</strong></footer></section>`;
+      const color=theme.candidateColor(c,ordered),ink=theme.foreground(color),party=root.FEACandidateOrder?.partyTag?.(c)||c.partyCode||c.party||'O';
+      return `<div class="comparison-candidate ${snapshot.total&&c.votes===Math.max(...ordered.map(r=>r.votes))?'is-history-leader':''}" style="--candidate-color:${color};--candidate-ink:${ink}"><small>${esc(party)}</small><strong title="${esc(c.name)}">${esc(c.name)}</strong><b>${snapshot.total?(c.votes/snapshot.total*100).toFixed(1)+'<em>%</em>':'—'}</b><span>${snapshot.total?Number(c.votes).toLocaleString()+' votes':'—'}</span></div>`;
+    }).join('')+comparisonPlaceholders(rows-ordered.length):`<div class="comparison-unavailable"${rows>0?` style="--comparison-span:${rows}"`:''}><strong>—</strong><span>No verified result for these boundaries</span></div>`}</div><footer><span>Lead margin</span><strong>${lead?lead.margin===0?'Even':esc(root.FEACandidateOrder?.partyTag?.({partyCode:lead.party})||lead.party)+' +'+lead.margin.toFixed(1):'—'}</strong></footer></section>`;
   }
   function demographicProfile(row,{district=false,county=false,house=false,simulated=false}={}){
     const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -284,6 +287,7 @@
     historicalTooltip,
     shift,
     drawSwingArrows,
+    comparisonPlaceholders,
     stateLabel,
     feedLabel,
     raceLabel,

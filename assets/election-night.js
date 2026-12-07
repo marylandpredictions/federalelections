@@ -218,7 +218,7 @@ function hasActiveResults(race) {
 
 function callProvenance(race) {
   if (window.FEA_ATLAS) return isActuallyCalled(race) ? "Winner" : "";
-  return race?.calls?.some(c => c.provider === "NBC") ? "NBC projects" : "FEA projects";
+  return "FEA projects";
 }
 function reportingLabel(race) {
   const expected = race.expectedVotePercent ?? race.estimatedVoteReporting;
@@ -415,6 +415,24 @@ function projectedFeaturePath(feature, projection) {
     .join("");
 }
 
+// Planar centroid of the largest projected outer ring, so bubbles sit inside the main landmass.
+function projectedFeatureCentroid(feature, projection) {
+  const geometry = feature?.geometry;
+  if (!geometry || !projection || !window.d3) return null;
+  const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates || [];
+  let best = null, bestArea = 0;
+  for (const polygon of polygons) {
+    const ring = (polygon?.[0] || []).map((point) => projection(point)).filter(Boolean);
+    if (ring.length < 3) continue;
+    const area = Math.abs(d3.polygonArea(ring));
+    if (area > bestArea) {
+      bestArea = area;
+      best = d3.polygonCentroid(ring);
+    }
+  }
+  return best;
+}
+
 function raceLeader(race) {
   if (!hasActiveResults(race)) return null;
   return topCandidates(race, 1)[0] || null;
@@ -425,7 +443,10 @@ function raceWinnerParty(race) {
   return normalizedPartyCode(winner || raceLeader(race) || {});
 }
 
+const SHIFT_BASELINE = "pres-2024";
+
 function marginShadeEnabled() {
+  if (typeof window === "undefined" || !window.FEA_ATLAS) return true;
   try {
     const stored = localStorage.getItem("feaResultsMarginShade");
     if (stored === "flat") return false;
@@ -945,6 +966,9 @@ class ElectionNightPage {
     this.liveRaceDetails = new Map();
     this.comparisonManifest = { sources: [] };
     this.comparisonMode = 'live';try{this.comparisonMode=localStorage.getItem('electionNightComparison')||'live';}catch{}
+    if (!["live", SHIFT_BASELINE].includes(this.comparisonMode)) this.comparisonMode = "live";
+    this.mapLens = this.comparisonMode === SHIFT_BASELINE ? "shift" : "results";
+    try { if (this.mapLens === "results" && localStorage.getItem("feaMapLens") === "margin") this.mapLens = "margin"; } catch {}
     this.comparisonData = new Map();
     this.countyFeatures = null;
     this.countyDescriptions = new Map();
@@ -1407,7 +1431,7 @@ class ElectionNightPage {
       const shift = this.comparisonRaceShift(race);
       if (!Number.isFinite(shift) || Math.abs(shift) < 0.25) continue;
       try {
-        const point = projection(d3.geoCentroid(feature));
+        const point = projectedFeatureCentroid(feature, projection) || projection(d3.geoCentroid(feature));
         if (!point || !Number.isFinite(point[0])) continue;
         arrows.push({ x: point[0], y: point[1], shift });
       } catch {}
@@ -1426,7 +1450,7 @@ class ElectionNightPage {
       const shift = Number.isFinite(liveMargin) && Number.isFinite(baselineMargin) ? liveMargin - baselineMargin : NaN;
       if (!Number.isFinite(shift) || Math.abs(shift) < 0.25) continue;
       try {
-        const point = projection(d3.geoCentroid(feature));
+        const point = projectedFeatureCentroid(feature, projection) || projection(d3.geoCentroid(feature));
         if (!point || !Number.isFinite(point[0])) continue;
         arrows.push({ x: point[0], y: point[1], shift });
       } catch {}
@@ -1742,6 +1766,7 @@ class ElectionNightPage {
       }, projection, { maxLen: 28 });
     }
 
+    this.drawVoteBubbles();
     this.addZoomControls();
   }
 
@@ -1776,7 +1801,7 @@ class ElectionNightPage {
       .attr("fill-rule", "evenodd")
       .attr("fill", (feature) => this.comparisonColorForRace(raceByDistrict.get(feature.properties?.id)))
       .attr("fill-opacity", 1)
-      .attr("stroke", this.isComparisonActive() ? "rgba(60,70,90,.22)" : "rgba(226, 232, 255, .22)")
+      .attr("stroke", this.isComparisonActive() ? "rgba(60,70,90,.4)" : "rgba(226, 232, 255, .5)")
       .attr("stroke-width", 0.16)
       .attr("vector-effect", "non-scaling-stroke")
       .attr("tabindex", (feature) => {
@@ -1798,6 +1823,7 @@ class ElectionNightPage {
       this.drawRaceSwingArrows(this.geo.features || [], (feature) => raceByDistrict.get(feature.properties?.id), projection, { maxLen: 18 });
     }
 
+    this.drawVoteBubbles();
     this.addZoomControls();
   }
 
@@ -1831,68 +1857,98 @@ class ElectionNightPage {
     const controls = document.createElement("div");
     controls.className = "election-map-controls";
     this.normalizeComparisonModeForCurrentMap();
-    const comparisonOptions = (this.comparisonSourcesForCurrentMap().length ? this.comparisonSourcesForCurrentMap() : [{ id: "live", label: "Live results" }])
-      .map((source) => `<option value="${escapeHtml(source.id)}" ${source.id === this.comparisonMode ? "selected" : ""}>${escapeHtml(source.label || source.id)}</option>`)
-      .join("");
-    const shadeOn = marginShadeEnabled();
+    if (this.mapLens === "shift" && this.comparisonMode !== SHIFT_BASELINE) this.mapLens = "results";
+    const shiftAvailable = this.comparisonSourcesForCurrentMap().some((source) => source.id === SHIFT_BASELINE);
+    const lenses = [
+      ["results", "Results", "Color by the leader's margin"],
+      ["margin", "Margin", "Bubbles sized by the raw vote lead"],
+      ["shift", "Shift", "Change in margin from the 2024 presidential result"],
+    ];
     controls.innerHTML = `
-      <label class="election-comparison-control">
-        <span>View</span>
-        <select data-comparison-baseline aria-label="Comparison baseline">${comparisonOptions}</select>
-      </label>
-      <label class="election-comparison-control">
-        <span>Color</span>
-        <select data-margin-shade aria-label="Map color mode">
-          <option value="flat" ${shadeOn ? "" : "selected"}>Winner only</option>
-          <option value="margin" ${shadeOn ? "selected" : ""}>Margin</option>
-        </select>
-      </label>
-      <select class="board-watch-select" aria-label="Watch races"><option value="">Watch races</option>${this.modeRaces().filter(race=>this.watchlist?.has(race.id)).map(race=>`<option value="${escapeHtml(race.id)}">${escapeHtml(this.shortRaceLabel(race))} • ${FEAResultsUI.watchLabel(race.watch)}</option>`).join("")}</select>
-      <input class="election-map-search" type="search" placeholder="Find race or candidate" aria-label="Search races" list="dashboard-race-suggestions"><datalist id="dashboard-race-suggestions">${Object.values(this.dataByMode).flat().map(r=>`<option value="${escapeHtml(FEAResultsUI.raceLabel({...r,stateName:STATE_NAMES[r.state]}))}">${escapeHtml(this.shortRaceLabel(r))}</option>`).join("")}</datalist>
+      <div class="map-lens-toggle" role="radiogroup" aria-label="Map view">
+        ${lenses.map(([id, label, hint]) => `<button type="button" role="radio" data-map-lens="${id}" aria-checked="${this.mapLens === id}" title="${hint}" ${id === "shift" && !shiftAvailable ? "disabled" : ""}>${label}</button>`).join("")}
+      </div>
       <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
       <button type="button" data-zoom="out" aria-label="Zoom out">-</button>
       <button type="button" data-zoom="reset" aria-label="Reset map">Reset</button>
     `;
     container.appendChild(controls);
-    controls.querySelector(".board-watch-select")?.addEventListener("change",event=>{const race=this.modeRaces().find(r=>r.id===event.target.value);if(race)this.selectRace(race,null);});
     controls.addEventListener("click", (event) => {
+      const lens = event.target?.closest?.("[data-map-lens]");
+      if (lens && !lens.disabled) {
+        this.setMapLens(lens.dataset.mapLens);
+        return;
+      }
       const action = event.target?.dataset?.zoom;
       if (!action || !this.svg || !this.zoom) return;
       if (action === "in") this.svg.transition().duration(boardMotionDuration(220)).call(this.zoom.scaleBy, 1.35);
       if (action === "out") this.svg.transition().duration(boardMotionDuration(220)).call(this.zoom.scaleBy, 0.75);
       if (action === "reset") this.clearFocus();
     });
-    const comparisonSelect = controls.querySelector("[data-comparison-baseline]");
-    if (comparisonSelect) {
-      comparisonSelect.addEventListener("change", async () => {
-        this.comparisonMode = comparisonSelect.value || "live";
-        try{localStorage.setItem("electionNightComparison", this.comparisonMode);}catch{}
-        if (this.currentRace) await this.selectRace(this.currentRace, null);
-        else await this.renderMap();
-      });
+  }
+
+  async setMapLens(lens) {
+    if (!["results", "margin", "shift"].includes(lens) || lens === this.mapLens) return;
+    this.mapLens = lens;
+    this.comparisonMode = lens === "shift" ? SHIFT_BASELINE : "live";
+    try {
+      localStorage.setItem("electionNightComparison", this.comparisonMode);
+      localStorage.setItem("feaMapLens", lens);
+    } catch {}
+    const transform = this.currentTransform?.();
+    if (this.currentRace && this.detailMapActive) await this.selectRace(this.currentRace, null, { preserveMapTransform: true });
+    else await this.renderMap();
+    if (transform && this.detailMapActive) this.applyTransform?.(transform, 0);
+  }
+
+  // Margin lens: one circle per unit, area proportional to the leader's raw vote lead.
+  drawVoteBubbles(detailRace = null) {
+    this.viewport?.select(".map-vote-bubbles").remove();
+    if (this.mapLens !== "margin" || !this.viewport) return;
+    const detail = this.detailMapActive;
+    const shapes = this.viewport.selectAll(detail ? ".county-result-shape" : ".state-result-shape,.house-district-shape").nodes();
+    const race = !detail ? null : detailRace || (this.currentRace ? this.liveRaceDetails?.get(this.currentRace.id) || this.currentRace : null);
+    const lookup = race ? countyLookupForElectionNight(race) : null;
+    const byUnit = detail ? null : new Map(this.modeRaces().map((r) => [this.selectedMode === "house" ? houseGeometryId(r) : r.state, r]));
+    const bubbles = [];
+    for (const node of shapes) {
+      const feature = d3.select(node).datum();
+      const unit = detail ? countyForFeature(feature, lookup)
+        : byUnit.get(this.selectedMode === "house" ? feature?.properties?.id : FIPS_TO_STATE[featureStateFipsForElectionNight(feature)]);
+      const ranked = [...(unit?.candidates || [])].filter((c) => !c.writeIn).sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0));
+      const lead = (Number(ranked[0]?.votes) || 0) - (Number(ranked[1]?.votes) || 0);
+      if (!(lead > 0)) continue;
+      let [x, y] = projectedFeatureCentroid(feature, this.path?.projection?.()) || [];
+      if (!Number.isFinite(x) || !Number.isFinite(y)) {
+        let box;
+        try { box = node.getBBox(); } catch { continue; }
+        if (!box.width) continue;
+        x = box.x + box.width / 2;
+        y = box.y + box.height / 2;
+      }
+      const peers = (race || unit)?.candidates || ranked;
+      const leader = peers.find((c) => c.name === ranked[0].name) || ranked[0];
+      bubbles.push({ x, y, lead, color: window.FEADeskTheme?.candidateColor(leader, peers) || candidateColor(leader) });
     }
-    const shadeSelect = controls.querySelector("[data-margin-shade]");
-    if (shadeSelect) {
-      shadeSelect.addEventListener("change", async () => {
-        setMarginShadeEnabled(shadeSelect.value !== "flat");
-        if (this.currentRace) await this.selectRace(this.currentRace, null);
-        else await this.renderMap();
-      });
-    }
-    const search = controls.querySelector(".election-map-search");
-    if (search) {
-      search.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter") return;
-        const term = String(search.value || "").trim().toLowerCase();
-        if (!term) return;
-        const compact=term.replace(/[^a-z0-9]/g,"");
-        const race = Object.values(this.dataByMode).flat().find(item => [
-          FEAResultsUI.raceLabel({...item,stateName:STATE_NAMES[item.state]}),this.shortRaceLabel(item),item.id,
-          ...(item.candidates || []).map(c=>c.name)
-        ].some(value=>String(value).toLowerCase().replace(/[^a-z0-9]/g,"").includes(compact)));
-        if (race) this.openDashboardRace(race.id);
-      });
-    }
+    if (!bubbles.length) return;
+    const { width = 960, height = 600 } = this.renderedMapSize || {};
+    const maxLead = Math.max(...bubbles.map((b) => b.lead));
+    const maxRadius = Math.min(width, height) * (detail ? 0.06 : 0.045);
+    bubbles.sort((a, b) => b.lead - a.lead);
+    this.viewport.append("g")
+      .attr("class", "map-vote-bubbles")
+      .attr("pointer-events", "none")
+      .selectAll("circle")
+      .data(bubbles)
+      .join("circle")
+      .attr("cx", (b) => b.x)
+      .attr("cy", (b) => b.y)
+      .attr("r", (b) => Math.max(1.5, maxRadius * Math.sqrt(b.lead / maxLead)))
+      .attr("fill", (b) => b.color)
+      .attr("fill-opacity", 0.78)
+      .attr("stroke", (b) => b.color)
+      .attr("stroke-width", 1)
+      .attr("vector-effect", "non-scaling-stroke");
   }
 
   async selectRace(race, feature, options = {}) {
@@ -2064,8 +2120,8 @@ class ElectionNightPage {
       .attr("fill", (feature) => this.comparisonColorForCounty(feature, race, lookup))
       .attr("fill-opacity", 1)
       .attr("stroke", this.isComparisonActive()
-        ? "rgba(60,70,90,.28)"
-        : (options.districtMode ? "rgba(226, 232, 255, .42)" : "rgba(226, 232, 255, .58)"))
+        ? "rgba(60,70,90,.45)"
+        : (options.districtMode ? "rgba(226, 232, 255, .6)" : "rgba(226, 232, 255, .72)"))
       .attr("stroke-width", options.districtMode ? 0.22 : 0.36)
       .on("mousemove", (event, feature) => {
         this.showTooltip(event, countyTooltipMarkupClean(
@@ -2080,6 +2136,7 @@ class ElectionNightPage {
 
     if (this.isComparisonActive()) this.drawComparisonSwingArrows(features, lookup, projection);
 
+    this.drawVoteBubbles(race);
     this.addZoomControls();
     if (!options.preserveMapTransform) {
       window.requestAnimationFrame(() => this.focusRenderedSelection(".county-result-shape", {

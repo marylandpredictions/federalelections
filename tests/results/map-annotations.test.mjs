@@ -13,7 +13,7 @@ test('Malformed annotation values cannot create SVG attributes or unbounded path
 });
 test('Shared historical comparison cards keep published votes, party styling and blank boundary state',()=>{
  const row={total:100,candidates:[{name:'A <test>',party:'D',votes:55},{name:'B',party:'R',votes:45}]},html=UI.comparisonColumn('2024','President',row,Theme);
- assert.match(html,/comparison-candidate is-history-leader/);assert.match(html,/A &lt;test&gt;/);assert.match(html,/55.0<em>%/);assert.match(html,/D \+10.0/);assert.doesNotMatch(html,/2026|PROJECTED WINNER/);
+ assert.match(html,/comparison-candidate is-history-leader/);assert.match(html,/A &lt;test&gt;/);assert.match(html,/55.0<em>%/);assert.match(html,/DEM \+10.0/);assert.doesNotMatch(html,/2026|PROJECTED WINNER/);
  assert.match(UI.comparisonColumn('2024','House',null,Theme),/No verified result for these boundaries/);
 });
 test('Shared Census profiles preserve facts layout and county/district source scope',()=>{

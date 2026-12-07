@@ -92,8 +92,8 @@ test("Built-in and radically different generated palettes preserve readable text
         T.contrast(r.tokens["text-primary"], r.tokens["panel-bg"]) >= 4.5,
       );
     }
-  assert.equal(T.resolve(T.presets[2], false).mode, "light");
-  assert.equal(T.resolve(T.presets[2], true).mode, "dark");
+  assert.equal(T.resolve(T.presets[3], false).mode, "light");
+  assert.equal(T.resolve(T.presets[3], true).mode, "dark");
 });
 test("Malformed storage and schema mismatch fall back safely; advanced contrast is diagnosed", () => {
   for (const value of [

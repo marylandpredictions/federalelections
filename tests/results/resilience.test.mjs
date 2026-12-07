@@ -269,7 +269,7 @@ test("Restoring a published NBC backup preserves NBC attribution and holds autom
   assert.equal(c.calls.races[catalogue[0].id].callState, "NBC_HELD");
   const r = c.results().groups[0].races[0];
   assert.equal(r.calls[0].provider, "NBC");
-  assert.equal(r.candidates[0].callLabel, "NBC projects");
+  assert.equal(r.candidates[0].callLabel, "FEA projects");
 });
 test("Timeout, HTTP 500, invalid JSON, schema mismatch and empty responses retain votes and manual calls until recovery", async (t) => {
   const { root, catalogue } = await fixture(t, 1);
@@ -465,10 +465,12 @@ test("Real server process restart and fresh-checkout redeploy simulation recover
     const checkout = join(root, name);
     await mkdir(join(checkout, "data"), { recursive: true });
     await mkdir(join(checkout, "scripts"), { recursive: true });
+    await mkdir(join(checkout, "assets"), { recursive: true });
     for (const file of [
       "server.mjs",
       "scripts/generate-live-results.mjs",
       "scripts/results",
+      "assets/candidate-order.js",
     ])
       await cp(join(repo, file), join(checkout, file), { recursive: true });
     for (const file of [
