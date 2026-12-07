@@ -1430,7 +1430,9 @@ html body.results-board.has-site-header.has-status-rail { grid-template-rows:aut
 .results-board.has-site-header > .site-header .brand-mark { height:34px; }
 .results-board.has-site-header .election-night-page { width:100%;height:100%; }
 
-.candidate-party-tag { display:inline-block;margin-left:4px;padding:2px 4px;border-radius:3px;background:var(--party-o,#7b8798);color:#fff;font:800 9px/1 "Telegraf","Segoe UI",Arial,sans-serif;letter-spacing:.06em;vertical-align:middle;white-space:nowrap; }
+.candidate-party-tag { display:inline-block;margin-left:4px;padding:2px 4px;border-radius:3px;background:var(--party-tag-color,var(--party-o,#7b8798));color:#fff;font:800 9px/1 "Telegraf","Segoe UI",Arial,sans-serif;letter-spacing:.06em;vertical-align:middle;white-space:nowrap; }
 .candidate-party-tag[data-party-tag="DEM"] { background:var(--party-d,#1687e8); }
 .candidate-party-tag[data-party-tag="GOP"] { background:var(--party-r,#df2e38); }
 .candidate-party-tag[data-party-tag="IND"] { background:var(--party-i,#9867e8); }
+.candidate-party-tag[data-party-tag="OTH"] { background:var(--party-o,#7b8798); }
+.candidate-party-tag[data-party-tag="LIB"] { color:#1f1a08; }

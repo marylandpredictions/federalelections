@@ -127,7 +127,7 @@
   const $ = id => document.getElementById(id);
   const element = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
   const link = (href,text) => Object.assign(element('a',text),{href});
-  const raceLink = race => link('/2026-results?'+new URLSearchParams({office:race.type,race:race.id}),race.electionName || race.title || race.id);
+  const raceLink = race => link('/2026-results/'+encodeURIComponent(race.id),race.electionName || race.title || race.id);
   function tone(node,code) {
     node.dataset.party = code==='D'||code==='R' ? code : code==='I' ? 'I' : 'other';
     return node;

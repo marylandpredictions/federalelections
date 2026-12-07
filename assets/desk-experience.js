@@ -62,7 +62,15 @@ window.FEACompleteBoard = function (Page) {
           ...new Set(x.filter((i) => typeof i === "string")),
         ].slice(0, 12);
     } catch {}
-    this.appearance = FEAAppearance();
+    // One FEA look on the results desk: follow the site light/dark theme and
+    // ignore saved desk presets, which the OBS overlay still reads.
+    const siteAppearance = () => {
+      const id = document.documentElement.dataset.theme === "light" ? "fea-light" : "fea-night";
+      const preset = T.presets.find((t) => t.id === id) || T.presets[0];
+      if (T.current.id !== preset.id || !document.body.dataset.themePreset) T.apply(preset, false);
+    };
+    siteAppearance();
+    new MutationObserver(siteAppearance).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     this.currentPresentation = T.current.presentation;
     this.lastPollClock = Date.now();
     this.pollEventsSeen = new Set();
@@ -462,15 +470,6 @@ window.FEACompleteBoard = function (Page) {
       try { localStorage.setItem('feaDeskOutlines.v1',this.outlineMode); } catch {}
       this.updateRaceOutlines();
     });
-    document
-      .querySelector("[data-desk-appearance]")
-      ?.addEventListener("click", () => {
-        document.getElementById("board-menu").hidden = true;
-        document
-          .getElementById("board-menu-button")
-          .setAttribute("aria-expanded", "false");
-        this.appearance.open();
-      });
     document.addEventListener("fea-desk-theme", () => {
       const themeStart = performance.now();
       if (!this.dataByMode) return;
@@ -791,9 +790,9 @@ window.FEACompleteBoard = function (Page) {
       const reporting=current.expectedVotePercent??current.estimatedVoteReporting;
       const meta=isCurrent&&snapshot?.total&&Number.isFinite(reporting)?`${reporting.toFixed(1)}% expected vote in`:!isCurrent&&snapshot?.total?`${snapshot.total.toLocaleString()} votes`:'';
       return `<section class="comparison-column ${isCurrent?'comparison-current':''}" aria-label="${esc(heading+' '+subtitle)}"><header><strong class="comparison-year">${esc(heading)}</strong><span>${esc(subtitle)}</span>${meta?`<small class="comparison-reporting">${esc(meta)}</small>`:''}</header><div class="comparison-candidates">${snapshot?snapshot.candidates.map(c=>{
-        const color=T.candidateColor(c,snapshot.candidates),ink=T.foreground(color),party=c.partyCode||c.party||'O';
+        const color=T.candidateColor(c,snapshot.candidates),ink=T.foreground(color),party=FEACandidateOrder?.partyTag?.(c)||c.partyCode||c.party||'O';
         return `<div class="comparison-candidate ${!isCurrent&&snapshot.total&&c.votes===Math.max(...snapshot.candidates.map(r=>r.votes))?'is-history-leader':''}" style="--candidate-color:${color};--candidate-ink:${ink}"><small>${esc(party)}${call?.candidate===c.name?' · PROJECTED WINNER':''}</small><strong>${esc(c.name)}</strong><b>${snapshot.total?(c.votes/snapshot.total*100).toFixed(1)+'<em>%</em>':'—'}</b><span>${snapshot.total?Number(c.votes).toLocaleString()+' votes':'Awaiting results'}</span></div>`;
-      }).join(''):'<div class="comparison-unavailable"><strong>—</strong><span>No verified result for these boundaries</span></div>'}</div><footer><span>Lead margin</span><strong>${lead?lead.margin===0?'Even':esc(lead.party)+' +'+lead.margin.toFixed(1):'—'}</strong></footer></section>`;
+      }).join(''):'<div class="comparison-unavailable"><strong>—</strong><span>No verified result for these boundaries</span></div>'}</div><footer><span>Lead margin</span><strong>${lead?lead.margin===0?'Even':esc(FEACandidateOrder?.partyTag?.({partyCode:lead.party})||lead.party)+' +'+lead.margin.toFixed(1):'—'}</strong></footer></section>`;
     };
     const historical=sources.filter(s=>this.pastColumnIds.includes(s.id));
     const firstSnapshot=historical[0]&&FEAResultsUI.historicalSnapshot(race,historical[0],this.comparisonData,this.lockedCounty);

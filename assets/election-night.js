@@ -138,7 +138,8 @@ function partyLabel(party) {
   if (value === "L") return "Libertarian";
   if (value === "G") return "Green";
   if (value === "NP") return "No party";
-  return value === "U" || value === "O" ? "Other" : String(party);
+  if (value === "U" || value === "O") return "Other";
+  return window.FEACandidateOrder?.partyName({ partyCode: party }) || String(party);
 }
 
 function partyGroupLabel(party) {
@@ -585,7 +586,7 @@ function normalizeCandidate(candidate) {
 function normalizedPartyCode(candidate) {
   const partyText = String(candidate.partyCode || candidate.party || "").trim().toLowerCase();
   const nameText = String(candidate.name || "").trim().toLowerCase();
-  if (partyText.includes("independent") || partyText === "ind" || partyText === "i" || nameText.includes("dan osborn")) return "I";
+  if (/^independent( candidate)?$/.test(partyText) || partyText === "ind" || partyText === "i" || nameText.includes("dan osborn")) return "I";
   if (partyText.includes("democrat") || partyText === "dem" || partyText === "d") return "D";
   if (partyText.includes("republican") || partyText === "gop" || partyText === "rep" || partyText === "r") return "R";
   if (partyText.includes("libertarian") || partyText === "l") return "L";
@@ -816,12 +817,16 @@ function countyTooltipRows(candidates, race) {
     const percent = Number.isFinite(candidate.percent) && candidate.percent > 0 ? formatPercent(candidate.percent || 0) : "--";
     return `
       <tr>
-        <td><span class="tooltip-party-bar" style="background:${color}"></span>${escapeHtml(candidate.name || "Candidate")} ${callMark}<small>(${normalizedPartyCode(raceCandidate)})</small></td>
+        <td><span class="tooltip-party-bar" style="background:${color}"></span>${escapeHtml(candidate.name || "Candidate")} ${callMark}${tooltipPartyTag(raceCandidate)}</td>
         <td>${votes}</td>
         <td>${percent}</td>
       </tr>
     `;
   }).join("");
+}
+
+function tooltipPartyTag(candidate) {
+  return globalThis.FEAResultsUI?.partyTagHtml?.(candidate) || "";
 }
 
 function countyTooltipMarkup(county, feature, descriptions, race) {
@@ -866,7 +871,7 @@ function countyTooltipRowsClean(candidates, race) {
     const percent = Number.isFinite(candidate.percent) && candidate.percent >= 0 ? formatPercent(candidate.percent) : "--";
     return `
       <tr>
-        <td><span class="tooltip-party-bar" style="background:${color}"></span>${escapeHtml(candidate.name || "Candidate")} ${callMark}<small>(${normalizedPartyCode(raceCandidate)})</small></td>
+        <td><span class="tooltip-party-bar" style="background:${color}"></span>${escapeHtml(candidate.name || "Candidate")} ${callMark}${tooltipPartyTag(raceCandidate)}</td>
         <td>${votes}</td>
         <td>${percent}</td>
       </tr>
@@ -2521,6 +2526,7 @@ function initElectionNight() {
   if (!window.FEA_ATLAS) {
     window.FEACompleteBoard?.(ElectionNightPage);
     window.FEANightAwareness?.(ElectionNightPage);
+    window.FEAResultsExperience?.(ElectionNightPage);
   } else {
     window.FEAAtlasPrepare?.(ElectionNightPage);
   }

@@ -536,6 +536,7 @@ test("County hover never substitutes statewide vote totals or statewide projecti
     FEADesk: desk,
     candidateColor: () => "blue",
     normalizedPartyCode: () => "D",
+    tooltipPartyTag: () => "<small>(DEM)</small>",
     escapeHtml: (v) => String(v),
     formatVotes: (n) => n.toLocaleString("en-US"),
     formatPercent: (n) => n.toFixed(1) + "%",

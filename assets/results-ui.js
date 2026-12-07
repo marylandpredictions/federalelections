@@ -101,10 +101,19 @@
   function orderCandidates(candidates, options) {
     return (root.FEACandidateOrder?.orderCandidates || ((rows) => [...(rows || [])].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0))))(candidates, options);
   }
+  function candidateOrder() {
+    if(root.FEACandidateOrder)return root.FEACandidateOrder;
+    try{return typeof require==='function'?require('./candidate-order.js'):null;}catch{return null;}
+  }
   function partyTagHtml(candidate) {
-    const code=String(candidate?.partyCode||candidate?.party||'').toUpperCase();
-    const tag=root.FEACandidateOrder?.partyTag?.(candidate)??({D:'DEM',R:'GOP'}[code]||'IND');
-    return tag?`<span class="candidate-party-tag" data-party-tag="${tag}">${tag}</span>`:'';
+    const order=candidateOrder();
+    if(!order)return '';
+    const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const tag=order.partyTag(candidate);
+    if(!tag)return '';
+    const color=order.partyColor(candidate);
+    if(!color)return `<span class="candidate-party-tag" data-party-tag="${tag}">${tag}</span>`;
+    return `<span class="candidate-party-tag" data-party-tag="${esc(tag)}" title="${esc(order.partyName(candidate))}" style="--party-tag-color:${color}">${esc(tag)}</span>`;
   }
   function candidateLead(candidates,total) {
     if(!(total>0)||!Array.isArray(candidates)||!candidates.length||candidates.some(c=>!Number.isFinite(c.votes)||c.votes<0))return null;

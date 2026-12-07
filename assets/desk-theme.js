@@ -263,12 +263,18 @@
   }
   let current = presets[0],
     resolved = resolve(current);
+  function partyRegistry() {
+    if (scope.FEACandidateOrder) return scope.FEACandidateOrder;
+    try { return typeof require === "function" ? require("./candidate-order.js") : null; } catch { return null; }
+  }
+  function partyKeyOf(c) {
+    return partyRegistry()?.partyKey(c) || String(c.partyCode || c.party || "O").toUpperCase();
+  }
   function candidateColor(c = {}, peers = []) {
-    const p = String(c.partyCode || c.party || "O").toUpperCase(),
-      base = resolved.partyColors[p] || resolved.partyColors.O;
-    const same = peers.filter(
-        (k) => String(k.partyCode || k.party || "O").toUpperCase() === p,
-      ),
+    const p = partyKeyOf(c),
+      registryColor = partyRegistry()?.partyColor(c),
+      base = resolved.partyColors[p] || registryColor || resolved.partyColors.O;
+    const same = peers.filter((k) => partyKeyOf(k) === p),
       index = same.findIndex((k) => (k.id || k.name) === (c.id || c.name));
     if (index > 0)
       return mix(
@@ -276,6 +282,7 @@
         index % 2 ? "#ffffff" : "#182136",
         Math.min(0.62, 0.22 + index * 0.08),
       );
+    if (registryColor) return registryColor;
     if (!["D", "R", "I"].includes(p)) {
       const palette = [
         "#d49c39",

@@ -54,8 +54,20 @@ createServer(async (request, response) => {
     return;
   }
 
+  const raceId = /^(?:house|senate|governor)-[A-Z]{2}(?:-(?:\d{1,2}|AL))?$/;
+  if (["/result", "/result.html", "/race-results", "/race-results.html"].includes(url.pathname) || (["/2026-results", "/2026-results.html"].includes(url.pathname) && raceId.test(url.searchParams.get("race") || ""))) {
+    const id = url.searchParams.get("race") || url.searchParams.get("id") || "";
+    const view = new URLSearchParams();
+    for (const key of ["tab", "county", "lens"]) if (url.searchParams.has(key)) view.set(key, url.searchParams.get(key));
+    response.writeHead(302, { Location: raceId.test(id) ? `/2026-results/${id}${view.size ? `?${view}` : ""}` : "/2026-results", "Cache-Control": "no-store" });
+    response.end();
+    return;
+  }
+
   let requestedPath = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
   if (requestedPath === "/2026-results" || requestedPath === "/2026-results.html") requestedPath = "/results.html";
+  const racePage = requestedPath.match(/^\/2026-results\/([^/]+)\/?$/);
+  if (racePage) requestedPath = raceId.test(racePage[1]) ? "/race-results.html" : "/missing.html";
   if (!extname(requestedPath)) requestedPath += ".html";
 
   const filePath = resolve(join(root, requestedPath));

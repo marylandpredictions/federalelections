@@ -3,18 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <title>Results Hidden | Federal Elections Analysis</title>
-  <link rel="icon" href="assets/img/FEA_Icon.webp" type="image/webp">
-  <link rel="stylesheet" href="assets/wiki.css?v=20261206-nav1">
+  <meta name="robots" content="noindex">
+  <title>Race results | Federal Elections Analysis</title>
+  <link rel="icon" href="/assets/img/FEA_Icon.webp" type="image/webp">
+  <link rel="stylesheet" href="/assets/wiki.css?v=20261206-nav1">
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var id = String(params.get("race") || params.get("id") || "");
+      var valid = /^(?:house|senate|governor)-[A-Z]{2}(?:-(?:\d{1,2}|AL))?$/.test(id);
+      location.replace(valid ? "/2026-results/" + id : "/2026-results");
+    })();
+  </script>
 </head>
 <body>
   <main>
     <section class="text-panel compact-page-head">
       <p class="kicker">Federal Elections Analysis</p>
-      <h1>Race result pages are currently hidden.</h1>
-      <p class="lede">Race calls and ticker text remain available through the OBS overlay.</p>
-      <p><a class="button-link" href="/">Return home</a></p>
+      <h1>Opening race results</h1>
+      <p><a class="button-link" href="/2026-results">Go to 2026 results</a></p>
     </section>
   </main>
 </body>

@@ -56,3 +56,38 @@ test('Party tags read GOP / DEM / IND beside candidate names', () => {
   const ui = require('../../assets/results-ui.js');
   assert.equal(ui.partyTagHtml({name: 'A', partyCode: 'R'}), '<span class="candidate-party-tag" data-party-tag="GOP">GOP</span>');
 });
+
+test('Third parties get their own tag and are never shown as IND', () => {
+  const require = createRequire(import.meta.url);
+  const {partyTag, partyName, partyColor, partyKey} = require('../../assets/candidate-order.js');
+  assert.equal(partyTag({name: 'David J. Else', partyCode: 'LMN', party: 'Legal Marijuana Now Party'}), 'LMN');
+  assert.equal(partyTag({name: 'Macey Budke', partyCode: 'NWK'}), 'NWP');
+  assert.equal(partyTag({name: 'A', partyCode: 'C', partyLabels: ['Constitution Party']}), 'CST');
+  assert.equal(partyTag({name: 'A', party: 'Green'}), 'GRN');
+  assert.equal(partyTag({name: 'A', party: 'Independent American Party'}), 'IAP');
+  assert.equal(partyTag({name: 'A', party: 'Independent'}), 'IND');
+  assert.equal(partyTag({name: 'A', partyCode: 'UNA'}), 'IND');
+  assert.equal(partyTag({name: 'A', party: 'Democratic, Working Families Party'}), 'DEM');
+  assert.equal(partyTag({name: 'A', partyCode: 'R', partyLabels: ['Republican', 'Conservative Party']}), 'GOP');
+  assert.equal(partyName({partyCode: 'LMN'}), 'Legal Marijuana Now');
+  assert.equal(partyColor({partyCode: 'L'}), '#d6a400');
+  assert.equal(partyColor({partyCode: 'GRN'}), '#2fa55a');
+  assert.equal(partyColor({partyCode: 'R'}), null);
+  assert.equal(partyKey({partyCode: 'DFL'}), 'D');
+  for (const party of ['Freedom Party of Atlantis', 'Pirate', 'XYZ']) {
+    const tag = partyTag({name: 'A', party});
+    assert.ok(tag && tag !== 'IND', `${party} -> ${tag}`);
+  }
+  assert.match(partyColor({party: 'Freedom Party of Atlantis'}), /^#[0-9a-f]{6}$/i);
+});
+
+test('Third-party tags carry their name and color in markup', () => {
+  const require = createRequire(import.meta.url);
+  require('../../assets/candidate-order.js');
+  const ui = require('../../assets/results-ui.js');
+  const html = ui.partyTagHtml({name: 'David J. Else', partyCode: 'LMN'});
+  assert.match(html, /data-party-tag="LMN"/);
+  assert.match(html, /title="Legal Marijuana Now"/);
+  assert.match(html, /--party-tag-color:#0f9b8e/);
+  assert.equal(ui.partyTagHtml({name: 'Total Write-ins', partyCode: 'O'}), '');
+});

@@ -244,13 +244,14 @@ test("House comparison choices require verified matching district geography for 
 test("Board keeps the site header, has no footer/hero, a compact overflow, and decorative city labels", async () => {
   for (const file of ["results.html", "election-night.html"]) {
     const html = await readFile(file, "utf8");
-    assert.match(html, /<body class="results-board has-site-header">\s*<header class="site-header">/);
+    assert.match(html, /<body class="results-board has-site-header(?: national-page)?">\s*<header class="site-header">/);
     assert.match(html, /<nav class="site-nav"[^>]*>.*href="\/2026-results">Results<\/a>/);
     assert.doesNotMatch(html, /<footer|site-footer|election-night-hero/);
     assert.equal((html.match(/<header/g) || []).length, 1);
     assert.match(html, /id="board-menu-button"[^>]*aria-expanded="false"/);
     assert.match(html, /Return to main site/);
-    assert.match(html, /data-desk-appearance>Appearance/);
+    assert.doesNotMatch(html, /data-desk-appearance|desk-appearance\.js/);
+    assert.match(html, /data-theme-toggle/);
     assert.doesNotMatch(html, /Ratings/);
   }
   const js = await readFile("assets/election-night.js", "utf8");

@@ -44,6 +44,7 @@ const overlayConfigPath = resolve(root, "data", "overlay-config.json");
 const predictionsPath = resolve(root, "data", "predictions");
 const predictionDraftsPath = resolve(predictionsPath, "drafts");
 const predictionHistoryPath = resolve(predictionsPath, "history");
+const RACE_RESULT_ID = /^(?:house|senate|governor)-[A-Z]{2}(?:-(?:\d{1,2}|AL))?$/;
 const adminPath = `/${String(process.env.ADMIN_PATH || "1234ab").replace(/^\/+/, "")}`;
 const adminSecret = process.env.ADMIN_SECRET || process.env.ADMIN_PASSWORD || "";
 const maxBodyBytes = 8 * 1024 * 1024;
@@ -1158,11 +1159,27 @@ async function serveStatic(request, response) {
   if (decodedPath.split(/[\\/]/).some(part => part.startsWith(".")) || /^\/(?:scripts|tests|docs|node_modules|work)(?:\/|$)/.test(decodedPath) || /\.(?:mjs|jsonl|toml)$/i.test(decodedPath)) {
     response.writeHead(404, { "Content-Type": "text/plain" }); response.end("Not found"); return;
   }
-  const hiddenResultPaths = new Set(["/result", "/result.html"]);
-  if (hiddenResultPaths.has(url.pathname)) {
-    response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
-    response.end("Results pages are currently hidden.");
+  const legacyRaceLink = (url.pathname === "/2026-results" || url.pathname === "/2026-results.html") && RACE_RESULT_ID.test(url.searchParams.get("race") || "");
+  if (legacyRaceLink || url.pathname === "/result" || url.pathname === "/result.html" || url.pathname === "/race-results" || url.pathname === "/race-results.html") {
+    const raceId = String(url.searchParams.get("race") || url.searchParams.get("id") || "").trim();
+    const view = new URLSearchParams();
+    for (const key of ["tab", "county", "lens"]) if (url.searchParams.has(key)) view.set(key, url.searchParams.get(key));
+    response.writeHead(302, {
+      Location: RACE_RESULT_ID.test(raceId) ? `/2026-results/${raceId}${view.size ? `?${view}` : ""}` : "/2026-results",
+      "Cache-Control": "no-store"
+    });
+    response.end();
     return;
+  }
+
+  const racePage = url.pathname.match(/^\/2026-results\/([^/]+)\/?$/);
+  if (racePage) {
+    if (!RACE_RESULT_ID.test(racePage[1])) {
+      response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      response.end("Race not found");
+      return;
+    }
+    requestedPath = "/race-results.html";
   }
 
   if (url.pathname === "/results" || url.pathname === "/results.html") {

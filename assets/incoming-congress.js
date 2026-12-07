@@ -25,7 +25,7 @@
     return node;
   };
   const link = (href,text) => Object.assign(el('a',text),{href});
-  const resultHref = seat => '/2026-results?'+new URLSearchParams({office,race:seat?.race?.id || ''});
+  const resultHref = seat => seat?.race?.id ? '/2026-results/'+encodeURIComponent(seat.race.id) : '/2026-results?office='+office;
   const reading = seat => seat.winner?.name || seat.name || (seat.status==='uncalled'
     ? seat.tied ? 'Tied in reported votes' : seat.leader ? seat.leader.name+' leads' : ''
     : '');

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>2026 race results | Federal Elections Analysis</title>
+  <meta name="description" content="Live 2026 race results with county returns, maps, trends and historical comparisons from Federal Elections Analysis.">
+  <meta property="og:image" content="https://media.discordapp.net/attachments/1382924914482348064/1509778504353447998/FEA_40.png?ex=6a1a6a4d&is=6a1918cd&hm=6b77c0e3215672cbf44ea62d2fc2c9e4d907031812e13de98aeedc34dd23b5e1&=&format=webp&quality=lossless&width=2452&height=1380">
+  <link rel="icon" href="assets/img/FEA_Icon.webp" type="image/webp">
+  <meta name="theme-color" content="#849eed" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000e38" media="(prefers-color-scheme: dark)">
+  <script src="assets/desk-theme.js?v=20261206-results1"></script><script src="assets/theme.js?v=20261030-features2"></script>
+  <link rel="stylesheet" href="assets/wiki.css?v=20261206-nav1">
+  <link rel="stylesheet" href="assets/results-board.css?v=20261206-results1">
+  <link rel="stylesheet" href="assets/desk-experience.css?v=20261031-maker1">
+  <link rel="stylesheet" href="assets/night-awareness.css?v=20261108-probability-plain">
+  <link rel="stylesheet" href="assets/projection-card.css?v=20261103-broadcast6">
+  <link rel="stylesheet" href="assets/desk-styles.css?v=20261108-probability-plain">
+  <link rel="stylesheet" href="assets/desk-reference.css?v=20261103-current-districts3">
+  <link rel="stylesheet" href="assets/nbc-broadcast.css?v=20261103-broadcast6">
+  <link rel="stylesheet" href="assets/race-results.css?v=20261206-results1">
+</head>
+<body class="results-board has-site-header race-page">
+  <header class="site-header">
+    <a class="brand" href="/">
+      <img class="brand-mark" src="assets/img/FEA_Icon.webp" alt="Federal Elections Analysis">
+      <span><strong>Federal Elections Analysis</strong><small style="font-weight: 700;">Election analysis</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Primary navigation"><a href="/">Home</a><a class="active" href="/2026-results">Results</a><a href="/videos">Videos</a><a href="/articles">Articles</a><details class="nav-dropdown"><summary>Features</summary><div class="nav-dropdown-menu"><a href="/features/polling-bias">State polling bias</a><a href="/features/map-maker/2028">2028 Map Maker</a><a href="/features/map-maker/2027">2027 Map Maker</a><a href="/2026-atlas">Election Atlas</a><a href="/archive">Archive</a></div></details><details class="nav-dropdown"><summary>Polling averages</summary><div class="nav-dropdown-menu"><a href="/polling/trump-approval">Trump Approval</a><a href="/polling/2028-primary">2028 Primary</a></div></details></nav>
+    <div class="site-nav-right">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A8.5 8.5 0 1 1 11.21 3 6.5 6.5 0 0 0 21 12.79Z"></path></svg>
+      </button>
+    </div>
+  </header>
+  <main class="election-night-page race-results" aria-labelledby="race-page-title">
+    <div class="race-top">
+      <div class="board-top-controls">
+        <div class="election-mode-toggle" role="tablist" aria-label="Election office">
+          <button type="button" data-mode="house" role="tab">House</button><button type="button" data-mode="senate" role="tab">Senate</button><button type="button" data-mode="governor" role="tab">Governors</button>
+        </div>
+        <section class="election-chamber-board" aria-label="Chamber control">
+          <p id="chamber-board-subtitle" class="board-sr-only"></p>
+          <div class="election-chamber-meter"><div class="election-chamber-labels"><strong id="chamber-dem-count">0 D</strong><span id="chamber-majority-label">218 for majority</span><strong id="chamber-rep-count">0 R</strong></div>
+            <div class="election-chamber-bar"><span id="chamber-bar-dem-safe" class="election-chamber-segment chamber-dem-safe" hidden></span><span id="chamber-bar-dem" class="election-chamber-segment chamber-dem"></span><span id="chamber-bar-uncalled" class="election-chamber-segment chamber-uncalled"></span><span id="chamber-bar-rep" class="election-chamber-segment chamber-rep"></span><span id="chamber-bar-rep-safe" class="election-chamber-segment chamber-rep-safe" hidden></span><i id="chamber-majority-line" class="election-chamber-majority-line" aria-hidden="true"></i></div>
+          </div>
+        </section>
+      </div>
+      <div class="board-overflow"><button id="board-menu-button" type="button" aria-label="Results menu" aria-expanded="false" aria-controls="board-menu">⋯</button><div id="board-menu" hidden><a href="/2026-results">National results</a><a href="/">Return to main site</a><a href="/2026-atlas">Open Election Atlas</a><label class="desk-outline-setting">Yellow outlines<select id="desk-outline-mode" aria-label="Yellow outlines"><option value="next">Next poll closes</option><option value="watch">Races to watch</option></select></label></div></div>
+    </div>
+    <header id="race-page-head" class="race-page-head">
+      <nav id="race-page-kicker" class="race-page-kicker" aria-label="Breadcrumb"><a href="/2026-results">2026 results</a></nav>
+      <div class="race-page-title-row">
+        <h1 id="race-page-title">Loading race</h1>
+        <div class="race-page-actions"><button id="race-share" type="button">Share</button><span id="race-share-status" role="status"></span></div>
+      </div>
+      <div id="race-page-status" class="race-page-status" aria-live="polite"></div>
+      <nav id="race-page-siblings" class="race-page-siblings" aria-label="Other races"></nav>
+    </header>
+    <p id="results-provider-status" class="board-delay" role="status" hidden></p>
+    <div class="race-layout">
+      <section id="race-results-card" class="race-card race-results-card" aria-label="Candidate results"><p class="desk-hint">Loading results…</p></section>
+      <section class="election-map-panel race-card race-map-card" aria-label="Race map">
+        <div id="race-map-toolbar" class="race-map-toolbar"></div>
+        <div class="election-map-shell"><div id="election-map" class="election-map-canvas"><div class="election-map-loading">Loading race map…</div></div></div>
+      </section>
+      <section id="race-county-section" class="race-card race-county-section" aria-label="Local results"></section>
+      <aside id="focused-race-panel" class="election-focus-panel race-card race-analysis-card" aria-labelledby="race-analysis-title">
+        <h2 id="race-analysis-title" class="race-section-title">Analysis</h2>
+        <div class="focused-card-head"><span id="focused-race-kind" class="focused-pill" hidden></span><span id="focused-race-rating" class="focused-pill focused-pill-light"></span><button class="sheet-toggle" type="button" aria-label="Expand race details" aria-expanded="false" hidden>⌃</button><button class="focused-close" type="button" data-clear-focus aria-label="Clear selected county" hidden>×</button></div>
+        <h2 id="focused-race-title" class="board-sr-only">Race analysis</h2><div id="focused-race-content"></div><button type="button" class="focus-resize-handle" aria-hidden="true" tabindex="-1" hidden>◢</button>
+      </aside>
+    </div>
+    <section id="projection-alerts" class="fea-projections" aria-label="Recent projections"></section><p id="projection-announcer" class="board-sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+  <script src="assets/desk-experience.js?v=20261206-results1"></script>
+  <script src="assets/candidate-order.js?v=20261206-results1"></script><script src="assets/results-desk.js?v=20261124-order1"></script><script src="assets/projection-card.js?v=20261029-rehearsal6"></script><script src="assets/results-desk-board.js?v=20261206-party2"></script><script src="assets/results-ui.js?v=20261206-results1"></script><script src="assets/night-awareness.js?v=20261029-rehearsal6"></script><script src="assets/night-awareness-board.js?v=20261029-rehearsal6"></script><script src="assets/race-results.js?v=20261206-results1"></script><script src="assets/election-night.js?v=20261206-results1"></script>
+</body></html>

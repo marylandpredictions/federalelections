@@ -452,32 +452,6 @@ button {
   justify-content: flex-start;
 }
 
-.donate-button {
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 7px 11px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: linear-gradient(135deg, #00cc00, #009900);
-  color: #fff;
-  text-decoration: none;
-  font-family: "Telegraf", "Segoe UI", Arial, sans-serif;
-  font-weight: 900;
-  font-size: .9rem;
-  white-space: nowrap;
-  transition: background .16s var(--ease-out), border-color .16s var(--ease-out), color .16s var(--ease-out), transform .16s var(--ease-out), box-shadow .16s var(--ease-out);
-  box-shadow: 0 0 10px rgba(0, 204, 0, .5);
-}
-
-.donate-button:hover {
-  background: linear-gradient(135deg, #00dd00, #00aa00);
-  border-color: var(--line);
-  transform: translateY(-1px);
-  box-shadow: 0 0 15px rgba(0, 204, 0, .7);
-}
-
 .site-nav a:hover,
 .site-nav summary:hover,
 .site-nav a.active,
@@ -9003,7 +8977,6 @@ main {
   box-shadow: 0 18px 50px color-mix(in srgb, #000 34%, transparent);
 }
 
-.donate-button,
 .button-link,
 .result-map-tabs span,
 .result-map-tabs a,
@@ -9017,11 +8990,6 @@ main {
 }
 
 .button-link,
-.donate-button {
-  padding-inline: 15px;
-  box-shadow: 0 10px 24px color-mix(in srgb, #000 16%, transparent);
-}
-
 .hero-main,
 .odds-panel,
 .map-panel,
@@ -9492,20 +9460,6 @@ body {
   background:
     linear-gradient(180deg, color-mix(in srgb, white 16%, transparent), transparent),
     color-mix(in srgb, var(--institute-surface-strong) 94%, transparent);
-}
-
-.donate-button {
-  background:
-    linear-gradient(180deg, color-mix(in srgb, white 16%, transparent), transparent),
-    #2f7d62;
-  box-shadow: 0 10px 24px color-mix(in srgb, #2f7d62 26%, transparent);
-}
-
-.donate-button:hover,
-.donate-button:focus {
-  background:
-    linear-gradient(180deg, color-mix(in srgb, white 18%, transparent), transparent),
-    #398c6e;
 }
 
 .hero-main,
