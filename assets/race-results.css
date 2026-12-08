@@ -1,10 +1,18 @@
-/* Map borders: readable at every zoom level. */
-.results-board :is(.state-result-shape, .house-district-shape, .county-result-shape, .map-context-shape) { vector-effect: non-scaling-stroke; }
-.results-board .state-result-shape { stroke-width: 1.3px; }
-.results-board .house-district-shape { stroke-width: 0.8px; }
-.results-board .county-result-shape { stroke-width: 1px; }
-.results-board .map-context-shape { stroke-width: 1.1px; }
-.results-board .election-map-shape:is(:hover, :focus-visible) { stroke-width: 2px; }
+/* Map borders: clean white hierarchy at every zoom level. */
+.results-board :is(.state-result-shape, .house-district-shape, .county-result-shape, .map-context-shape) {
+  vector-effect: non-scaling-stroke;
+  stroke: #ffffff !important;
+  filter: none;
+}
+.results-board .state-result-shape { stroke-width: 1.45px; }
+.results-board .house-district-shape { stroke-width: 0.85px; }
+.results-board .county-result-shape { stroke-width: 1.05px; }
+.results-board .map-context-shape { stroke-width: 1.2px; }
+.results-board .election-map-shape:is(:hover, :focus-visible) { stroke-width: 2.1px; stroke: #ffffff !important; }
+.results-board .election-map-shape.is-competitive-race {
+  stroke: #ffffff !important;
+  filter: none !important;
+}
 
 /* Map view toggle: Results / Margin / Shift. */
 .results-board .election-map-controls .map-lens-toggle {
@@ -303,8 +311,44 @@ html body.results-board.race-page.has-site-header.has-status-rail {
   background: var(--map-bg, transparent);
 }
 .results-board.race-page .race-map-card .election-map-canvas { position: absolute !important; inset: 0 !important; }
-.results-board.race-page .county-result-shape.is-county-hover { stroke: var(--text-primary) !important; stroke-width: 2px; filter: brightness(1.12); }
+.results-board.race-page .county-result-shape.is-county-hover { stroke: #ffffff !important; stroke-width: 2.2px; filter: brightness(1.08); }
+.results-board.race-page .county-result-shape.is-county-selected { stroke: #ffffff !important; stroke-width: 2.4px; filter: brightness(1.1); }
 .results-board.race-page #desk-history-map-note { top: 12px; right: 12px; }
+.results-board.race-page #race-results-card.is-results-swap {
+  animation: race-results-swap 220ms ease;
+}
+@keyframes race-results-swap {
+  from { opacity: 0.55; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.results-board.race-page .race-clear-county {
+  margin-left: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: var(--panel-raised, var(--panel-bg));
+  color: var(--text-secondary);
+  font: 800 0.72rem/1.2 inherit;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.results-board.race-page .race-clear-county:hover,
+.results-board.race-page .race-clear-county:focus-visible {
+  color: var(--text-primary);
+  border-color: var(--focus);
+}
+.results-board.race-page .race-section-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.results-board .night-geo-label.is-state-abbr {
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: color-mix(in srgb, var(--map-bg, #0b1220) 78%, transparent);
+  stroke-width: 3px;
+}
 
 /* Analysis card: the existing tabs and comparisons, docked. */
 .results-board.race-page #focused-race-panel.race-analysis-card {

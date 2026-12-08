@@ -541,6 +541,12 @@ test("County hover never substitutes statewide vote totals or statewide projecti
     formatVotes: (n) => n.toLocaleString("en-US"),
     formatPercent: (n) => n.toFixed(1) + "%",
     formatReportingPercent: (n) => n,
+    reportingMeterMarkup: (percent, label) =>
+      Number.isFinite(percent)
+        ? `<span class="election-map-tooltip-reporting"><span>${label}</span><span class="election-map-tooltip-reporting-track"><i style="width:${percent}%"></i></span></span>`
+        : "",
+    shiftNoteMarkup: (note) =>
+      note ? `<div class="election-map-tooltip-muted comparison-note">${note}</div>` : "",
     countyDescriptionForFeature: () => "",
     countyTopCandidatesForElectionNight: (c) => c?.candidates || [],
     topCandidates: (r) => r.candidates,

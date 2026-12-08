@@ -319,10 +319,20 @@
   background: var(--map-neutral);
 }
 .results-board #desk-map-legend .legend-leading::before {
-  background: color-mix(in srgb, var(--party-d) 60%, var(--map-neutral));
+  background: color-mix(in srgb, var(--party-d) 42%, #e8edf6);
 }
 .results-board #desk-map-legend .legend-called::before {
   background: var(--party-d);
+}
+.results-board #desk-map-legend .legend-flip::before {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--party-d) 0 3px,
+    color-mix(in srgb, var(--party-d) 42%, #ffffff) 3px 6px
+  );
+}
+.results-board #desk-map-legend .legend-margin::before {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--party-d) 22%, #e8edf6), var(--party-d));
 }
 .results-board .poll-close-pulse {
   animation: desk-poll-outline 1s ease;
@@ -849,7 +859,11 @@
   .results-board #desk-poll-clock { top: 119px; }
   .results-board .has-focused-race .board-watch-select { display: none !important; }
 }
-.results-board .desk-outline-setting { display: grid; gap: 7px; padding: 9px 13px; color: var(--text-secondary); font-size: .75rem; }
-.results-board #desk-outline-mode { width: 100%; min-height: 44px; border: 1px solid var(--panel-border); border-radius: 6px; padding: 6px; background: var(--control-bg); color: var(--text-primary); font: inherit; }
-.results-board .map-context-shape.is-competitive-race { stroke: #fff0a6 !important; stroke-width: 1.15 !important; filter: drop-shadow(0 0 5px #ffdc6957); }
-.results-board .legend-outline::before { content: ''; width: 9px; height: 9px; display: inline-block; margin-right: 5px; border: 1px solid #fff0a6; border-radius: 2px; }
+.results-board .desk-outline-setting,
+.results-board #desk-outline-mode,
+.results-board .legend-outline { display: none !important; }
+.results-board .map-context-shape.is-competitive-race,
+.results-board .election-map-shape.is-competitive-race {
+  stroke: #ffffff !important;
+  filter: none !important;
+}

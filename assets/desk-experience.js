@@ -50,10 +50,9 @@ window.FEACompleteBoard = function (Page) {
       const label=document.createElement('span');label.id='desk-feed-label';label.textContent='Reported results';
       notice.classList.remove('board-delay');notice.classList.add('feed-notice');rail.append(label,notice);document.body.append(rail);document.body.classList.add('has-status-rail');
     }
-    this.outlineMode = 'next';
-    try { if (localStorage.getItem('feaDeskOutlines.v1') === 'watch') this.outlineMode = 'watch'; } catch {}
-    const outlineSelect=document.getElementById('desk-outline-mode');
-    if(outlineSelect) outlineSelect.value=this.outlineMode;
+    this.outlineMode = null;
+    try { localStorage.removeItem('feaDeskOutlines.v1'); } catch {}
+    document.querySelectorAll('.desk-outline-setting, #desk-outline-mode, #desk-outline-legend').forEach((node) => node.remove());
     this.pinnedIds = [];
     try {
       const x = JSON.parse(localStorage.getItem("feaDeskPins.v1"));
@@ -63,15 +62,29 @@ window.FEACompleteBoard = function (Page) {
         ].slice(0, 12);
     } catch {}
     // One FEA look on the results desk: follow the site light/dark theme and
-    // ignore saved desk presets, which the OBS overlay still reads.
+    // ignore saved desk presets (including NBC broadcast), which OBS still reads.
     const siteAppearance = () => {
+      if (this.query.get("obs") === "1" || document.body.classList.contains("desk-obs")) return;
       const id = document.documentElement.dataset.theme === "light" ? "fea-light" : "fea-night";
       const preset = T.presets.find((t) => t.id === id) || T.presets[0];
-      if (T.current.id !== preset.id || !document.body.dataset.themePreset) T.apply(preset, false);
+      const next = { ...preset, presentation: "standard" };
+      if (T.current.id !== next.id || T.current.presentation !== "standard" || !document.body.dataset.themePreset) {
+        T.apply(next, false);
+      }
+      document.body.dataset.presentation = "standard";
+      try {
+        const saved = JSON.parse(localStorage.getItem("feaDeskThemes.v1") || "null");
+        if (saved?.current?.presentation === "broadcast" || saved?.current?.id === "nbc-big-board") {
+          localStorage.setItem("feaDeskThemes.v1", JSON.stringify({
+            ...saved,
+            current: { ...(saved.current || {}), id: next.id, presentation: "standard" },
+          }));
+        }
+      } catch {}
     };
     siteAppearance();
     new MutationObserver(siteAppearance).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    this.currentPresentation = T.current.presentation;
+    this.currentPresentation = "standard";
     this.lastPollClock = Date.now();
     this.pollEventsSeen = new Set();
     this.pollSeenStorageKey=this.isLabPage&&this.query.get('live')!=='true'?'feaPollCloseSeen.lab.v1':'feaPollCloseSeen.v1';
@@ -94,7 +107,7 @@ window.FEACompleteBoard = function (Page) {
     legend.id = "desk-map-legend";
     legend.setAttribute("aria-label", "Map legend");
     legend.innerHTML =
-      '<span class="legend-neutral">No votes</span><span class="legend-leading">Leading</span><span class="legend-called">Called ✓</span><span id="desk-outline-legend" class="legend-outline">Next poll closes</span>';
+      '<span class="legend-neutral">No votes / not up</span><span class="legend-leading">Leading</span><span class="legend-called">Hold</span><span class="legend-flip">Flip</span><span class="legend-margin">County margin</span>';
     document.querySelector("main").append(legend);
     const masthead = document.createElement('header'); masthead.id = 'desk-masthead';
     masthead.innerHTML = '<span class="desk-publication"><img src="assets/img/FEA_Icon.webp" alt="Federal Elections Analysis" width="96" height="96"></span><strong id="desk-edition-title">Election Results 2026</strong><span class="desk-edition-note">Reported results · November 3</span>';
@@ -153,12 +166,8 @@ window.FEACompleteBoard = function (Page) {
     const notice=document.getElementById('results-provider-status'),feedLabel=document.getElementById('desk-feed-label');
     if(notice)notice.title=notice.textContent;
     if(feedLabel)feedLabel.textContent=this.isLabPage&&this.query.get('live')!=='true'?'SIMULATED RESULTS':provider?.fallbackRaceCount?'NBC News · CivicAPI fallback active':'Reported results · NBC News';
-    let link=document.getElementById('desk-nbc-results');
-    const pages=provider?.publicResultsPages||this.publicProvider?.publicResultsPages;
-    const page=pages?.[this.selectedMode]||provider?.publicResultsUrl||this.publicProvider?.publicResultsUrl;
-    let safe=null;try{const u=new URL(page);if(u.protocol==='https:'&&['www.nbcnews.com','nbcnews.com'].includes(u.hostname)&&!u.port&&!u.username&&!u.password)safe=u.href;}catch{}
-    const menu=document.getElementById('board-menu');
-    if(safe&&menu){if(!link){link=document.createElement('a');link.id='desk-nbc-results';link.textContent='NBC 2026 results';link.target='_blank';link.rel='noopener noreferrer';menu.append(link);}link.textContent=pages?.[this.selectedMode]?`NBC ${this.selectedMode==='governor'?'Governor':this.selectedMode==='senate'?'Senate':'House'} results`:'NBC 2026 results';link.href=safe;link.hidden=false;}else if(link)link.hidden=true;
+    // Public results menu stays FEA-only; do not surface NBC destination links.
+    document.getElementById('desk-nbc-results')?.remove();
     if (
       !this.isLabPage &&
       Date.now() < Date.parse("2026-11-03T05:00:00Z") &&
@@ -189,18 +198,13 @@ window.FEACompleteBoard = function (Page) {
     return result;
   };
   p.updateRaceOutlines = function (now=Date.now()) {
-    const races=this.modeRaces?.() || [],next=FEADesk.nextPollClosures(races,this.pollSchedule,now);
-    this.outlineRaceIds=new Set(FEADesk.raceOutlineIds(races,this.pollSchedule,this.outlineMode,now));
-    this.viewport?.selectAll('.state-result-shape,.house-district-shape,.map-context-shape').classed('is-competitive-race',feature=>{
-      const id=feature.properties?.id;
-      if(this.selectedMode==='house' && /^[A-Z]{2}-(?:\d+|AL)$/.test(id || ''))return this.outlineRaceIds.has(raceIdFromHouseGeometryId(id));
-      const state=FIPS_TO_STATE[featureStateFipsForElectionNight(feature)];
-      return races.some(r=>r.state===state && this.outlineRaceIds.has(r.id));
-    });
-    const legend=document.getElementById('desk-outline-legend');
-    if(legend)legend.textContent=this.outlineMode==='watch'?'Races to watch':next.at?'Next poll closes · '+new Date(next.at).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})+' ET':this.pollSchedule?'No upcoming poll closes':'Poll-close schedule unavailable';
+    // Yellow outline modes are retired on the public board; keep poll-clock scheduling only.
+    this.outlineRaceIds = new Set();
+    this.viewport?.selectAll('.state-result-shape,.house-district-shape,.map-context-shape').classed('is-competitive-race', false);
+    const races = this.modeRaces?.() || [];
+    const next = FEADesk.nextPollClosures(races, this.pollSchedule, now);
     clearTimeout(this.outlineTimer);
-    if(next.at)this.outlineTimer=setTimeout(()=>this.updatePollClock(),Math.min(2147483647,Math.max(1,next.at-now)));
+    if (next.at) this.outlineTimer = setTimeout(() => this.updatePollClock(), Math.min(2147483647, Math.max(1, next.at - now)));
   };
   p.pulseRace = function (race) {
     if (!document.hidden && !this.suppressDeskEvents)
@@ -465,11 +469,6 @@ window.FEACompleteBoard = function (Page) {
         this.trendScrollRestore=null;
       },{passive:true});
     }
-    document.getElementById('desk-outline-mode')?.addEventListener('change',event=>{
-      this.outlineMode=event.target.value==='watch'?'watch':'next';
-      try { localStorage.setItem('feaDeskOutlines.v1',this.outlineMode); } catch {}
-      this.updateRaceOutlines();
-    });
     document.addEventListener("fea-desk-theme", () => {
       const themeStart = performance.now();
       if (!this.dataByMode) return;

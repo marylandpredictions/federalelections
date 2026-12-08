@@ -284,9 +284,16 @@
       if (this.lockedCounty && this.lockedCountySource === "map") this.scrollCountyRowIntoView = true;
       this.lockedCountySource = null;
       const race = this.currentRace, county = this.lockedCounty;
+      if (race) {
+        this.renderRaceResults(race);
+        this.renderRaceCounties(race);
+      }
       if (race && county)
         this.loadCountyHistory(race, county).then(() => {
-          if (this.currentRace?.id === race.id && this.lockedCounty === county) this.renderRaceCounties(race);
+          if (this.currentRace?.id === race.id && this.lockedCounty === county) {
+            this.renderRaceResults(race);
+            this.renderRaceCounties(race);
+          }
         }).catch(() => {});
       return result;
     };
@@ -308,6 +315,14 @@
 
     p.bindRacePage = function () {
       const section = document.getElementById("race-county-section");
+      const unlockCounty = (event) => {
+        if (!event.target.closest("[data-unlock-county]")) return false;
+        if (this.lockedCounty) this.lockCounty(this.lockedCounty);
+        return true;
+      };
+      document.getElementById("race-results-card")?.addEventListener("click", (event) => {
+        unlockCounty(event);
+      });
       section?.addEventListener("click", (event) => {
         const sort = event.target.closest("[data-county-sort-key]");
         if (sort) {
@@ -327,10 +342,7 @@
           if (wrap) wrap.scrollTop = 0;
           return;
         }
-        if (event.target.closest("[data-unlock-county]")) {
-          if (this.lockedCounty) this.lockCounty(this.lockedCounty);
-          return;
-        }
+        if (unlockCounty(event)) return;
         const row = event.target.closest("[data-county-fips]");
         if (row) this.lockCounty(row.dataset.countyFips);
       });
@@ -436,15 +448,31 @@
       const card = document.getElementById("race-results-card");
       if (!card) return;
       const data = this.panelData(race);
+      const county = this.lockedCounty
+        ? (data.counties || []).find((row) => String(row.fips) === String(this.lockedCounty))
+        : null;
+      const scopeKey = county ? `county:${county.fips}` : `race:${race.id}`;
+      const scopeChanged = this.raceResultsScopeKey && this.raceResultsScopeKey !== scopeKey;
+      this.raceResultsScopeKey = scopeKey;
       const oldNumbers = new Map([...card.querySelectorAll("[data-number]")].map((node) => [node.dataset.number, node.textContent]));
       const oldBars = new Map([...card.querySelectorAll("[data-bar-id]")].map((node) => [node.dataset.barId, node.style.width]));
       const advancedOpen = card.querySelector(".desk-advanced")?.open;
-      const polling = this.pollingReference?.races?.[race.id];
+      const polling = !county && this.pollingReference?.races?.[race.id];
       const pollingNote = polling && polling.candidates.every((c) => race.candidates?.some((k) => k.name === c.name))
         ? `<aside class="desk-polling-reference"><a href="https://votehub.com/polls/api/" target="_blank" rel="noopener">Race-wide polling reference · VoteHub data</a><strong>${esc(polling.candidates.map((c) => `${c.name} ${c.percent.toFixed(1)}%`).join(" · "))}</strong><small>${esc(`${this.pollingReference.label || "FEA race-poll aggregate"} · ${polling.effectivePollsters || polling.pollCount} pollsters · latest poll ${polling.latestPoll} · as of ${this.pollingReference.asOf}. Not a prediction.`)}</small></aside>`
         : "";
-      const geometry = race.geometryReviewRequired ? '<p class="desk-geometry-warning">Current district boundaries are unavailable. Historical district comparisons are paused.</p>' : "";
-      card.innerHTML = `<h2 class="race-section-title">Results</h2>${geometry}${this.resultsMarkup(data)}${pollingNote}`;
+      const geometry = !county && race.geometryReviewRequired ? '<p class="desk-geometry-warning">Current district boundaries are unavailable. Historical district comparisons are paused.</p>' : "";
+      const title = county
+        ? `<h2 class="race-section-title">${esc(county.name)} <button type="button" class="race-clear-county" data-unlock-county>Full race results</button></h2>`
+        : `<h2 class="race-section-title">Results</h2>`;
+      const body = county ? this.countyMarkup(data, county) : this.resultsMarkup(data);
+      card.innerHTML = `${title}${geometry}${body}${pollingNote}`;
+      card.classList.toggle("is-county-scope", Boolean(county));
+      if (scopeChanged && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        card.classList.remove("is-results-swap");
+        void card.offsetWidth;
+        card.classList.add("is-results-swap");
+      }
       if (advancedOpen) card.querySelector(".desk-advanced")?.setAttribute("open", "");
       for (const node of card.querySelectorAll("[data-number]")) {
         const before = oldNumbers.get(node.dataset.number);
@@ -577,8 +605,9 @@
       const detail = document.getElementById("race-county-detail");
       const county = this.lockedCounty && data.counties.find((c) => String(c.fips) === this.lockedCounty);
       if (detail) {
-        detail.hidden = !county;
-        detail.innerHTML = county ? `<section class="race-county-card" aria-label="${esc(county.name)} results">${this.countyMarkup(data, county)}</section>` : "";
+        // County results live in the primary results panel when selected.
+        detail.hidden = true;
+        detail.innerHTML = "";
       }
       if (this.scrollCountyRowIntoView) {
         this.scrollCountyRowIntoView = false;

@@ -459,9 +459,11 @@ function setMarginShadeEnabled(enabled) {
   try { localStorage.setItem("feaResultsMarginShade", enabled ? "margin" : "flat"); } catch {}
 }
 
-// Match forecast map bands: Toss-up / Tilt / Lean / Likely / Safe (pts of margin).
+// YAPms-inspired margin bands (pts). Light wash → full FEA party color.
 const MARGIN_BAND_THRESHOLDS = { tilt: 1, lean: 3, likely: 7, safe: 12 };
-const MARGIN_BAND_STRENGTH = { tossup: 0.28, tilt: 0.44, lean: 0.6, likely: 0.78, safe: 0.96 };
+const MARGIN_BAND_STRENGTH = { tossup: 0.22, tilt: 0.38, lean: 0.55, likely: 0.74, safe: 0.96 };
+const COUNTY_MARGIN_NEUTRAL = "#e8edf6";
+const NATIONAL_MARGIN_NEUTRAL = "#d5dbe8";
 
 function marginBand(marginPct) {
   const abs = Math.abs(Number(marginPct));
@@ -477,9 +479,8 @@ function marginBandStrength(marginPct) {
 }
 
 function mixMapColor(base, strength, neutralFallback = "#cfd6e5") {
-  if (window.FEADeskTheme) {
-    const neutral = FEADeskTheme.resolved.tokens["map-neutral"] || neutralFallback;
-    return FEADeskTheme.mix(neutral, base, strength);
+  if (window.FEADeskTheme?.mix) {
+    return FEADeskTheme.mix(neutralFallback, base, strength);
   }
   if (typeof d3?.interpolateRgb === "function") {
     return d3.interpolateRgb(neutralFallback, base)(strength);
@@ -495,8 +496,27 @@ function leadersMarginPct(leaders = []) {
   return Math.max(0, a - b);
 }
 
-function raceColor(race) {
-  const shade = marginShadeEnabled();
+function previousControlParty(race, seatControl) {
+  if (!race) return null;
+  const direct = String(race.seatParty || race.incumbentParty || race.hold || "").toUpperCase();
+  if (direct === "D" || direct === "R" || direct === "I") return direct;
+  const incumbents = (race.candidates || []).filter((candidate) => candidate.incumbent);
+  const parties = [...new Set(incumbents.map((candidate) => normalizedPartyCode(candidate)).filter((party) => party === "D" || party === "R" || party === "I"))];
+  if (parties.length === 1) return parties[0];
+  const fromMap = seatControl?.get?.(race.id) || seatControl?.[race.id];
+  const mapped = String(fromMap || "").toUpperCase();
+  return mapped === "D" || mapped === "R" || mapped === "I" ? mapped : null;
+}
+
+function isPartisanFlip(race, seatControl) {
+  if (!isActuallyCalled(race)) return false;
+  const previous = previousControlParty(race, seatControl);
+  const winner = raceWinnerParty(race);
+  if (!previous || !winner) return false;
+  return previous !== winner;
+}
+
+function raceColor(race, options = {}) {
   const neutral = window.FEADeskTheme?.resolved.tokens["map-neutral"] || "#5f6b80";
   if (!race || (!hasActiveResults(race) && !isActuallyCalled(race))) return neutral;
   const leaders = topCandidates(race, 2);
@@ -509,16 +529,23 @@ function raceColor(race) {
   const base = window.FEADeskTheme
     ? FEADeskTheme.candidateColor(leader, race.candidates)
     : partyColor(normalizedPartyCode(leader));
-  if (!shade) {
-    // Winner-only: called = full color; uncalled = muted wash
-    return mixMapColor(base, called ? 1 : 0.55);
-  }
-  // Margin mode: discrete Safe / Likely / Lean / Tilt / Toss-up by vote margin
+  // Called races: solid hold color (flip stripes applied separately via fill pattern).
+  if (called) return base;
+  if (!marginShadeEnabled()) return mixMapColor(base, 0.62, NATIONAL_MARGIN_NEUTRAL);
   const marginPct = leadersMarginPct(leaders);
-  if (!Number.isFinite(marginPct)) {
-    return mixMapColor(base, called ? MARGIN_BAND_STRENGTH.safe : MARGIN_BAND_STRENGTH.tossup);
+  if (!Number.isFinite(marginPct)) return mixMapColor(base, MARGIN_BAND_STRENGTH.tossup, NATIONAL_MARGIN_NEUTRAL);
+  return mixMapColor(base, marginBandStrength(marginPct), NATIONAL_MARGIN_NEUTRAL);
+}
+
+function raceMapFill(race, seatControl) {
+  const color = raceColor(race, { seatControl });
+  if (isPartisanFlip(race, seatControl)) {
+    const party = raceWinnerParty(race);
+    if (party === "D") return "url(#fea-flip-dem)";
+    if (party === "R") return "url(#fea-flip-rep)";
+    if (party === "I") return "url(#fea-flip-ind)";
   }
-  return mixMapColor(base, marginBandStrength(marginPct));
+  return color;
 }
 
 function liveDemMarginFromCandidates(candidates = []) {
@@ -531,9 +558,9 @@ function countyLiveDemMargin(county) { return liveDemMarginFromCandidates(county
 
 function marginColor(margin) {
   const value = Number(margin);
-  if (!Number.isFinite(value)) return "#5f6b80";
+  if (!Number.isFinite(value)) return window.FEADeskTheme?.resolved.tokens["map-neutral"] || "#8a93a5";
   const party = value >= 0 ? "D" : "R";
-  return mixMapColor(partyColor(party), marginBandStrength(value), "#dbe2f0");
+  return mixMapColor(partyColor(party), marginBandStrength(value), COUNTY_MARGIN_NEUTRAL);
 }
 
 function countyLiveColor(county) {
@@ -547,13 +574,32 @@ function countyLiveColor(county) {
   }));
   const leader = leaders[0];
   if (!leader || (!(Number(leader.votes) > 0) && !(Number(leader.percent) > 0))) {
-    return window.FEADeskTheme?.resolved.tokens["map-neutral"] || "#334054";
+    return window.FEADeskTheme?.resolved.tokens["map-neutral"] || "#8a93a5";
   }
   const base = window.FEADeskTheme
     ? FEADeskTheme.candidateColor(leader, county.candidates)
     : candidateColor(leader);
-  if (!marginShadeEnabled()) return mixMapColor(base, 0.72, "#06142e");
-  return mixMapColor(base, marginBandStrength(leadersMarginPct(leaders)), "#06142e");
+  // County results: margin magnitude only — never hold/flip styling.
+  return mixMapColor(base, marginBandStrength(leadersMarginPct(leaders)), COUNTY_MARGIN_NEUTRAL);
+}
+
+function reportingMeterMarkup(percent, label) {
+  if (!Number.isFinite(percent)) return "";
+  const clamped = Math.max(0, Math.min(100, percent));
+  return `<span class="election-map-tooltip-reporting"><span class="election-map-tooltip-reporting-label">${escapeHtml(label || `${formatReportingPercent(clamped)} expected vote in`)}</span><span class="election-map-tooltip-reporting-track" aria-hidden="true"><i style="width:${clamped}%"></i></span></span>`;
+}
+
+function shiftNoteMarkup(note) {
+  if (!note) return "";
+  const match = String(note).match(/^\s*([DR])\s+shift\s+\+/i);
+  if (match) {
+    const party = match[1].toUpperCase();
+    return `<div class="election-map-tooltip-shift is-shift-${party.toLowerCase()}"><span>${escapeHtml(note)}</span></div>`;
+  }
+  if (/no shift|even|tied/i.test(note) && /shift/i.test(note)) {
+    return `<div class="election-map-tooltip-shift is-shift-neutral"><span>${escapeHtml(note)}</span></div>`;
+  }
+  return `<div class="election-map-tooltip-muted comparison-note">${escapeHtml(note)}</div>`;
 }
 
 function partyPopularVote(races) {
@@ -787,8 +833,11 @@ function tooltipMarkup(race, title, comparisonNote = "") {
     `;
   }).join("");
 
+  const expected = race.expectedVotePercent ?? race.estimatedVoteReporting;
   const status = live
-    ? reportingLabel(race)
+    ? Number.isFinite(expected)
+      ? reportingMeterMarkup(expected, `${formatReportingPercent(expected)} expected vote in`)
+      : escapeHtml(reportingLabel(race))
     : "No results yet";
   return `
     <div class="election-map-tooltip-title">${escapeHtml(race.title || title)}</div>
@@ -796,10 +845,10 @@ function tooltipMarkup(race, title, comparisonNote = "") {
       <tbody>${rows}</tbody>
     </table>
     <div class="election-map-tooltip-foot">
-      <span>${status}</span>
+      <span class="election-map-tooltip-foot-main">${status}</span>
       <span>${isActuallyCalled(race) ? callProvenance(race) : "Uncalled"}</span>
     </div>
-    ${comparisonNote ? `<div class="election-map-tooltip-muted">${escapeHtml(comparisonNote)}</div>` : ""}
+    ${shiftNoteMarkup(comparisonNote)}
   `;
 }
 
@@ -869,6 +918,11 @@ function countyTooltipMarkup(county, feature, descriptions, race) {
 
   const rows = countyTooltipRows(countyTopCandidatesForElectionNight(county, 3).length ? countyTopCandidatesForElectionNight(county, 3) : fallbackCandidates, race);
   const reporting = county.estimatedVoteReporting;
+  const reportingFoot = Number.isFinite(reporting)
+    ? reportingMeterMarkup(reporting, `${formatReportingPercent(reporting)} expected vote in`)
+    : county.percentReporting != null
+      ? `<span>${formatReportingPercent(county.percentReporting)} precincts reporting</span>`
+      : "<span>Estimate pending</span>";
   return `
     <div class="election-map-tooltip-title">${escapeHtml(countyName)}</div>
     ${description ? `<div class="election-map-tooltip-muted">${escapeHtml(description)}</div>` : ""}
@@ -877,7 +931,7 @@ function countyTooltipMarkup(county, feature, descriptions, race) {
       <tbody>${rows}</tbody>
     </table>
     <div class="election-map-tooltip-foot">
-      <span>${reporting != null ? `${formatReportingPercent(reporting)} expected vote in` : county.percentReporting != null ? `${formatReportingPercent(county.percentReporting)} precincts reporting` : "Estimate pending"}</span>
+      ${reportingFoot}
     </div>
   `;
 }
@@ -910,7 +964,12 @@ function countyTooltipMarkupClean(county, feature, descriptions, race, compariso
   const rows = countyTooltipRowsClean(countyCandidates.length ? countyCandidates : fallbackCandidates, race);
   const reporting = county?.estimatedVoteReporting;
   const hasCountyVotes = countyCandidates.some((candidate) => Number(candidate.votes) > 0 || Number(candidate.percent) > 0);
-  const comparisonMarkup = comparisonNote ? `<div class="election-map-tooltip-muted comparison-note">${escapeHtml(comparisonNote)}</div>` : "";
+  const comparisonMarkup = shiftNoteMarkup(comparisonNote);
+  const reportingFoot = Number.isFinite(reporting)
+    ? reportingMeterMarkup(reporting, `${formatReportingPercent(reporting)} expected vote in`)
+    : county?.percentReporting != null
+      ? `<span>${formatReportingPercent(county.percentReporting)} precincts reporting</span>`
+      : `<span>${hasCountyVotes ? "Estimate pending" : "Awaiting county results"}</span>`;
   if (!county || !hasCountyVotes) {
     return `
       <div class="election-map-tooltip-title">${escapeHtml(countyName)}</div>
@@ -919,9 +978,7 @@ function countyTooltipMarkupClean(county, feature, descriptions, race, compariso
         <thead><tr><th>Candidate</th><th>Votes</th><th>Pct</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <div class="election-map-tooltip-foot">
-        <span>${reporting != null ? `${formatReportingPercent(reporting)} expected vote in` : "Awaiting county results"}</span>
-      </div>
+      <div class="election-map-tooltip-foot">${reportingFoot}</div>
       ${comparisonMarkup}
     `;
   }
@@ -933,9 +990,7 @@ function countyTooltipMarkupClean(county, feature, descriptions, race, compariso
       <thead><tr><th>Candidate</th><th>Votes</th><th>Pct</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
-    <div class="election-map-tooltip-foot">
-      <span>${reporting != null ? `${formatReportingPercent(reporting)} expected vote in` : county.percentReporting != null ? `${formatReportingPercent(county.percentReporting)} precincts reporting` : "Estimate pending"}</span>
-    </div>
+    <div class="election-map-tooltip-foot">${reportingFoot}</div>
     ${comparisonMarkup}
   `;
 }
@@ -1415,10 +1470,39 @@ class ElectionNightPage {
 
   comparisonColorForRace(race) {
     if (!this.isComparisonActive()) {
-      return raceColor(race);
+      return raceMapFill(race, this.seatControlById);
     }
     // NYT hedgehog map: neutral plate; arrows carry the shift.
     return FEADeskTheme?.resolved?.tokens?.["map-neutral"] || "#c8ced8";
+  }
+
+  async ensureSeatControl() {
+    if (this.seatControlById instanceof Map) return this.seatControlById;
+    const data = await this.safeJson("data/results/seat-control-2026.json");
+    this.seatControlById = new Map(Object.entries(data?.byId || {}));
+    return this.seatControlById;
+  }
+
+  ensureFlipPatterns() {
+    if (!this.svg || this.svg.select("defs.fea-map-patterns").size()) return;
+    const dem = partyColor("D");
+    const rep = partyColor("R");
+    const ind = partyColor("I");
+    const light = (hex, amount = 0.45) => mixMapColor(hex, amount, "#ffffff");
+    const defs = this.svg.insert("defs", ":first-child").attr("class", "fea-map-patterns");
+    const addFlip = (id, solid, stripe) => {
+      const pattern = defs.append("pattern")
+        .attr("id", id)
+        .attr("patternUnits", "userSpaceOnUse")
+        .attr("width", 8)
+        .attr("height", 8)
+        .attr("patternTransform", "rotate(45)");
+      pattern.append("rect").attr("width", 8).attr("height", 8).attr("fill", solid);
+      pattern.append("rect").attr("x", 0).attr("y", 0).attr("width", 3.2).attr("height", 8).attr("fill", stripe);
+    };
+    addFlip("fea-flip-dem", dem, light(dem, 0.42));
+    addFlip("fea-flip-rep", rep, light(rep, 0.42));
+    addFlip("fea-flip-ind", ind, light(ind, 0.42));
   }
 
   drawRaceSwingArrows(features, raceForFeature, projection, { maxLen = 22 } = {}) {
@@ -1436,7 +1520,7 @@ class ElectionNightPage {
         arrows.push({ x: point[0], y: point[1], shift });
       } catch {}
     }
-    FEAResultsUI.drawSwingArrows?.(this.viewport, arrows, { maxLen });
+    FEAResultsUI.drawSwingArrows?.(this.viewport, arrows, { maxLen, scale: 2.2 });
   }
 
   drawComparisonSwingArrows(features, lookup, projection) {
@@ -1455,7 +1539,7 @@ class ElectionNightPage {
         arrows.push({ x: point[0], y: point[1], shift });
       } catch {}
     }
-    FEAResultsUI.drawSwingArrows?.(this.viewport, arrows, { maxLen: 24 });
+    FEAResultsUI.drawSwingArrows?.(this.viewport, arrows, { maxLen: 24, scale: 2.1 });
   }
   comparisonColorForCounty(feature, race, lookup) {
     if (!this.isComparisonActive()) {
@@ -1713,7 +1797,8 @@ class ElectionNightPage {
     this.detailMapActive = false;
     const [stateFeatures, highwayFeatures] = await Promise.all([
       this.loadResultStateFeatures(),
-      this.loadHighwayFeatures()
+      this.loadHighwayFeatures(),
+      this.ensureSeatControl()
     ]);
     if(revision!==this.mapRevision||office!==this.selectedMode)return;
     this.stateFeatures = stateFeatures;
@@ -1725,26 +1810,27 @@ class ElectionNightPage {
     });
     this.path = d3.geoPath(projection);
     const raceByState = new Map(this.modeRaces().map((race) => [race.state, race]));
+    const raceStates = new Set(this.modeRaces().map((race) => race.state));
 
     this.createSvg(container, width, height);
-    this.drawMapContext(projection, { highways: highwayFeatures, raceStates: new Set(this.modeRaces().map((race) => race.state)) });
+    this.drawMapContext(projection, { highways: highwayFeatures, raceStates, activeOnly: true });
     this.viewport.selectAll(".state-result-shape")
       .data(this.stateFeatures)
       .join("path")
       .attr("class", (feature) => {
         const state = FIPS_TO_STATE[featureStateFipsForElectionNight(feature)];
         const race = raceByState.get(state);
-        return race ? `state-result-shape election-map-shape ${this.outlineRaceIds?.has(race.id) ? "is-competitive-race" : ""}` : "state-result-shape election-map-shape election-map-muted";
+        return race ? "state-result-shape election-map-shape" : "state-result-shape election-map-shape election-map-muted";
       })
       .attr("d", (feature) => projectedFeaturePath(feature, projection))
       .attr("fill", (feature) => {
         const state = FIPS_TO_STATE[featureStateFipsForElectionNight(feature)];
         const race = raceByState.get(state);
-        return race ? this.comparisonColorForRace(race) : "#334054";
+        return race ? this.comparisonColorForRace(race) : (FEADeskTheme?.resolved?.tokens?.["map-neutral"] || "#8a93a5");
       })
       .attr("fill-opacity", 1)
-      .attr("stroke", this.isComparisonActive() ? "rgba(60,70,90,.28)" : "#e2e8ff")
-      .attr("stroke-width", 0.55)
+      .attr("stroke", "#ffffff")
+      .attr("stroke-width", 1.15)
       .attr("tabindex", (feature) => raceByState.has(FIPS_TO_STATE[featureStateFipsForElectionNight(feature)]) ? 0 : -1)
       .on("click keydown", (event, feature) => {
         if (event.type === "keydown" && event.key !== "Enter") return;
@@ -1775,7 +1861,8 @@ class ElectionNightPage {
     const [stateFeatures, houseFeatures, highwayFeatures] = await Promise.all([
       this.loadResultStateFeatures(),
       this.loadHouseFeatures(),
-      this.loadHighwayFeatures()
+      this.loadHighwayFeatures(),
+      this.ensureSeatControl()
     ]);
     if(revision!==this.mapRevision||this.selectedMode!=='house')return;
     this.stateFeatures = stateFeatures;
@@ -1788,21 +1875,21 @@ class ElectionNightPage {
     const raceByDistrict = new Map(this.modeRaces().map((race) => [houseGeometryId(race), race]));
 
     this.createSvg(container, width, height);
-    this.drawMapContext(projection, { highways: highwayFeatures, raceStates: new Set(this.modeRaces().map((race) => race.state)) });
+    this.drawMapContext(projection, { highways: highwayFeatures, raceStates: new Set(this.modeRaces().map((race) => race.state)), activeOnly: false });
 
     this.viewport.selectAll(".house-district-shape")
       .data(this.geo.features || [])
       .join("path")
       .attr("class", (feature) => {
         const race = raceByDistrict.get(feature.properties?.id);
-        return race ? `house-district-shape election-map-shape ${this.outlineRaceIds?.has(race.id) ? "is-competitive-race" : ""}` : "house-district-shape election-map-shape election-map-muted";
+        return race ? "house-district-shape election-map-shape" : "house-district-shape election-map-shape election-map-muted";
       })
       .attr("d", (feature) => projectedFeaturePath(feature, projection))
       .attr("fill-rule", "evenodd")
       .attr("fill", (feature) => this.comparisonColorForRace(raceByDistrict.get(feature.properties?.id)))
       .attr("fill-opacity", 1)
-      .attr("stroke", this.isComparisonActive() ? "rgba(60,70,90,.4)" : "rgba(226, 232, 255, .5)")
-      .attr("stroke-width", 0.16)
+      .attr("stroke", "#ffffff")
+      .attr("stroke-width", 0.55)
       .attr("vector-effect", "non-scaling-stroke")
       .attr("tabindex", (feature) => {
         return raceByDistrict.has(feature.properties?.id) ? 0 : -1;
@@ -1835,6 +1922,7 @@ class ElectionNightPage {
       .attr("viewBox", `0 0 ${width} ${height}`)
       .attr("role", "img")
       .attr("aria-label", `${MODE_LABELS[this.selectedMode]} election map`);
+    this.ensureFlipPatterns();
 
     this.viewport = this.svg.append("g").attr("class", "election-map-viewport");
     this.zoom = d3.zoom()
@@ -2079,12 +2167,12 @@ class ElectionNightPage {
       })
       .attr("d", (feature) => projectedFeaturePath(feature, projection))
       .attr("fill", (feature) => {
-        if (!options.districtMode) return "#1a2840";
+        if (!options.districtMode) return FEADeskTheme?.resolved?.tokens?.["map-neutral"] || "#8a93a5";
         const nextRace = contextRaceForFeature(feature);
-        return raceColor(nextRace);
+        return raceMapFill(nextRace, this.seatControlById);
       })
-      .attr("stroke", "rgba(226, 232, 255, .45)")
-      .attr("stroke-width", 0.38)
+      .attr("stroke", "#ffffff")
+      .attr("stroke-width", 0.9)
       .attr("pointer-events", "auto")
       .on("click keydown", (event, feature) => {
         if (event.type === "keydown" && event.key !== "Enter") return;
@@ -2119,10 +2207,9 @@ class ElectionNightPage {
       .attr("fill-rule", "evenodd")
       .attr("fill", (feature) => this.comparisonColorForCounty(feature, race, lookup))
       .attr("fill-opacity", 1)
-      .attr("stroke", this.isComparisonActive()
-        ? "rgba(60,70,90,.45)"
-        : (options.districtMode ? "rgba(226, 232, 255, .6)" : "rgba(226, 232, 255, .72)"))
-      .attr("stroke-width", options.districtMode ? 0.22 : 0.36)
+      .attr("stroke", "#ffffff")
+      .attr("stroke-width", options.districtMode ? 0.7 : 0.95)
+      .attr("vector-effect", "non-scaling-stroke")
       .on("mousemove", (event, feature) => {
         this.showTooltip(event, countyTooltipMarkupClean(
           countyForFeature(feature, lookup),
@@ -2149,30 +2236,42 @@ class ElectionNightPage {
   drawMapContext(projection, options = {}) {
     if (!this.viewport || !projection) return;
     const highways = Array.isArray(options.highways) ? options.highways : [];
+    const raceStates = options.raceStates instanceof Set ? options.raceStates : new Set();
+    const activeOnly = options.activeOnly !== false;
+    const highwayState = (feature) => {
+      const props = feature?.properties || {};
+      const raw = props.state || props.STATE || props.STUSPS || props.ST || FIPS_TO_STATE[String(props.STATEFP || props.STATEFP10 || "").padStart(2, "0")];
+      return String(raw || "").toUpperCase();
+    };
+    const visibleHighways = activeOnly && raceStates.size
+      ? highways.filter((feature) => {
+          const state = highwayState(feature);
+          return !state || raceStates.has(state);
+        })
+      : highways;
     const layer = this.viewport.append("g").attr("class", "map-background-layer");
     const pathForProjection = d3.geoPath(projection);
-    if (highways.length) {
+    if (visibleHighways.length) {
       layer.append("g")
         .attr("class", "map-background-roads")
         .selectAll(".map-background-road")
-        .data(highways)
+        .data(visibleHighways)
         .join("path")
         .attr("class", "map-background-road")
         .attr("d", (feature) => pathForProjection(feature));
     }
 
-    const raceStates = options.raceStates instanceof Set ? options.raceStates : new Set();
     layer.append("g")
       .attr("class", "map-background-cities")
       .selectAll(".map-background-city")
       .data(MAP_CITY_LABELS.map((city) => ({ ...city, point: projection([city.lon, city.lat]) })).filter((city) => {
         if (!city.point) return false;
-        if (raceStates.has(city.state)) return false;
+        // Inactive states stay free of city clutter on Senate/governor national maps.
+        if (activeOnly && raceStates.size && !raceStates.has(city.state)) return false;
+        if (options.detail && options.state && city.state !== options.state) return false;
         const [x, y] = city.point;
-        const frame=this.mapDimensions();
-        const inFrame = x > -90 && x < frame.width+90 && y > -90 && y < frame.height+90;
-        if (!inFrame) return false;
-        return !options.state || city.state === options.state || !options.detail;
+        const frame = this.mapDimensions();
+        return x > -90 && x < frame.width + 90 && y > -90 && y < frame.height + 90;
       }))
       .join("text")
       .attr("class", "map-background-city")

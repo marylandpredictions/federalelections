@@ -1089,15 +1089,16 @@ button {
 }
 
 .election-map-shape.is-competitive-race {
-  stroke: #fff0a6 !important;
+  stroke: #ffffff !important;
   stroke-width: 1.15 !important;
-  filter: drop-shadow(0 0 5px rgba(255, 220, 105, .34));
+  filter: none !important;
 }
 
 .election-map-shape.is-competitive-race:hover,
 .election-map-shape.is-competitive-race:focus {
+  stroke: #ffffff !important;
   stroke-width: 1.65 !important;
-  filter: brightness(1.16) saturate(1.1) drop-shadow(0 0 8px rgba(255, 220, 105, .5));
+  filter: brightness(1.08);
 }
 
 .election-map-shape.is-focused-geography,
@@ -1263,6 +1264,55 @@ button {
   border-top: 1px solid rgba(198, 210, 255, .35);
   background: rgba(198, 210, 255, .06);
   color: #fff;
+}
+
+.election-map-tooltip-reporting {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.election-map-tooltip-reporting-label {
+  white-space: nowrap;
+}
+.election-map-tooltip-reporting-track {
+  display: inline-block;
+  width: 72px;
+  height: 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #cfd6ff 22%, transparent);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.election-map-tooltip-reporting-track > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #39b86b;
+  border-radius: inherit;
+}
+.election-map-tooltip-shift {
+  padding: 10px 16px 12px;
+  border-top: 1px solid rgba(198, 210, 255, .28);
+  font-weight: 900;
+  color: #fff;
+}
+.election-map-tooltip-shift.is-shift-d {
+  background: color-mix(in srgb, var(--party-d, #1687e8) 78%, #061428);
+}
+.election-map-tooltip-shift.is-shift-r {
+  background: color-mix(in srgb, var(--party-r, #df2e38) 78%, #061428);
+}
+.election-map-tooltip-shift.is-shift-neutral {
+  background: color-mix(in srgb, #9aa6bc 36%, #061428);
+}
+.election-map-tooltip-foot-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .election-map-tooltip-table {

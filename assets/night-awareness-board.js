@@ -708,30 +708,28 @@ window.FEANightAwareness = function (Page) {
             (!county && !house && k > 9)
           )
             return;
-          const text = county
-              ? f.properties?.NAME || f.properties?.name
-              : house
-                ? id
-                : state,
-            point = anchor(f);
+          // Permanent county name labels are removed; tooltips and the results
+          // panel carry county identity instead.
+          if (county) return;
+          const text = house ? id : state;
+          const point = anchor(f);
           if (!text || !point?.every(Number.isFinite)) return;
           const sx=point[0]*k+transform.x, sy=point[1]*k+transform.y;
           if(sx < -30 || sx > innerWidth+30 || sy < -30 || sy > innerHeight+30)return;
-          const width = nodes[i].getBoundingClientRect().width;
-          if (county && !locked && width < 65)
-            return;
+          // Senate/governor: only label states that have an applicable race.
+          if (!house && this.selectedMode !== "house") {
+            const activeStates = new Set((this.modeRaces?.() || []).map((race) => race.state));
+            if (!activeStates.has(state)) return;
+          }
           rows.push({
             id: "geo-" + i,
             text,
+            kind: house ? "district" : "state",
             point,
-            priority: locked
-              ? 100
-              : selected &&
+            priority: selected &&
                   (selected.state === state || houseGeometryId(selected) === id)
                 ? 90
-                : county
-                  ? 40
-                  : house
+                : house
                     ? 60
                     : 70,
           });
@@ -743,6 +741,7 @@ window.FEANightAwareness = function (Page) {
           rows.push({
             id: "state-" + state,
             text: state,
+            kind: "state",
             point,
             priority: selected?.state === state ? 90 : 70,
           });
@@ -752,13 +751,15 @@ window.FEANightAwareness = function (Page) {
         .attr("class", "night-geo-labels")
         .attr("pointer-events", "none")
         .attr("aria-hidden", "true");
+      const baseSize = Math.max(11, Math.min(17, innerWidth / 100));
       layer
         .selectAll("text")
         .data(rows)
         .join("text")
+        .attr("class", (d) => d.kind === "state" ? "night-geo-label is-state-abbr" : "night-geo-label")
         .attr("x", (d) => d.point[0])
         .attr("y", (d) => d.point[1])
-        .attr("font-size", Math.max(9, Math.min(14, innerWidth / 120)) / k)
+        .attr("font-size", (d) => ((d.kind === "state" ? baseSize * 1.18 : baseSize) / k))
         .attr("text-anchor", "middle")
         .text((d) => d.text);
       const labels = [];

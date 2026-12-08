@@ -185,7 +185,9 @@
   function drawSwingArrows(layer, arrows, options = {}) {
     if (!layer || typeof d3 === 'undefined') return;
     const minAbs = options.minAbs ?? 0.25;
-    const maxLen = options.maxLen ?? 18;
+    // Modest bump over the original hedgehog arrows for readability.
+    const scale = options.scale ?? 2.2;
+    const maxLen = (options.maxLen ?? 18) * scale;
     const colorD = options.colorD || '#3d7dd6';
     const colorR = options.colorR || '#d94a55';
     const rows = (arrows || []).filter((a) => Number.isFinite(a?.shift) && Math.abs(a.shift) >= minAbs && Number.isFinite(a.x) && Number.isFinite(a.y));
@@ -195,15 +197,15 @@
 
     const arrowPath = (d) => {
       const abs = Math.abs(d.shift);
-      const len = Math.min(maxLen, 4.5 + abs * 0.95);
+      const len = Math.min(maxLen, (4.5 + abs * 0.95) * scale);
       // Dem ↖ (−135°), Rep ↗ (−45°) — up and left/right, not flat.
       const angle = (d.shift > 0 ? -135 : -45) * Math.PI / 180;
       const ux = Math.cos(angle);
       const uy = Math.sin(angle);
       const px = -uy;
       const py = ux;
-      const half = Math.max(0.85, Math.min(2.0, 0.65 + abs * 0.05));
-      const headLen = Math.max(3.2, Math.min(6.5, len * 0.38));
+      const half = Math.max(0.85 * scale, Math.min(2.0 * scale, (0.65 + abs * 0.05) * scale));
+      const headLen = Math.max(3.2 * scale, Math.min(6.5 * scale, len * 0.38));
       const headHalf = half * 2.35;
       const tipX = d.x + ux * (len * 0.55);
       const tipY = d.y + uy * (len * 0.55);
