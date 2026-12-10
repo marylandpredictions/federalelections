@@ -1,0 +1,389 @@
+"""Rule-driven local NLP for PEF political event extraction.
+
+External LLM APIs are prohibited. spaCy is optional; regex/rules always run.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import asdict, dataclass, field
+from datetime import date, datetime, timedelta
+from typing import Any
+
+from .. import NLP_RULE_VERSION
+
+try:
+    import spacy
+    from spacy.matcher import Matcher
+
+    _SPACY_AVAILABLE = True
+except Exception:  # pragma: no cover - optional dependency
+    spacy = None
+    Matcher = None
+    _SPACY_AVAILABLE = False
+
+NEGATION = re.compile(
+    r"\b(not|never|no|without|ruled out|will not|won't|declined to|has not|isn't|aren't)\b",
+    re.I,
+)
+SPECULATION = re.compile(
+    r"\b(could|might|may|possibly|reportedly|sources say|rumored|considering whether)\b",
+    re.I,
+)
+# Do not treat bare "in 2028" as historical — that falsely guards current-cycle announcements.
+HISTORICAL_REF = re.compile(
+    r"\b("
+    r"ran for president in (?:19\d{2}|20[0-1]\d|202[0-4])|"
+    r"previously ran(?: for president)?|"
+    r"former presidential candidate|"
+    r"during the (?:19\d{2}|20[0-1]\d|202[0-4]) (?:presidential )?(?:campaign|election)"
+    r")\b",
+    re.I,
+)
+ANNOUNCE = re.compile(
+    r"\b(announc(?:e|ed|es|ing)\s+(?:(?:his|her|their|a|an)\s+)?(?:presidential\s+)?(?:candidacy|campaign|bid)|"
+    r"launch(?:ed|es|ing)?\s+(?:(?:his|her|their|a|an)\s+)?(?:presidential\s+)?(?:campaign|bid)|"
+    r"is running for president|will run for president|declaring (?:his|her|their) candidacy)\b",
+    re.I,
+)
+ENDORSE = re.compile(
+    r"\b(endors(?:e|ed|es|ing)|announc(?:e|ed)\s+support\s+for)\b",
+    re.I,
+)
+EXPLORATORY = re.compile(r"\bexploratory committee\b", re.I)
+FEC = re.compile(r"\b(FEC|Federal Election Commission).{0,40}\b(file|filed|registration|form)\b", re.I)
+DECLINE = re.compile(
+    r"\b(will not run|won't run|ruled out running|not running for president|declined to run)\b",
+    re.I,
+)
+INTEREST = re.compile(
+    r"\b(open to running|considering a (?:presidential )?run|exploring a presidential bid|"
+    r"seriously considering)\b",
+    re.I,
+)
+STAFF = re.compile(
+    r"\b(hir(?:e|ed|ing)|recruit(?:ed|ing)?)\b.{0,40}\b(campaign manager|campaign staff|consultant|strategist)\b",
+    re.I,
+)
+PRESIDENTIAL_CONTEXT = re.compile(
+    r"\b(presidential|white house|for president|2028 campaign|national campaign)\b",
+    re.I,
+)
+NONPRES_OFFICE_CONTEXT = re.compile(
+    r"\b(reelection|re-election|governor(?:ial)? campaign|senate campaign|house campaign|"
+    r"mayoral|attorney general|statehouse)\b",
+    re.I,
+)
+DEADLINE = re.compile(
+    r"\b(decide|decision|will announce).{0,40}\b(by|in|before|next)\b.{0,30}\b("
+    r"january|february|march|april|may|june|july|august|september|october|november|december|"
+    r"spring|summer|fall|winter|month|year)\b",
+    re.I,
+)
+RELATIVE_DATE = re.compile(
+    r"\b(next month|next week|early next year|later this year|this spring|this fall|"
+    r"within \d+ days|in \d+ months?)\b",
+    re.I,
+)
+ABSOLUTE_DATE = re.compile(
+    r"\b((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})\b"
+)
+
+MONTHS = {
+    "january": 1,
+    "february": 2,
+    "march": 3,
+    "april": 4,
+    "may": 5,
+    "june": 6,
+    "july": 7,
+    "august": 8,
+    "september": 9,
+    "october": 10,
+    "november": 11,
+    "december": 12,
+}
+
+
+@dataclass
+class ExtractedEvent:
+    event_id: str
+    candidate_id: str | None
+    candidate_name: str | None
+    event_type: str
+    event_date: str | None
+    event_date_range: list[str] | None
+    publication_date: str | None
+    source_url: str | None
+    excerpt: str
+    rule_id: str
+    verification_status: str
+    reliability: str
+    confidence_category: str
+    speculative: bool
+    supersedes: bool = False
+    nlp_rule_version: str = NLP_RULE_VERSION
+    extras: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+_NLP = None
+
+
+def _load_spacy():
+    global _NLP
+    if _NLP is not None:
+        return _NLP
+    if not _SPACY_AVAILABLE:
+        _NLP = False
+        return False
+    try:
+        _NLP = spacy.load("en_core_web_sm")
+    except Exception:
+        try:
+            _NLP = spacy.blank("en")
+        except Exception:
+            _NLP = False
+    return _NLP
+
+
+def _event_id(*parts: str) -> str:
+    digest = hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:16]
+    return f"evt_{digest}"
+
+
+def _match_candidate(text: str, candidates: list[dict]) -> tuple[str | None, str | None]:
+    lower = text.lower()
+    hits = []
+    for candidate in candidates:
+        names = [candidate.get("name", "")] + list(candidate.get("aliases") or [])
+        for name in names:
+            if name and name.lower() in lower:
+                hits.append((len(name), candidate.get("id"), candidate.get("name")))
+    if not hits:
+        return None, None
+    hits.sort(reverse=True)
+    return hits[0][1], hits[0][2]
+
+
+def _parse_relative(phrase: str, publication: date | None) -> list[str] | None:
+    if not publication:
+        return None
+    phrase = phrase.lower()
+    if phrase == "next week":
+        start = publication + timedelta(days=7 - publication.weekday())
+        return [start.isoformat(), (start + timedelta(days=6)).isoformat()]
+    if phrase == "next month":
+        month = publication.month + 1
+        year = publication.year + (1 if month > 12 else 0)
+        month = 1 if month > 12 else month
+        start = date(year, month, 1)
+        end_month = month + 1
+        end_year = year + (1 if end_month > 12 else 0)
+        end_month = 1 if end_month > 12 else end_month
+        end = date(end_year, end_month, 1) - timedelta(days=1)
+        return [start.isoformat(), end.isoformat()]
+    if phrase == "early next year":
+        return [f"{publication.year + 1}-01-01", f"{publication.year + 1}-03-31"]
+    if phrase == "later this year":
+        return [publication.isoformat(), f"{publication.year}-12-31"]
+    return None
+
+
+def _parse_absolute(text: str) -> str | None:
+    match = ABSOLUTE_DATE.search(text)
+    if not match:
+        return None
+    raw = match.group(1)
+    if re.match(r"\d{4}-\d{2}-\d{2}", raw):
+        return raw
+    try:
+        return datetime.strptime(raw.replace(",", ""), "%B %d %Y").date().isoformat()
+    except ValueError:
+        return None
+
+
+def extract_events(
+    article: dict,
+    candidates: list[dict] | None = None,
+    *,
+    as_of: str | None = None,
+) -> list[ExtractedEvent]:
+    """Extract structured political events from one article dict.
+
+    article keys: text, title, url, published_at, source
+    """
+    candidates = candidates or []
+    text = " ".join(
+        part for part in [article.get("title") or "", article.get("text") or ""] if part
+    ).strip()
+    if not text:
+        return []
+
+    published = None
+    if article.get("published_at"):
+        try:
+            published = date.fromisoformat(str(article["published_at"])[:10])
+        except ValueError:
+            published = None
+
+    # Optional spaCy NER: attach PERSON spans as temporary aliases for matching.
+    enriched_candidates = [dict(c) for c in candidates]
+    nlp = _load_spacy()
+    if nlp and nlp is not False:
+        try:
+            doc = nlp(text[:100000])
+            person_spans = [ent.text for ent in getattr(doc, "ents", []) if ent.label_ == "PERSON"]
+            for candidate in enriched_candidates:
+                aliases = list(candidate.get("aliases") or [])
+                name = candidate.get("name") or ""
+                for span in person_spans:
+                    if name and name.split()[0].lower() in span.lower() and span not in aliases:
+                        aliases.append(span)
+                candidate["aliases"] = aliases
+        except Exception:
+            pass
+
+    events: list[ExtractedEvent] = []
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    for sentence in sentences:
+        if len(sentence) < 20:
+            continue
+        cand_id, cand_name = _match_candidate(sentence, enriched_candidates)
+        negated = bool(NEGATION.search(sentence))
+        speculative = bool(SPECULATION.search(sentence))
+        historical = bool(HISTORICAL_REF.search(sentence))
+
+        event_type = None
+        rule_id = None
+        reliability = "rule"
+        verification = "unverified"
+        confidence = "low"
+
+        if ENDORSE.search(sentence):
+            event_type, rule_id = "endorsement", "endorse-not-announce-v1"
+            confidence = "medium"
+        elif HISTORICAL_REF.search(sentence) and not ANNOUNCE.search(sentence):
+            event_type, rule_id = "historical_campaign_reference", "historical-ref-v1"
+            confidence = "medium"
+            historical = True
+        elif DECLINE.search(sentence) and not speculative:
+            event_type, rule_id = "decision_not_to_run", "decline-v1"
+            confidence = "high" if not negated else "low"
+            verification = "needs_review"
+        elif ANNOUNCE.search(sentence):
+            if negated or speculative or historical:
+                event_type = (
+                    "unverified_speculation"
+                    if speculative or negated
+                    else "historical_campaign_reference"
+                )
+                rule_id = "announce-guarded-v1"
+                confidence = "low"
+            else:
+                event_type, rule_id = "formal_presidential_announcement", "announce-v1"
+                confidence = "high"
+                verification = "needs_corroboration"
+                reliability = "direct_or_reported"
+        elif EXPLORATORY.search(sentence) and not negated:
+            event_type, rule_id = "exploratory_committee", "exploratory-v1"
+            confidence = "medium"
+        elif FEC.search(sentence) and not negated:
+            event_type, rule_id = "fec_registration", "fec-v1"
+            confidence = "medium"
+        elif STAFF.search(sentence) and not negated:
+            # Hiring for a gubernatorial/Senate reelection is not presidential prep.
+            if NONPRES_OFFICE_CONTEXT.search(sentence) and not PRESIDENTIAL_CONTEXT.search(sentence):
+                continue
+            if not PRESIDENTIAL_CONTEXT.search(sentence) and not PRESIDENTIAL_CONTEXT.search(text[:500]):
+                # Require presidential context somewhere nearby; otherwise skip.
+                continue
+            event_type, rule_id = "campaign_staff_hire", "staff-v2"
+            confidence = "medium"
+        elif DEADLINE.search(sentence):
+            event_type, rule_id = "decision_deadline", "deadline-v1"
+            confidence = "medium"
+        elif INTEREST.search(sentence) and not negated:
+            event_type, rule_id = "expression_of_interest", "interest-v1"
+            confidence = "medium"
+        else:
+            continue
+
+        # Prefer withholding formal announcements without a resolvable candidate.
+        if event_type == "formal_presidential_announcement" and not cand_id:
+            event_type = "unverified_speculation"
+            rule_id = "announce-unresolved-candidate-v1"
+            confidence = "low"
+            verification = "unresolved"
+
+        abs_date = _parse_absolute(sentence)
+        rel = RELATIVE_DATE.search(sentence)
+        date_range = _parse_relative(rel.group(1), published) if rel else None
+
+        events.append(
+            ExtractedEvent(
+                event_id=_event_id(article.get("url") or "", sentence[:120], rule_id or ""),
+                candidate_id=cand_id,
+                candidate_name=cand_name,
+                event_type=event_type,
+                event_date=abs_date,
+                event_date_range=date_range,
+                publication_date=published.isoformat() if published else as_of,
+                source_url=article.get("url"),
+                excerpt=sentence.strip()[:500],
+                rule_id=rule_id or "unknown",
+                verification_status=verification,
+                reliability=reliability,
+                confidence_category=confidence,
+                speculative=speculative or event_type == "unverified_speculation",
+                extras={"source": article.get("source"), "negated": negated, "historical": historical},
+            )
+        )
+    return events
+
+
+def evaluate_labeled_examples(examples: list[dict]) -> dict[str, Any]:
+    """Score NLP rules against a labeled fixture set."""
+    tp = fp = fn = 0
+    by_type: dict[str, dict[str, int]] = {}
+    for example in examples:
+        predicted = extract_events(
+            {
+                "title": example.get("title", ""),
+                "text": example["text"],
+                "url": example.get("url", "fixture://example"),
+                "published_at": example.get("published_at"),
+                "source": "fixture",
+            },
+            example.get("candidates") or [],
+        )
+        expected_types = set(example.get("expected_types") or [])
+        predicted_types = {event.event_type for event in predicted}
+        for event_type in expected_types | predicted_types:
+            bucket = by_type.setdefault(event_type, {"tp": 0, "fp": 0, "fn": 0})
+            if event_type in expected_types and event_type in predicted_types:
+                bucket["tp"] += 1
+                tp += 1
+            elif event_type in predicted_types:
+                bucket["fp"] += 1
+                fp += 1
+            else:
+                bucket["fn"] += 1
+                fn += 1
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "byType": by_type,
+        "nlpRuleVersion": NLP_RULE_VERSION,
+        "spacyAvailable": bool(_SPACY_AVAILABLE and _load_spacy()),
+    }

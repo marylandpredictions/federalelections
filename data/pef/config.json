@@ -1,0 +1,26 @@
+{
+  "election_cycle": 2028,
+  "election_date": "2028-11-07",
+  "backfill_start_date": "2024-11-06",
+  "forecast_horizon_days": 730,
+  "simulation_count": 50000,
+  "random_seed": 20281107,
+  "ingest_interval_minutes": 30,
+  "forecast_interval_hours": 24,
+  "fec_interval_hours": 24,
+  "publication_thresholds": {
+    "preliminary_binary_units": 20,
+    "preliminary_announcements": 10,
+    "established_announcements": 30,
+    "calibration_bin_min": 10
+  },
+  "source_rate_limit_seconds": 1.0,
+  "max_articles_per_source_per_run": 100,
+  "enable_spacy": true,
+  "timezone_public": "America/New_York",
+  "offline_mode": false,
+  "mediacloud_weekly_budget": 500,
+  "mediacloud_max_calls_per_run": 40,
+  "mediacloud_windows_per_candidate": 1,
+  "mediacloud_pages_per_window": 1
+}

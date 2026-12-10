@@ -1,0 +1,4299 @@
+{
+  "schemaVersion": "pef-data-v1",
+  "modelVersion": "pef-hazard-v1.1",
+  "electionCycle": 2028,
+  "announcementSequence": 1,
+  "asOf": "2026-12-10",
+  "generatedAt": "2026-12-10T23:52:18Z",
+  "status": "model_forecast",
+  "statusNote": "Discrete-time hazard forecast: historically fitted timing baseline plus candidate features. Feature logistic coefficients remain fixed priors, not MLE fits.",
+  "baseline": {
+    "meanDaysBeforeElection": 542.0119047619048,
+    "stdDaysBeforeElection": 161.4429452069263,
+    "n": 128,
+    "earlyShare": 0.125,
+    "byPartyMean": {
+      "D": 552.4705882352941,
+      "R": 542.8333333333334
+    },
+    "sourceNote": "Fitted from verified PEF subset with shrinkage toward Smart Politics 1972\u20132024 published mean of 523 days before Election Day.",
+    "modelVersion": "pef-hazard-v1.1"
+  },
+  "horizons": {
+    "h24": 0.0034854675190519606,
+    "h7": 0.024570199343455702,
+    "h14": 0.04950085865617529,
+    "h30": 0.10747186579572614,
+    "h60": 0.21733154319977058,
+    "h90": 0.32405622402607154
+  },
+  "monthly": [
+    {
+      "month": "2026-12",
+      "p": 0.07472427726012382
+    },
+    {
+      "month": "2027-01",
+      "p": 0.11339638904366757
+    },
+    {
+      "month": "2027-02",
+      "p": 0.10102759996885151
+    },
+    {
+      "month": "2027-03",
+      "p": 0.10514828798398897
+    },
+    {
+      "month": "2027-04",
+      "p": 0.09123043320220538
+    },
+    {
+      "month": "2027-05",
+      "p": 0.08108339516717064
+    },
+    {
+      "month": "2027-06",
+      "p": 0.06513454840395173
+    },
+    {
+      "month": "2027-07",
+      "p": 0.054234507787763835
+    },
+    {
+      "month": "2027-08",
+      "p": 0.042465820291537566
+    },
+    {
+      "month": "2027-09",
+      "p": 0.031643655173396054
+    },
+    {
+      "month": "2027-10",
+      "p": 0.024743856374676177
+    },
+    {
+      "month": "2027-11",
+      "p": 0.017816992265970284
+    },
+    {
+      "month": "2027-12",
+      "p": 0.013476415434852233
+    },
+    {
+      "month": "2028-01",
+      "p": 0.009630995471654382
+    },
+    {
+      "month": "2028-02",
+      "p": 0.006376304703016068
+    },
+    {
+      "month": "2028-03",
+      "p": 0.004723702208220773
+    },
+    {
+      "month": "2028-04",
+      "p": 0.0030671875016009785
+    },
+    {
+      "month": "2028-05",
+      "p": 0.0020696683402854285
+    },
+    {
+      "month": "2028-06",
+      "p": 0.0012681175360279983
+    },
+    {
+      "month": "2028-07",
+      "p": 0.0008046216148446386
+    },
+    {
+      "month": "2028-08",
+      "p": 0.0004735912352826533
+    },
+    {
+      "month": "2028-09",
+      "p": 0.00026271860184843567
+    },
+    {
+      "month": "2028-10",
+      "p": 0.0001505728561411743
+    },
+    {
+      "month": "2028-11",
+      "p": 2.2788626638290668e-05
+    }
+  ],
+  "weekly": [
+    {
+      "weekStart": "2026-12-07",
+      "p": 0.010481716241632051
+    },
+    {
+      "weekStart": "2026-12-14",
+      "p": 0.024732802285363044
+    },
+    {
+      "weekStart": "2026-12-21",
+      "p": 0.02506456211772759
+    },
+    {
+      "weekStart": "2026-12-28",
+      "p": 0.025327589543340003
+    },
+    {
+      "weekStart": "2027-01-04",
+      "p": 0.0255199691427163
+    },
+    {
+      "weekStart": "2027-01-11",
+      "p": 0.025640497372925883
+    },
+    {
+      "weekStart": "2027-01-18",
+      "p": 0.025688699198261094
+    },
+    {
+      "weekStart": "2027-01-25",
+      "p": 0.025664830401825413
+    },
+    {
+      "weekStart": "2027-02-01",
+      "p": 0.025569865579575177
+    },
+    {
+      "weekStart": "2027-02-08",
+      "p": 0.02540547226569782
+    },
+    {
+      "weekStart": "2027-02-15",
+      "p": 0.025173972065307363
+    },
+    {
+      "weekStart": "2027-02-22",
+      "p": 0.024878290058271125
+    },
+    {
+      "weekStart": "2027-03-01",
+      "p": 0.024521894069829988
+    },
+    {
+      "weekStart": "2027-03-08",
+      "p": 0.024108725666084966
+    },
+    {
+      "weekStart": "2027-03-15",
+      "p": 0.02364312491594963
+    },
+    {
+      "weekStart": "2027-03-22",
+      "p": 0.023129751060808206
+    },
+    {
+      "weekStart": "2027-03-29",
+      "p": 0.0225735012484344
+    },
+    {
+      "weekStart": "2027-04-05",
+      "p": 0.021979429422642537
+    },
+    {
+      "weekStart": "2027-04-12",
+      "p": 0.021352667322469755
+    },
+    {
+      "weekStart": "2027-04-19",
+      "p": 0.020698349345403665
+    },
+    {
+      "weekStart": "2027-04-26",
+      "p": 0.020021542781543698
+    },
+    {
+      "weekStart": "2027-05-03",
+      "p": 0.019327184644221403
+    },
+    {
+      "weekStart": "2027-05-10",
+      "p": 0.018620026022481556
+    },
+    {
+      "weekStart": "2027-05-17",
+      "p": 0.01790458457639754
+    },
+    {
+      "weekStart": "2027-05-24",
+      "p": 0.017185105500627
+    },
+    {
+      "weekStart": "2027-05-31",
+      "p": 0.01646553100618709
+    },
+    {
+      "weekStart": "2027-06-07",
+      "p": 0.01574947812412941
+    },
+    {
+      "weekStart": "2027-06-14",
+      "p": 0.015040224424108737
+    },
+    {
+      "weekStart": "2027-06-21",
+      "p": 0.01434070106972497
+    },
+    {
+      "weekStart": "2027-06-28",
+      "p": 0.0136534925025458
+    },
+    {
+      "weekStart": "2027-07-05",
+      "p": 0.012980841957330463
+    },
+    {
+      "weekStart": "2027-07-12",
+      "p": 0.012324661959842173
+    },
+    {
+      "weekStart": "2027-07-19",
+      "p": 0.011686548942055024
+    },
+    {
+      "weekStart": "2027-07-26",
+      "p": 0.011067801122870043
+    },
+    {
+      "weekStart": "2027-08-02",
+      "p": 0.010469438840440711
+    },
+    {
+      "weekStart": "2027-08-09",
+      "p": 0.009892226579460473
+    },
+    {
+      "weekStart": "2027-08-16",
+      "p": 0.00933669600798652
+    },
+    {
+      "weekStart": "2027-08-23",
+      "p": 0.00880316941861967
+    },
+    {
+      "weekStart": "2027-08-30",
+      "p": 0.008291783053711262
+    },
+    {
+      "weekStart": "2027-09-06",
+      "p": 0.0078025098799434246
+    },
+    {
+      "weekStart": "2027-09-13",
+      "p": 0.007335181461037764
+    },
+    {
+      "weekStart": "2027-09-20",
+      "p": 0.006889508656092903
+    },
+    {
+      "weekStart": "2027-09-27",
+      "p": 0.006465100943398054
+    },
+    {
+      "weekStart": "2027-10-04",
+      "p": 0.00606148423438362
+    },
+    {
+      "weekStart": "2027-10-11",
+      "p": 0.005678117099037659
+    },
+    {
+      "weekStart": "2027-10-18",
+      "p": 0.005314405372461722
+    },
+    {
+      "weekStart": "2027-10-25",
+      "p": 0.004969715152428443
+    },
+    {
+      "weekStart": "2027-11-01",
+      "p": 0.004643384230264688
+    },
+    {
+      "weekStart": "2027-11-08",
+      "p": 0.004334732022727698
+    },
+    {
+      "weekStart": "2027-11-15",
+      "p": 0.0040430680914912255
+    },
+    {
+      "weekStart": "2027-11-22",
+      "p": 0.003767699350194979
+    },
+    {
+      "weekStart": "2027-11-29",
+      "p": 0.0035079360675255907
+    },
+    {
+      "weekStart": "2027-12-06",
+      "p": 0.0032630967792596443
+    },
+    {
+      "weekStart": "2027-12-13",
+      "p": 0.0030325122233299234
+    },
+    {
+      "weekStart": "2027-12-20",
+      "p": 0.0028155284104316235
+    },
+    {
+      "weekStart": "2027-12-27",
+      "p": 0.0026115089390500645
+    },
+    {
+      "weekStart": "2028-01-03",
+      "p": 0.0024198366585733285
+    },
+    {
+      "weekStart": "2028-01-10",
+      "p": 0.0022399147777857164
+    },
+    {
+      "weekStart": "2028-01-17",
+      "p": 0.002071167508884148
+    },
+    {
+      "weekStart": "2028-01-24",
+      "p": 0.001913040329518805
+    },
+    {
+      "weekStart": "2028-01-31",
+      "p": 0.0017649999374743052
+    },
+    {
+      "weekStart": "2028-02-07",
+      "p": 0.0016265339646729623
+    },
+    {
+      "weekStart": "2028-02-14",
+      "p": 0.0014971505093508235
+    },
+    {
+      "weekStart": "2028-02-21",
+      "p": 0.0013763775376503347
+    },
+    {
+      "weekStart": "2028-02-28",
+      "p": 0.0012637621985835817
+    },
+    {
+      "weekStart": "2028-03-06",
+      "p": 0.0011588700894182272
+    },
+    {
+      "weekStart": "2028-03-13",
+      "p": 0.001061284502078221
+    },
+    {
+      "weekStart": "2028-03-20",
+      "p": 0.0009706056751729582
+    },
+    {
+      "weekStart": "2028-03-27",
+      "p": 0.0008864500708001796
+    },
+    {
+      "weekStart": "2028-04-03",
+      "p": 0.0008084496903283483
+    },
+    {
+      "weekStart": "2028-04-10",
+      "p": 0.0007362514389640012
+    },
+    {
+      "weekStart": "2028-04-17",
+      "p": 0.0006695165450514505
+    },
+    {
+      "weekStart": "2028-04-24",
+      "p": 0.0006079200367318843
+    },
+    {
+      "weekStart": "2028-05-01",
+      "p": 0.000551150275795215
+    },
+    {
+      "weekStart": "2028-05-08",
+      "p": 0.000498908546273223
+    },
+    {
+      "weekStart": "2028-05-15",
+      "p": 0.00045090869352264586
+    },
+    {
+      "weekStart": "2028-05-22",
+      "p": 0.00040687680820209566
+    },
+    {
+      "weekStart": "2028-05-29",
+      "p": 0.0003665509486220964
+    },
+    {
+      "weekStart": "2028-06-05",
+      "p": 0.0003296808944036821
+    },
+    {
+      "weekStart": "2028-06-12",
+      "p": 0.0002960279241750154
+    },
+    {
+      "weekStart": "2028-06-19",
+      "p": 0.00026536461012194426
+    },
+    {
+      "weekStart": "2028-06-26",
+      "p": 0.00023747462254061741
+    },
+    {
+      "weekStart": "2028-07-03",
+      "p": 0.00021215253807125035
+    },
+    {
+      "weekStart": "2028-07-10",
+      "p": 0.00018920364597590055
+    },
+    {
+      "weekStart": "2028-07-17",
+      "p": 0.00016844374761561772
+    },
+    {
+      "weekStart": "2028-07-24",
+      "p": 0.0001496989451424966
+    },
+    {
+      "weekStart": "2028-07-31",
+      "p": 0.00013280541631259163
+    },
+    {
+      "weekStart": "2028-08-07",
+      "p": 0.00011760917321327222
+    },
+    {
+      "weekStart": "2028-08-14",
+      "p": 0.00010396580355511997
+    },
+    {
+      "weekStart": "2028-08-21",
+      "p": 9.174019398054097e-05
+    },
+    {
+      "weekStart": "2028-08-28",
+      "p": 8.080623557060698e-05
+    },
+    {
+      "weekStart": "2028-09-04",
+      "p": 7.104651237485204e-05
+    },
+    {
+      "weekStart": "2028-09-11",
+      "p": 6.235197433709519e-05
+    },
+    {
+      "weekStart": "2028-09-18",
+      "p": 5.4621596439352684e-05
+    },
+    {
+      "weekStart": "2028-09-25",
+      "p": 4.776202623483968e-05
+    },
+    {
+      "weekStart": "2028-10-02",
+      "p": 4.1687222192486994e-05
+    },
+    {
+      "weekStart": "2028-10-09",
+      "p": 3.631808543453381e-05
+    },
+    {
+      "weekStart": "2028-10-16",
+      "p": 3.158208752292288e-05
+    },
+    {
+      "weekStart": "2028-10-23",
+      "p": 2.741289694828595e-05
+    },
+    {
+      "weekStart": "2028-10-30",
+      "p": 2.3750006907143248e-05
+    },
+    {
+      "weekStart": "2028-11-06",
+      "p": 6.1773795831742945e-06
+    }
+  ],
+  "mostProbableDate": "2027-01-22",
+  "mostProbableWeek": "2027-01-18",
+  "mostProbableMonth": "2027-01",
+  "expectedAnnouncementDate": "2027-05-02",
+  "medianDate": "2027-05-06",
+  "predictionIntervals": {
+    "kind": "unconditional",
+    "note": "Quantiles of the next-announcement date including the possibility that nobody announces in the modeled horizon. Upper bounds are null when cumulative next-announcement probability never reaches that level.",
+    "p50": [
+      "2027-02-18",
+      "2027-09-20"
+    ],
+    "p80": [
+      "2027-01-07",
+      null
+    ],
+    "p95": [
+      "2026-12-18",
+      null
+    ]
+  },
+  "conditionalPredictionIntervals": {
+    "kind": "conditional_on_announcement_in_horizon",
+    "note": "Quantiles of the next-announcement date conditional on at least one qualifying announcement occurring within the modeled horizon.",
+    "p50": [
+      "2027-02-07",
+      "2027-07-02"
+    ],
+    "p80": [
+      "2027-01-03",
+      "2027-10-01"
+    ],
+    "p95": [
+      "2026-12-17",
+      "2028-01-24"
+    ]
+  },
+  "pNoAnnouncementInHorizon": 0.15502355294628373,
+  "pAnnouncementInHorizon": 0.8449764470537164,
+  "probabilityAccounting": {
+    "displayedCandidates": 0.7061641497056187,
+    "otherTrackedCandidates": 0.11868930924786769,
+    "emergingUnknown": 0.02012298810023009,
+    "noAnnouncementInHorizon": 0.15502355294628373,
+    "sum": 1.0000000000000002,
+    "displayedCount": 12,
+    "otherTrackedCount": 4,
+    "otherTrackedIds": [
+      "chris-murphy",
+      "vivek-ramaswamy",
+      "alexandria-ocasio-cortez",
+      "pete-buttigieg"
+    ]
+  },
+  "monteCarlo": {
+    "simulations": 50000,
+    "seed": 20281108,
+    "pNoAnnouncement": 0.15856000000000003
+  },
+  "partyNext": {
+    "D": 0.5438029464916792,
+    "R": 0.2810505124618071,
+    "O": 0.02012298810023009
+  },
+  "candidates": [
+    {
+      "id": "jd-vance",
+      "name": "J.D. Vance",
+      "party": "R",
+      "office": "Vice President",
+      "status": "monitoring",
+      "pNext": 0.09474917481971155,
+      "pWithin30": 0.0119162108272752,
+      "pWithin60": 0.024094001705065943,
+      "pWithin90": 0.03592161627754154,
+      "pEventuallyRuns": 0.4687792472854583,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.55,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "kamala-harris",
+      "name": "Kamala Harris",
+      "party": "D",
+      "office": "Former Vice President",
+      "status": "monitoring",
+      "pNext": 0.09177612218481877,
+      "pWithin30": 0.01160385475160252,
+      "pWithin60": 0.02346242275532049,
+      "pWithin90": 0.034979985345692334,
+      "pEventuallyRuns": 0.46628979261136755,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.45,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "gavin-newsom",
+      "name": "Gavin Newsom",
+      "party": "D",
+      "office": "Governor",
+      "status": "actively_considering",
+      "pNext": 0.06295402511858278,
+      "pWithin30": 0.007999205718318497,
+      "pWithin60": 0.01617391977637164,
+      "pWithin90": 0.024113494117637062,
+      "pEventuallyRuns": 0.3002019016248373,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.35,
+        "staff_signal": 0.0,
+        "polling_signal": 0.5,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "josh-shapiro",
+      "name": "Josh Shapiro",
+      "party": "D",
+      "office": "Governor",
+      "status": "monitoring",
+      "pNext": 0.056212045640689205,
+      "pWithin30": 0.0071974779158855764,
+      "pWithin60": 0.014552857638597684,
+      "pWithin90": 0.021696651724866147,
+      "pEventuallyRuns": 0.2923833706277018,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.4,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "gretchen-whitmer",
+      "name": "Gretchen Whitmer",
+      "party": "D",
+      "office": "Governor",
+      "status": "monitoring",
+      "pNext": 0.056202013906261596,
+      "pWithin30": 0.007197477915885576,
+      "pWithin60": 0.01455285763859768,
+      "pWithin90": 0.02169665172486614,
+      "pEventuallyRuns": 0.2923833706277018,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.4,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "nikki-haley",
+      "name": "Nikki Haley",
+      "party": "R",
+      "office": "Former UN Ambassador / Former Governor",
+      "status": "monitoring",
+      "pNext": 0.05497163953283795,
+      "pWithin30": 0.006991602933127813,
+      "pWithin60": 0.014136587083692576,
+      "pWithin90": 0.021076034497424952,
+      "pEventuallyRuns": 0.29031872103689427,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.3,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "ron-desantis",
+      "name": "Ron DeSantis",
+      "party": "R",
+      "office": "Governor",
+      "status": "monitoring",
+      "pNext": 0.05439983067046484,
+      "pWithin30": 0.006991602933127815,
+      "pWithin60": 0.01413658708369258,
+      "pWithin90": 0.02107603449742496,
+      "pEventuallyRuns": 0.29031872103689427,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.3,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "wes-moore",
+      "name": "Wes Moore",
+      "party": "D",
+      "office": "Governor",
+      "status": "monitoring",
+      "pNext": 0.054109214403600045,
+      "pWithin30": 0.006889570063052939,
+      "pWithin60": 0.013930280999825292,
+      "pWithin90": 0.02076845314137124,
+      "pEventuallyRuns": 0.2892896332767528,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.25,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "andy-beshear",
+      "name": "Andy Beshear",
+      "party": "D",
+      "office": "Governor",
+      "status": "monitoring",
+      "pNext": 0.05372800849535131,
+      "pWithin30": 0.006889570063052939,
+      "pWithin60": 0.013930280999825293,
+      "pWithin90": 0.02076845314137124,
+      "pEventuallyRuns": 0.2892896332767528,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.25,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "marco-rubio",
+      "name": "Marco Rubio",
+      "party": "R",
+      "office": "U.S. Senator / Cabinet",
+      "status": "monitoring",
+      "pNext": 0.04293885053910073,
+      "pWithin30": 0.005428101705577307,
+      "pWithin60": 0.010975261063845347,
+      "pWithin90": 0.016362827813283833,
+      "pEventuallyRuns": 0.22792916971737393,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.25,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "ruben-gallego",
+      "name": "Ruben Gallego",
+      "party": "D",
+      "office": "U.S. Senator",
+      "status": "monitoring",
+      "pNext": 0.04211678673645172,
+      "pWithin30": 0.00534654957585082,
+      "pWithin60": 0.010810366862395365,
+      "pWithin90": 0.016116988285652754,
+      "pEventuallyRuns": 0.22705047956123275,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.2,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "jon-ossoff",
+      "name": "Jon Ossoff",
+      "party": "D",
+      "office": "U.S. Senator",
+      "status": "monitoring",
+      "pNext": 0.04200643765774814,
+      "pWithin30": 0.00534654957585082,
+      "pWithin60": 0.010810366862395365,
+      "pWithin90": 0.016116988285652754,
+      "pEventuallyRuns": 0.22705047956123275,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.2,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "chris-murphy",
+      "name": "Chris Murphy",
+      "party": "D",
+      "office": "U.S. Senator",
+      "status": "monitoring",
+      "pNext": 0.041575073077361406,
+      "pWithin30": 0.00534654957585082,
+      "pWithin60": 0.010810366862395365,
+      "pWithin90": 0.016116988285652754,
+      "pEventuallyRuns": 0.22705047956123275,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.2,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "vivek-ramaswamy",
+      "name": "Vivek Ramaswamy",
+      "party": "R",
+      "office": "Entrepreneur / Prior presidential candidate",
+      "status": "monitoring",
+      "pNext": 0.033991016899692056,
+      "pWithin30": 0.004381576263987044,
+      "pWithin60": 0.008859243388531978,
+      "pWithin90": 0.013208076646625612,
+      "pEventuallyRuns": 0.18607438155803518,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.2,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "alexandria-ocasio-cortez",
+      "name": "Alexandria Ocasio-Cortez",
+      "party": "D",
+      "office": "U.S. Representative",
+      "status": "monitoring",
+      "pNext": 0.02333505675802546,
+      "pWithin30": 0.002974398640036285,
+      "pWithin60": 0.0060140161657864285,
+      "pWithin90": 0.008966166391800633,
+      "pEventuallyRuns": 0.12490214051612918,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.25,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "emerging-unknown",
+      "name": "Emerging / untracked candidate",
+      "party": "O",
+      "office": null,
+      "status": "monitoring",
+      "pNext": 0.02012298810023009,
+      "pWithin30": 0.0025629050837790283,
+      "pWithin60": 0.00518200340519591,
+      "pWithin90": 0.00772573272261408,
+      "pEventuallyRuns": 0.12,
+      "initialization": "prior",
+      "features": {
+        "coverage_score": 0.2,
+        "interest_signal": 0.0
+      },
+      "deltaPNext": 0.0
+    },
+    {
+      "id": "pete-buttigieg",
+      "name": "Pete Buttigieg",
+      "party": "D",
+      "office": "Former Cabinet secretary",
+      "status": "monitoring",
+      "pNext": 0.019788162512788775,
+      "pWithin30": 0.002559390742569113,
+      "pWithin60": 0.005174897643712282,
+      "pWithin90": 0.007715138869067904,
+      "pEventuallyRuns": 0.10511882403948658,
+      "initialization": "backfill_partial",
+      "features": {
+        "coverage_score": 0.25,
+        "interest_signal": 0.15,
+        "staff_signal": 0.0,
+        "polling_signal": 0.35,
+        "exploratory_signal": 0.0,
+        "decline_signal": 0.0,
+        "deadline_proximity": 0.0
+      },
+      "deltaPNext": 0.0
+    }
+  ],
+  "daily": [
+    {
+      "date": "2026-12-11",
+      "pOnDate": 0.0034854675190519606,
+      "pAtLeastOne": 0.0034854675190519606
+    },
+    {
+      "date": "2026-12-12",
+      "pOnDate": 0.003493967572114125,
+      "pAtLeastOne": 0.0035061882774709307
+    },
+    {
+      "date": "2026-12-13",
+      "pOnDate": 0.003502281150465965,
+      "pAtLeastOne": 0.0035268968984418754
+    },
+    {
+      "date": "2026-12-14",
+      "pOnDate": 0.003510406866831121,
+      "pAtLeastOne": 0.003547591716545111
+    },
+    {
+      "date": "2026-12-15",
+      "pOnDate": 0.003518343370220077,
+      "pAtLeastOne": 0.003568271058150079
+    },
+    {
+      "date": "2026-12-16",
+      "pOnDate": 0.0035260893464030664,
+      "pAtLeastOne": 0.0035889332416247687
+    },
+    {
+      "date": "2026-12-17",
+      "pOnDate": 0.0035336435183693873,
+      "pAtLeastOne": 0.0036095765775478973
+    },
+    {
+      "date": "2026-12-18",
+      "pOnDate": 0.0035410046467728782,
+      "pAtLeastOne": 0.0036301993689238235
+    },
+    {
+      "date": "2026-12-19",
+      "pOnDate": 0.003548171530363283,
+      "pAtLeastOne": 0.0036507999114001608
+    },
+    {
+      "date": "2026-12-20",
+      "pOnDate": 0.0035551430064032336,
+      "pAtLeastOne": 0.0036713764934880448
+    },
+    {
+      "date": "2026-12-21",
+      "pOnDate": 0.003561917951070637,
+      "pAtLeastOne": 0.0036919273967850443
+    },
+    {
+      "date": "2026-12-22",
+      "pOnDate": 0.00356849527984618,
+      "pAtLeastOne": 0.0037124508962006423
+    },
+    {
+      "date": "2026-12-23",
+      "pOnDate": 0.0035748739478857617,
+      "pAtLeastOne": 0.0037329452601842857
+    },
+    {
+      "date": "2026-12-24",
+      "pOnDate": 0.0035810529503776116,
+      "pAtLeastOne": 0.003753408750955949
+    },
+    {
+      "date": "2026-12-25",
+      "pOnDate": 0.003587031322883872,
+      "pAtLeastOne": 0.003773839624739158
+    },
+    {
+      "date": "2026-12-26",
+      "pOnDate": 0.00359280814166647,
+      "pAtLeastOne": 0.0037942361319964696
+    },
+    {
+      "date": "2026-12-27",
+      "pOnDate": 0.00359838252399706,
+      "pAtLeastOne": 0.0038145965176673334
+    },
+    {
+      "date": "2026-12-28",
+      "pOnDate": 0.003603753628450853,
+      "pAtLeastOne": 0.0038349190214083053
+    },
+    {
+      "date": "2026-12-29",
+      "pOnDate": 0.003608920655184185,
+      "pAtLeastOne": 0.0038552018778355832
+    },
+    {
+      "date": "2026-12-30",
+      "pOnDate": 0.0036138828461956193,
+      "pAtLeastOne": 0.0038754433167697885
+    },
+    {
+      "date": "2026-12-31",
+      "pOnDate": 0.0036186394855704748,
+      "pAtLeastOne": 0.003895641563482992
+    },
+    {
+      "date": "2027-01-01",
+      "pOnDate": 0.0036231898997085934,
+      "pAtLeastOne": 0.003915794838947899
+    },
+    {
+      "date": "2027-01-02",
+      "pOnDate": 0.0036275334575352437,
+      "pAtLeastOne": 0.003935901360089171
+    },
+    {
+      "date": "2027-01-03",
+      "pOnDate": 0.003631669570695034,
+      "pAtLeastOne": 0.003955959340036836
+    },
+    {
+      "date": "2027-01-04",
+      "pOnDate": 0.003635597693728705,
+      "pAtLeastOne": 0.003975966988381725
+    },
+    {
+      "date": "2027-01-05",
+      "pOnDate": 0.003639317324232725,
+      "pAtLeastOne": 0.003995922511432901
+    },
+    {
+      "date": "2027-01-06",
+      "pOnDate": 0.0036428280030015884,
+      "pAtLeastOne": 0.004015824112477031
+    },
+    {
+      "date": "2027-01-07",
+      "pOnDate": 0.0036461293141527326,
+      "pAtLeastOne": 0.004035669992039632
+    },
+    {
+      "date": "2027-01-08",
+      "pOnDate": 0.0036492208852340127,
+      "pAtLeastOne": 0.004055458348148169
+    },
+    {
+      "date": "2027-01-09",
+      "pOnDate": 0.003652102387313688,
+      "pAtLeastOne": 0.004075187376596932
+    },
+    {
+      "date": "2027-01-10",
+      "pOnDate": 0.0036547735350528476,
+      "pAtLeastOne": 0.004094855271213643
+    },
+    {
+      "date": "2027-01-11",
+      "pOnDate": 0.003657234086760272,
+      "pAtLeastOne": 0.004114460224127754
+    },
+    {
+      "date": "2027-01-12",
+      "pOnDate": 0.0036594838444296853,
+      "pAtLeastOne": 0.004134000426040356
+    },
+    {
+      "date": "2027-01-13",
+      "pOnDate": 0.003661522653759404,
+      "pAtLeastOne": 0.004153474066495676
+    },
+    {
+      "date": "2027-01-14",
+      "pOnDate": 0.003663350404154368,
+      "pAtLeastOne": 0.004172879334154078
+    },
+    {
+      "date": "2027-01-15",
+      "pOnDate": 0.0036649670287105768,
+      "pAtLeastOne": 0.0041922144170665355
+    },
+    {
+      "date": "2027-01-16",
+      "pOnDate": 0.0036663725041819464,
+      "pAtLeastOne": 0.0042114775029505015
+    },
+    {
+      "date": "2027-01-17",
+      "pOnDate": 0.00366756685092963,
+      "pAtLeastOne": 0.0042306667794671324
+    },
+    {
+      "date": "2027-01-18",
+      "pOnDate": 0.003668550132853828,
+      "pAtLeastOne": 0.004249780434499793
+    },
+    {
+      "date": "2027-01-19",
+      "pOnDate": 0.003669322457308179,
+      "pAtLeastOne": 0.004268816656433804
+    },
+    {
+      "date": "2027-01-20",
+      "pOnDate": 0.0036698839749967583,
+      "pAtLeastOne": 0.0042877736344373515
+    },
+    {
+      "date": "2027-01-21",
+      "pOnDate": 0.003670234879853796,
+      "pAtLeastOne": 0.004306649558743519
+    },
+    {
+      "date": "2027-01-22",
+      "pOnDate": 0.00367037540890619,
+      "pAtLeastOne": 0.0043254426209333695
+    },
+    {
+      "date": "2027-01-23",
+      "pOnDate": 0.0036703058421189115,
+      "pAtLeastOne": 0.0043441510142200115
+    },
+    {
+      "date": "2027-01-24",
+      "pOnDate": 0.0036700265022234315,
+      "pAtLeastOne": 0.004362772933733614
+    },
+    {
+      "date": "2027-01-25",
+      "pOnDate": 0.003669537754529263,
+      "pAtLeastOne": 0.004381306576807271
+    },
+    {
+      "date": "2027-01-26",
+      "pOnDate": 0.0036688400067187922,
+      "pAtLeastOne": 0.0043997501432636935
+    },
+    {
+      "date": "2027-01-27",
+      "pOnDate": 0.0036679337086254955,
+      "pAtLeastOne": 0.004418101835702627
+    },
+    {
+      "date": "2027-01-28",
+      "pOnDate": 0.0036668193519957372,
+      "pAtLeastOne": 0.004436359859788966
+    },
+    {
+      "date": "2027-01-29",
+      "pOnDate": 0.0036654974702342905,
+      "pAtLeastOne": 0.004454522424541477
+    },
+    {
+      "date": "2027-01-30",
+      "pOnDate": 0.003663968638133756,
+      "pAtLeastOne": 0.004472587742622079
+    },
+    {
+      "date": "2027-01-31",
+      "pOnDate": 0.0036622334715880824,
+      "pAtLeastOne": 0.004490554030625619
+    },
+    {
+      "date": "2027-02-01",
+      "pOnDate": 0.003660292627290345,
+      "pAtLeastOne": 0.004508419509370053
+    },
+    {
+      "date": "2027-02-02",
+      "pOnDate": 0.003658146802415042,
+      "pAtLeastOne": 0.004526182404187019
+    },
+    {
+      "date": "2027-02-03",
+      "pOnDate": 0.003655796734285056,
+      "pAtLeastOne": 0.004543840945212668
+    },
+    {
+      "date": "2027-02-04",
+      "pOnDate": 0.003653243200023562,
+      "pAtLeastOne": 0.0045613933676787516
+    },
+    {
+      "date": "2027-02-05",
+      "pOnDate": 0.0036504870161910767,
+      "pAtLeastOne": 0.0045788379122038555
+    },
+    {
+      "date": "2027-02-06",
+      "pOnDate": 0.003647529038407897,
+      "pAtLeastOne": 0.004596172825084728
+    },
+    {
+      "date": "2027-02-07",
+      "pOnDate": 0.003644370160962197,
+      "pAtLeastOne": 0.004613396358587652
+    },
+    {
+      "date": "2027-02-08",
+      "pOnDate": 0.003641011316404005,
+      "pAtLeastOne": 0.004630506771239762
+    },
+    {
+      "date": "2027-02-09",
+      "pOnDate": 0.0036374534751253524,
+      "pAtLeastOne": 0.004647502328120256
+    },
+    {
+      "date": "2027-02-10",
+      "pOnDate": 0.0036336976449268684,
+      "pAtLeastOne": 0.004664381301151452
+    },
+    {
+      "date": "2027-02-11",
+      "pOnDate": 0.0036297448705710765,
+      "pAtLeastOne": 0.004681141969389579
+    },
+    {
+      "date": "2027-02-12",
+      "pOnDate": 0.0036255962333227067,
+      "pAtLeastOne": 0.00469778261931527
+    },
+    {
+      "date": "2027-02-13",
+      "pOnDate": 0.003621252850476316,
+      "pAtLeastOne": 0.004714301545123687
+    },
+    {
+      "date": "2027-02-14",
+      "pOnDate": 0.0036167158748714955,
+      "pAtLeastOne": 0.0047306970490141815
+    },
+    {
+      "date": "2027-02-15",
+      "pOnDate": 0.0036119864943960074,
+      "pAtLeastOne": 0.004746967441479454
+    },
+    {
+      "date": "2027-02-16",
+      "pOnDate": 0.003607065931477132,
+      "pAtLeastOne": 0.004763111041594123
+    },
+    {
+      "date": "2027-02-17",
+      "pOnDate": 0.003601955442561587,
+      "pAtLeastOne": 0.004779126177302658
+    },
+    {
+      "date": "2027-02-18",
+      "pOnDate": 0.003596656317584294,
+      "pAtLeastOne": 0.004795011185706566
+    },
+    {
+      "date": "2027-02-19",
+      "pOnDate": 0.0035911698794263793,
+      "pAtLeastOne": 0.0048107644133508235
+    },
+    {
+      "date": "2027-02-20",
+      "pOnDate": 0.0035854974833626984,
+      "pAtLeastOne": 0.004826384216509418
+    },
+    {
+      "date": "2027-02-21",
+      "pOnDate": 0.003579640516499266,
+      "pAtLeastOne": 0.004841868961469988
+    },
+    {
+      "date": "2027-02-22",
+      "pOnDate": 0.003573600397200905,
+      "pAtLeastOne": 0.004857217024817458
+    },
+    {
+      "date": "2027-02-23",
+      "pOnDate": 0.003567378574509493,
+      "pAtLeastOne": 0.004872426793716608
+    },
+    {
+      "date": "2027-02-24",
+      "pOnDate": 0.0035609765275531457,
+      "pAtLeastOne": 0.004887496666193524
+    },
+    {
+      "date": "2027-02-25",
+      "pOnDate": 0.003554395764946702,
+      "pAtLeastOne": 0.004902425051415834
+    },
+    {
+      "date": "2027-02-26",
+      "pOnDate": 0.003547637824183867,
+      "pAtLeastOne": 0.00491721036997168
+    },
+    {
+      "date": "2027-02-27",
+      "pOnDate": 0.0035407042710213876,
+      "pAtLeastOne": 0.004931851054147361
+    },
+    {
+      "date": "2027-02-28",
+      "pOnDate": 0.003533596698855626,
+      "pAtLeastOne": 0.004946345548203561
+    },
+    {
+      "date": "2027-03-01",
+      "pOnDate": 0.003526316728091894,
+      "pAtLeastOne": 0.004960692308650109
+    },
+    {
+      "date": "2027-03-02",
+      "pOnDate": 0.003518866005506933,
+      "pAtLeastOne": 0.0049748898045191975
+    },
+    {
+      "date": "2027-03-03",
+      "pOnDate": 0.0035112462036049016,
+      "pAtLeastOne": 0.004988936517636993
+    },
+    {
+      "date": "2027-03-04",
+      "pOnDate": 0.003503459019967264,
+      "pAtLeastOne": 0.005002830942893574
+    },
+    {
+      "date": "2027-03-05",
+      "pOnDate": 0.003495506176596937,
+      "pAtLeastOne": 0.005016571588511122
+    },
+    {
+      "date": "2027-03-06",
+      "pOnDate": 0.0034873894192570904,
+      "pAtLeastOne": 0.005030156976310307
+    },
+    {
+      "date": "2027-03-07",
+      "pOnDate": 0.0034791105168049683,
+      "pAtLeastOne": 0.005043585641974798
+    },
+    {
+      "date": "2027-03-08",
+      "pOnDate": 0.003470671260521118,
+      "pAtLeastOne": 0.005056856135313825
+    },
+    {
+      "date": "2027-03-09",
+      "pOnDate": 0.0034620734634344067,
+      "pAtLeastOne": 0.005069967020522746
+    },
+    {
+      "date": "2027-03-10",
+      "pOnDate": 0.0034533189596431964,
+      "pAtLeastOne": 0.0050829168764415286
+    },
+    {
+      "date": "2027-03-11",
+      "pOnDate": 0.0034444096036330674,
+      "pAtLeastOne": 0.005095704296811104
+    },
+    {
+      "date": "2027-03-12",
+      "pOnDate": 0.0034353472695914555,
+      "pAtLeastOne": 0.005108327890527509
+    },
+    {
+      "date": "2027-03-13",
+      "pOnDate": 0.0034261338507195946,
+      "pAtLeastOne": 0.005120786281893771
+    },
+    {
+      "date": "2027-03-14",
+      "pOnDate": 0.003416771258542129,
+      "pAtLeastOne": 0.005133078110869458
+    },
+    {
+      "date": "2027-03-15",
+      "pOnDate": 0.0034072614222147644,
+      "pAtLeastOne": 0.005145202033317828
+    },
+    {
+      "date": "2027-03-16",
+      "pOnDate": 0.003397606287830353,
+      "pAtLeastOne": 0.005157156721250541
+    },
+    {
+      "date": "2027-03-17",
+      "pOnDate": 0.0033878078177237477,
+      "pAtLeastOne": 0.005168940863069824
+    },
+    {
+      "date": "2027-03-18",
+      "pOnDate": 0.00337786798977583,
+      "pAtLeastOne": 0.0051805531638080896
+    },
+    {
+      "date": "2027-03-19",
+      "pOnDate": 0.0033677887967170366,
+      "pAtLeastOne": 0.0051919923453648785
+    },
+    {
+      "date": "2027-03-20",
+      "pOnDate": 0.0033575722454307843,
+      "pAtLeastOne": 0.005203257146741129
+    },
+    {
+      "date": "2027-03-21",
+      "pOnDate": 0.003347220356257117,
+      "pAtLeastOne": 0.00521434632427066
+    },
+    {
+      "date": "2027-03-22",
+      "pOnDate": 0.0033367351622969575,
+      "pAtLeastOne": 0.00522525865184885
+    },
+    {
+      "date": "2027-03-23",
+      "pOnDate": 0.003326118708717295,
+      "pAtLeastOne": 0.005235992921158427
+    },
+    {
+      "date": "2027-03-24",
+      "pOnDate": 0.0033153730520576615,
+      "pAtLeastOne": 0.005246547941892318
+    },
+    {
+      "date": "2027-03-25",
+      "pOnDate": 0.0033045002595382474,
+      "pAtLeastOne": 0.005256922541973511
+    },
+    {
+      "date": "2027-03-26",
+      "pOnDate": 0.003293502408369977,
+      "pAtLeastOne": 0.00526711556777185
+    },
+    {
+      "date": "2027-03-27",
+      "pOnDate": 0.003282381585066893,
+      "pAtLeastOne": 0.0052771258843177325
+    },
+    {
+      "date": "2027-03-28",
+      "pOnDate": 0.0032711398847611777,
+      "pAtLeastOne": 0.005286952375512642
+    },
+    {
+      "date": "2027-03-29",
+      "pOnDate": 0.003259779410521115,
+      "pAtLeastOne": 0.00529659394433645
+    },
+    {
+      "date": "2027-03-30",
+      "pOnDate": 0.0032483022726723415,
+      "pAtLeastOne": 0.0053060495130514565
+    },
+    {
+      "date": "2027-03-31",
+      "pOnDate": 0.003236710588122675,
+      "pAtLeastOne": 0.005315318023403101
+    },
+    {
+      "date": "2027-04-01",
+      "pOnDate": 0.003225006479690835,
+      "pAtLeastOne": 0.00532439843681729
+    },
+    {
+      "date": "2027-04-02",
+      "pOnDate": 0.0032131920754393645,
+      "pAtLeastOne": 0.005333289734594298
+    },
+    {
+      "date": "2027-04-03",
+      "pOnDate": 0.003201269508012034,
+      "pAtLeastOne": 0.005341990918099192
+    },
+    {
+      "date": "2027-04-04",
+      "pOnDate": 0.003189240913976035,
+      "pAtLeastOne": 0.005350501008948718
+    },
+    {
+      "date": "2027-04-05",
+      "pOnDate": 0.003177108433169219,
+      "pAtLeastOne": 0.005358819049194609
+    },
+    {
+      "date": "2027-04-06",
+      "pOnDate": 0.0031648742080526964,
+      "pAtLeastOne": 0.005366944101503273
+    },
+    {
+      "date": "2027-04-07",
+      "pOnDate": 0.003152540383069023,
+      "pAtLeastOne": 0.005374875249331793
+    },
+    {
+      "date": "2027-04-08",
+      "pOnDate": 0.003140109104006275,
+      "pAtLeastOne": 0.005382611597100222
+    },
+    {
+      "date": "2027-04-09",
+      "pOnDate": 0.003127582517368238,
+      "pAtLeastOne": 0.0053901522703600924
+    },
+    {
+      "date": "2027-04-10",
+      "pOnDate": 0.0031149627697509914,
+      "pAtLeastOne": 0.005397496415959135
+    },
+    {
+      "date": "2027-04-11",
+      "pOnDate": 0.003102252007226095,
+      "pAtLeastOne": 0.005404643202202129
+    },
+    {
+      "date": "2027-04-12",
+      "pOnDate": 0.0030894523747306436,
+      "pAtLeastOne": 0.005411591819007861
+    },
+    {
+      "date": "2027-04-13",
+      "pOnDate": 0.0030765660154644017,
+      "pAtLeastOne": 0.005418341478062143
+    },
+    {
+      "date": "2027-04-14",
+      "pOnDate": 0.0030635950702942445,
+      "pAtLeastOne": 0.005424891412966857
+    },
+    {
+      "date": "2027-04-15",
+      "pOnDate": 0.003050541677166119,
+      "pAtLeastOne": 0.005431240879384978
+    },
+    {
+      "date": "2027-04-16",
+      "pOnDate": 0.003037407970524726,
+      "pAtLeastOne": 0.005437389155181538
+    },
+    {
+      "date": "2027-04-17",
+      "pOnDate": 0.0030241960807411306,
+      "pAtLeastOne": 0.0054433355405605
+    },
+    {
+      "date": "2027-04-18",
+      "pOnDate": 0.0030109081335484883,
+      "pAtLeastOne": 0.005449079358197503
+    },
+    {
+      "date": "2027-04-19",
+      "pOnDate": 0.0029975462494860644,
+      "pAtLeastOne": 0.005454619953368437
+    },
+    {
+      "date": "2027-04-20",
+      "pOnDate": 0.0029841125433517335,
+      "pAtLeastOne": 0.005459956694073825
+    },
+    {
+      "date": "2027-04-21",
+      "pOnDate": 0.0029706091236631205,
+      "pAtLeastOne": 0.005465088971158957
+    },
+    {
+      "date": "2027-04-22",
+      "pOnDate": 0.0029570380921275464,
+      "pAtLeastOne": 0.005470016198429785
+    },
+    {
+      "date": "2027-04-23",
+      "pOnDate": 0.002943401543120928,
+      "pAtLeastOne": 0.005474737812764498
+    },
+    {
+      "date": "2027-04-24",
+      "pOnDate": 0.002929701563175786,
+      "pAtLeastOne": 0.0054792532742207875
+    },
+    {
+      "date": "2027-04-25",
+      "pOnDate": 0.0029159402304784854,
+      "pAtLeastOne": 0.0054835620661387455
+    },
+    {
+      "date": "2027-04-26",
+      "pOnDate": 0.002902119614375855,
+      "pAtLeastOne": 0.005487663695239398
+    },
+    {
+      "date": "2027-04-27",
+      "pOnDate": 0.0028882417748912937,
+      "pAtLeastOne": 0.005491557691718818
+    },
+    {
+      "date": "2027-04-28",
+      "pOnDate": 0.0028743087622504844,
+      "pAtLeastOne": 0.005495243609337808
+    },
+    {
+      "date": "2027-04-29",
+      "pOnDate": 0.002860322616416827,
+      "pAtLeastOne": 0.005498721025507131
+    },
+    {
+      "date": "2027-04-30",
+      "pOnDate": 0.00284628536663668,
+      "pAtLeastOne": 0.0055019895413682554
+    },
+    {
+      "date": "2027-05-01",
+      "pOnDate": 0.002832199030994512,
+      "pAtLeastOne": 0.005505048781869604
+    },
+    {
+      "date": "2027-05-02",
+      "pOnDate": 0.0028180656159780457,
+      "pAtLeastOne": 0.005507898395838278
+    },
+    {
+      "date": "2027-05-03",
+      "pOnDate": 0.0028038871160534664,
+      "pAtLeastOne": 0.005510538056047245
+    },
+    {
+      "date": "2027-05-04",
+      "pOnDate": 0.0027896655132507698,
+      "pAtLeastOne": 0.005512967459277959
+    },
+    {
+      "date": "2027-05-05",
+      "pOnDate": 0.002775402776759311,
+      "pAtLeastOne": 0.005515186326378416
+    },
+    {
+      "date": "2027-05-06",
+      "pOnDate": 0.002761100862533609,
+      "pAtLeastOne": 0.005517194402316609
+    },
+    {
+      "date": "2027-05-07",
+      "pOnDate": 0.002746761712909455,
+      "pAtLeastOne": 0.00551899145622939
+    },
+    {
+      "date": "2027-05-08",
+      "pOnDate": 0.002732387256230368,
+      "pAtLeastOne": 0.005520577281466698
+    },
+    {
+      "date": "2027-05-09",
+      "pOnDate": 0.002717979406484423,
+      "pAtLeastOne": 0.005521951695631165
+    },
+    {
+      "date": "2027-05-10",
+      "pOnDate": 0.0027035400629514925,
+      "pAtLeastOne": 0.005523114540613084
+    },
+    {
+      "date": "2027-05-11",
+      "pOnDate": 0.00268907110986091,
+      "pAtLeastOne": 0.005524065682620719
+    },
+    {
+      "date": "2027-05-12",
+      "pOnDate": 0.002674574416059576,
+      "pAtLeastOne": 0.005524805012205965
+    },
+    {
+      "date": "2027-05-13",
+      "pOnDate": 0.002660051834690509,
+      "pAtLeastOne": 0.005525332444285333
+    },
+    {
+      "date": "2027-05-14",
+      "pOnDate": 0.0026455052028818466,
+      "pAtLeastOne": 0.0055256479181562766
+    },
+    {
+      "date": "2027-05-15",
+      "pOnDate": 0.002630936341446282,
+      "pAtLeastOne": 0.005525751397508823
+    },
+    {
+      "date": "2027-05-16",
+      "pOnDate": 0.002616347054590939,
+      "pAtLeastOne": 0.0055256428704325514
+    },
+    {
+      "date": "2027-05-17",
+      "pOnDate": 0.0026017391296376514,
+      "pAtLeastOne": 0.005525322349418871
+    },
+    {
+      "date": "2027-05-18",
+      "pOnDate": 0.002587114336753632,
+      "pAtLeastOne": 0.005524789871358625
+    },
+    {
+      "date": "2027-05-19",
+      "pOnDate": 0.0025724744286924946,
+      "pAtLeastOne": 0.0055240454975350175
+    },
+    {
+      "date": "2027-05-20",
+      "pOnDate": 0.002557821140545599,
+      "pAtLeastOne": 0.005523089313611853
+    },
+    {
+      "date": "2027-05-21",
+      "pOnDate": 0.0025431561895036753,
+      "pAtLeastOne": 0.00552192142961711
+    },
+    {
+      "date": "2027-05-22",
+      "pOnDate": 0.002528481274628676,
+      "pAtLeastOne": 0.00552054197992184
+    },
+    {
+      "date": "2027-05-23",
+      "pOnDate": 0.0025137980766358095,
+      "pAtLeastOne": 0.005518951123214398
+    },
+    {
+      "date": "2027-05-24",
+      "pOnDate": 0.002499108257685692,
+      "pAtLeastOne": 0.005517149042470023
+    },
+    {
+      "date": "2027-05-25",
+      "pOnDate": 0.0024844134611865572,
+      "pAtLeastOne": 0.005515135944915753
+    },
+    {
+      "date": "2027-05-26",
+      "pOnDate": 0.002469715311606457,
+      "pAtLeastOne": 0.005512912061990725
+    },
+    {
+      "date": "2027-05-27",
+      "pOnDate": 0.0024550154142953763,
+      "pAtLeastOne": 0.005510477649301812
+    },
+    {
+      "date": "2027-05-28",
+      "pOnDate": 0.0024403153553171886,
+      "pAtLeastOne": 0.005507832986574672
+    },
+    {
+      "date": "2027-05-29",
+      "pOnDate": 0.0024256167012913664,
+      "pAtLeastOne": 0.005504978377600171
+    },
+    {
+      "date": "2027-05-30",
+      "pOnDate": 0.0024109209992443656,
+      "pAtLeastOne": 0.005501914150176232
+    },
+    {
+      "date": "2027-05-31",
+      "pOnDate": 0.0023962297764705846,
+      "pAtLeastOne": 0.005498640656045091
+    },
+    {
+      "date": "2027-06-01",
+      "pOnDate": 0.002381544540402811,
+      "pAtLeastOne": 0.005495158270826008
+    },
+    {
+      "date": "2027-06-02",
+      "pOnDate": 0.002366866778492052,
+      "pAtLeastOne": 0.005491467393943436
+    },
+    {
+      "date": "2027-06-03",
+      "pOnDate": 0.0023521979580966535,
+      "pAtLeastOne": 0.005487568448550663
+    },
+    {
+      "date": "2027-06-04",
+      "pOnDate": 0.0023375395263805876,
+      "pAtLeastOne": 0.005483461881448958
+    },
+    {
+      "date": "2027-06-05",
+      "pOnDate": 0.0023228929102208124,
+      "pAtLeastOne": 0.005479148163002239
+    },
+    {
+      "date": "2027-06-06",
+      "pOnDate": 0.002308259516123587,
+      "pAtLeastOne": 0.005474627787047282
+    },
+    {
+      "date": "2027-06-07",
+      "pOnDate": 0.0022936407301496174,
+      "pAtLeastOne": 0.005469901270799495
+    },
+    {
+      "date": "2027-06-08",
+      "pOnDate": 0.0022790379178479286,
+      "pAtLeastOne": 0.005464969154754296
+    },
+    {
+      "date": "2027-06-09",
+      "pOnDate": 0.002264452424198326,
+      "pAtLeastOne": 0.005459832002584097
+    },
+    {
+      "date": "2027-06-10",
+      "pOnDate": 0.00224988557356233,
+      "pAtLeastOne": 0.005454490401030949
+    },
+    {
+      "date": "2027-06-11",
+      "pOnDate": 0.0022353386696424516,
+      "pAtLeastOne": 0.005448944959794839
+    },
+    {
+      "date": "2027-06-12",
+      "pOnDate": 0.002220812995449685,
+      "pAtLeastOne": 0.005443196311417727
+    },
+    {
+      "date": "2027-06-13",
+      "pOnDate": 0.0022063098132790704,
+      "pAtLeastOne": 0.005437245111163282
+    },
+    {
+      "date": "2027-06-14",
+      "pOnDate": 0.0021918303646932145,
+      "pAtLeastOne": 0.005431092036892418
+    },
+    {
+      "date": "2027-06-15",
+      "pOnDate": 0.0021773758705136083,
+      "pAtLeastOne": 0.005424737788934609
+    },
+    {
+      "date": "2027-06-16",
+      "pOnDate": 0.00216294753081962,
+      "pAtLeastOne": 0.005418183089955051
+    },
+    {
+      "date": "2027-06-17",
+      "pOnDate": 0.0021485465249550155,
+      "pAtLeastOne": 0.005411428684817689
+    },
+    {
+      "date": "2027-06-18",
+      "pOnDate": 0.0021341740115418647,
+      "pAtLeastOne": 0.005404475340444152
+    },
+    {
+      "date": "2027-06-19",
+      "pOnDate": 0.0021198311285016906,
+      "pAtLeastOne": 0.0053973238456686366
+    },
+    {
+      "date": "2027-06-20",
+      "pOnDate": 0.0021055189930837223,
+      "pAtLeastOne": 0.005389975011088771
+    },
+    {
+      "date": "2027-06-21",
+      "pOnDate": 0.0020912387019000897,
+      "pAtLeastOne": 0.0053824296689125
+    },
+    {
+      "date": "2027-06-22",
+      "pOnDate": 0.00207699133096783,
+      "pAtLeastOne": 0.005374688672801029
+    },
+    {
+      "date": "2027-06-23",
+      "pOnDate": 0.002062777935757548,
+      "pAtLeastOne": 0.005366752897707883
+    },
+    {
+      "date": "2027-06-24",
+      "pOnDate": 0.0020485995512485853,
+      "pAtLeastOne": 0.005358623239714103
+    },
+    {
+      "date": "2027-06-25",
+      "pOnDate": 0.0020344571919905428,
+      "pAtLeastOne": 0.005350300615859636
+    },
+    {
+      "date": "2027-06-26",
+      "pOnDate": 0.002020351852171012,
+      "pAtLeastOne": 0.005341785963970964
+    },
+    {
+      "date": "2027-06-27",
+      "pOnDate": 0.0020062845056893625,
+      "pAtLeastOne": 0.005333080242485
+    },
+    {
+      "date": "2027-06-28",
+      "pOnDate": 0.001992256106236434,
+      "pAtLeastOne": 0.005324184430269328
+    },
+    {
+      "date": "2027-06-29",
+      "pOnDate": 0.001978267587379977,
+      "pAtLeastOne": 0.005315099526438801
+    },
+    {
+      "date": "2027-06-30",
+      "pOnDate": 0.001964319862655698,
+      "pAtLeastOne": 0.005305826550168567
+    },
+    {
+      "date": "2027-07-01",
+      "pOnDate": 0.0019504138256637563,
+      "pAtLeastOne": 0.005296366540503572
+    },
+    {
+      "date": "2027-07-02",
+      "pOnDate": 0.001936550350170548,
+      "pAtLeastOne": 0.005286720556164567
+    },
+    {
+      "date": "2027-07-03",
+      "pOnDate": 0.001922730290215648,
+      "pAtLeastOne": 0.005276889675350702
+    },
+    {
+      "date": "2027-07-04",
+      "pOnDate": 0.0019089544802237401,
+      "pAtLeastOne": 0.005266874995538738
+    },
+    {
+      "date": "2027-07-05",
+      "pOnDate": 0.0018952237351213908,
+      "pAtLeastOne": 0.005256677633278927
+    },
+    {
+      "date": "2027-07-06",
+      "pOnDate": 0.0018815388504585158,
+      "pAtLeastOne": 0.005246298723987628
+    },
+    {
+      "date": "2027-07-07",
+      "pOnDate": 0.0018679006025343952,
+      "pAtLeastOne": 0.005235739421736701
+    },
+    {
+      "date": "2027-07-08",
+      "pOnDate": 0.0018543097485280774,
+      "pAtLeastOne": 0.005225000899039743
+    },
+    {
+      "date": "2027-07-09",
+      "pOnDate": 0.0018407670266330292,
+      "pAtLeastOne": 0.005214084346635206
+    },
+    {
+      "date": "2027-07-10",
+      "pOnDate": 0.0018272731561958895,
+      "pAtLeastOne": 0.005202990973266473
+    },
+    {
+      "date": "2027-07-11",
+      "pOnDate": 0.0018138288378591663,
+      "pAtLeastOne": 0.005191722005458933
+    },
+    {
+      "date": "2027-07-12",
+      "pOnDate": 0.001800434753707748,
+      "pAtLeastOne": 0.005180278687294123
+    },
+    {
+      "date": "2027-07-13",
+      "pOnDate": 0.0017870915674190698,
+      "pAtLeastOne": 0.0051686622801809835
+    },
+    {
+      "date": "2027-07-14",
+      "pOnDate": 0.0017737999244168,
+      "pAtLeastOne": 0.005156874062624303
+    },
+    {
+      "date": "2027-07-15",
+      "pOnDate": 0.001760560452027903,
+      "pAtLeastOne": 0.0051449153299903926
+    },
+    {
+      "date": "2027-07-16",
+      "pOnDate": 0.001747373759642936,
+      "pAtLeastOne": 0.0051327873942700695
+    },
+    {
+      "date": "2027-07-17",
+      "pOnDate": 0.0017342404388794382,
+      "pAtLeastOne": 0.005120491583838986
+    },
+    {
+      "date": "2027-07-18",
+      "pOnDate": 0.0017211610637482796,
+      "pAtLeastOne": 0.005108029243215396
+    },
+    {
+      "date": "2027-07-19",
+      "pOnDate": 0.00170813619082283,
+      "pAtLeastOne": 0.005095401732815389
+    },
+    {
+      "date": "2027-07-20",
+      "pOnDate": 0.001695166359410808,
+      "pAtLeastOne": 0.005082610428705679
+    },
+    {
+      "date": "2027-07-21",
+      "pOnDate": 0.0016822520917286888,
+      "pAtLeastOne": 0.005069656722354002
+    },
+    {
+      "date": "2027-07-22",
+      "pOnDate": 0.0016693938930785219,
+      "pAtLeastOne": 0.005056542020377175
+    },
+    {
+      "date": "2027-07-23",
+      "pOnDate": 0.001656592252027043,
+      "pAtLeastOne": 0.005043267744286896
+    },
+    {
+      "date": "2027-07-24",
+      "pOnDate": 0.0016438476405869465,
+      "pAtLeastOne": 0.00502983533023335
+    },
+    {
+      "date": "2027-07-25",
+      "pOnDate": 0.0016311605144001852,
+      "pAtLeastOne": 0.0050162462287466625
+    },
+    {
+      "date": "2027-07-26",
+      "pOnDate": 0.0016185313129231857,
+      "pAtLeastOne": 0.005002501904476298
+    },
+    {
+      "date": "2027-07-27",
+      "pOnDate": 0.0016059604596138414,
+      "pAtLeastOne": 0.004988603835928441
+    },
+    {
+      "date": "2027-07-28",
+      "pOnDate": 0.001593448362120173,
+      "pAtLeastOne": 0.0049745535152014445
+    },
+    {
+      "date": "2027-07-29",
+      "pOnDate": 0.0015809954124705327,
+      "pAtLeastOne": 0.004960352447719397
+    },
+    {
+      "date": "2027-07-30",
+      "pOnDate": 0.0015686019872652355,
+      "pAtLeastOne": 0.004946002151963896
+    },
+    {
+      "date": "2027-07-31",
+      "pOnDate": 0.0015562684478694978,
+      "pAtLeastOne": 0.004931504159204063
+    },
+    {
+      "date": "2027-08-01",
+      "pOnDate": 0.001543995140607578,
+      "pAtLeastOne": 0.0049168600132248955
+    },
+    {
+      "date": "2027-08-02",
+      "pOnDate": 0.0015317823969580023,
+      "pAtLeastOne": 0.004902071270054016
+    },
+    {
+      "date": "2027-08-03",
+      "pOnDate": 0.0015196305337497648,
+      "pAtLeastOne": 0.004887139497686867
+    },
+    {
+      "date": "2027-08-04",
+      "pOnDate": 0.0015075398533594012,
+      "pAtLeastOne": 0.004872066275810456
+    },
+    {
+      "date": "2027-08-05",
+      "pOnDate": 0.0014955106439088226,
+      "pAtLeastOne": 0.004856853195525674
+    },
+    {
+      "date": "2027-08-06",
+      "pOnDate": 0.0014835431794638142,
+      "pAtLeastOne": 0.004841501859068305
+    },
+    {
+      "date": "2027-08-07",
+      "pOnDate": 0.0014716377202330909,
+      "pAtLeastOne": 0.004826013879528742
+    },
+    {
+      "date": "2027-08-08",
+      "pOnDate": 0.0014597945127678162,
+      "pAtLeastOne": 0.004810390880570522
+    },
+    {
+      "date": "2027-08-09",
+      "pOnDate": 0.0014480137901614848,
+      "pAtLeastOne": 0.004794634496147729
+    },
+    {
+      "date": "2027-08-10",
+      "pOnDate": 0.0014362957722500761,
+      "pAtLeastOne": 0.004778746370221326
+    },
+    {
+      "date": "2027-08-11",
+      "pOnDate": 0.0014246406658123833,
+      "pAtLeastOne": 0.00476272815647451
+    },
+    {
+      "date": "2027-08-12",
+      "pOnDate": 0.0014130486647704313,
+      "pAtLeastOne": 0.004746581518027124
+    },
+    {
+      "date": "2027-08-13",
+      "pOnDate": 0.001401519950389892,
+      "pAtLeastOne": 0.00473030812714923
+    },
+    {
+      "date": "2027-08-14",
+      "pOnDate": 0.0013900546914804165,
+      "pAtLeastOne": 0.004713909664973888
+    },
+    {
+      "date": "2027-08-15",
+      "pOnDate": 0.00137865304459579,
+      "pAtLeastOne": 0.004697387821209214
+    },
+    {
+      "date": "2027-08-16",
+      "pOnDate": 0.0013673151542338406,
+      "pAtLeastOne": 0.004680744293849796
+    },
+    {
+      "date": "2027-08-17",
+      "pOnDate": 0.0013560411530360117,
+      "pAtLeastOne": 0.00466398078888752
+    },
+    {
+      "date": "2027-08-18",
+      "pOnDate": 0.0013448311619865274,
+      "pAtLeastOne": 0.004647099020021896
+    },
+    {
+      "date": "2027-08-19",
+      "pOnDate": 0.001333685290611073,
+      "pAtLeastOne": 0.004630100708369926
+    },
+    {
+      "date": "2027-08-20",
+      "pOnDate": 0.0013226036371749167,
+      "pAtLeastOne": 0.004612987582175609
+    },
+    {
+      "date": "2027-08-21",
+      "pOnDate": 0.0013115862888804025,
+      "pAtLeastOne": 0.004595761376519127
+    },
+    {
+      "date": "2027-08-22",
+      "pOnDate": 0.0013006333220637472,
+      "pAtLeastOne": 0.004578423833025799
+    },
+    {
+      "date": "2027-08-23",
+      "pOnDate": 0.0012897448023910707,
+      "pAtLeastOne": 0.004560976699574865
+    },
+    {
+      "date": "2027-08-24",
+      "pOnDate": 0.0012789207850535964,
+      "pAtLeastOne": 0.004543421730008148
+    },
+    {
+      "date": "2027-08-25",
+      "pOnDate": 0.0012681613149619643,
+      "pAtLeastOne": 0.004525760683838712
+    },
+    {
+      "date": "2027-08-26",
+      "pOnDate": 0.0012574664269395849,
+      "pAtLeastOne": 0.004507995325959513
+    },
+    {
+      "date": "2027-08-27",
+      "pOnDate": 0.0012468361459149857,
+      "pAtLeastOne": 0.004490127426352171
+    },
+    {
+      "date": "2027-08-28",
+      "pOnDate": 0.0012362704871130917,
+      "pAtLeastOne": 0.004472158759795903
+    },
+    {
+      "date": "2027-08-29",
+      "pOnDate": 0.001225769456245375,
+      "pAtLeastOne": 0.004454091105576669
+    },
+    {
+      "date": "2027-08-30",
+      "pOnDate": 0.001215333049698842,
+      "pAtLeastOne": 0.004435926247196641
+    },
+    {
+      "date": "2027-08-31",
+      "pOnDate": 0.0012049612547237807,
+      "pAtLeastOne": 0.0044176659720840065
+    },
+    {
+      "date": "2027-09-01",
+      "pOnDate": 0.0011946540496202442,
+      "pAtLeastOne": 0.00439931207130321
+    },
+    {
+      "date": "2027-09-02",
+      "pOnDate": 0.0011844114039232072,
+      "pAtLeastOne": 0.004380866339265692
+    },
+    {
+      "date": "2027-09-03",
+      "pOnDate": 0.0011742332785863567,
+      "pAtLeastOne": 0.0043623305734411715
+    },
+    {
+      "date": "2027-09-04",
+      "pOnDate": 0.0011641196261644726,
+      "pAtLeastOne": 0.004343706574069553
+    },
+    {
+      "date": "2027-09-05",
+      "pOnDate": 0.001154070390994359,
+      "pAtLeastOne": 0.00432499614387352
+    },
+    {
+      "date": "2027-09-06",
+      "pOnDate": 0.0011440855093742823,
+      "pAtLeastOne": 0.00430620108777187
+    },
+    {
+      "date": "2027-09-07",
+      "pOnDate": 0.0011341649097418817,
+      "pAtLeastOne": 0.004287323212593655
+    },
+    {
+      "date": "2027-09-08",
+      "pOnDate": 0.001124308512850516,
+      "pAtLeastOne": 0.00426836432679321
+    },
+    {
+      "date": "2027-09-09",
+      "pOnDate": 0.0011145162319440116,
+      "pAtLeastOne": 0.004249326240166089
+    },
+    {
+      "date": "2027-09-10",
+      "pOnDate": 0.001104787972929777,
+      "pAtLeastOne": 0.004230210763566019
+    },
+    {
+      "date": "2027-09-11",
+      "pOnDate": 0.001095123634550258,
+      "pAtLeastOne": 0.004211019708622893
+    },
+    {
+      "date": "2027-09-12",
+      "pOnDate": 0.0010855231085526982,
+      "pAtLeastOne": 0.00419175488746188
+    },
+    {
+      "date": "2027-09-13",
+      "pOnDate": 0.0010759862798571842,
+      "pAtLeastOne": 0.004172418112423716
+    },
+    {
+      "date": "2027-09-14",
+      "pOnDate": 0.0010665130267229416,
+      "pAtLeastOne": 0.004153011195786225
+    },
+    {
+      "date": "2027-09-15",
+      "pOnDate": 0.0010571032209128629,
+      "pAtLeastOne": 0.004133535949487124
+    },
+    {
+      "date": "2027-09-16",
+      "pOnDate": 0.0010477567278562422,
+      "pAtLeastOne": 0.004113994184848186
+    },
+    {
+      "date": "2027-09-17",
+      "pOnDate": 0.0010384734068096977,
+      "pAtLeastOne": 0.00409438771230081
+    },
+    {
+      "date": "2027-09-18",
+      "pOnDate": 0.001029253111016255,
+      "pAtLeastOne": 0.004074718341113044
+    },
+    {
+      "date": "2027-09-19",
+      "pOnDate": 0.0010200956878625809,
+      "pAtLeastOne": 0.00405498787911813
+    },
+    {
+      "date": "2027-09-20",
+      "pOnDate": 0.0010110009790343473,
+      "pAtLeastOne": 0.004035198132444635
+    },
+    {
+      "date": "2027-09-21",
+      "pOnDate": 0.0010019688206697078,
+      "pAtLeastOne": 0.004015350905248192
+    },
+    {
+      "date": "2027-09-22",
+      "pOnDate": 0.0009929990435108718,
+      "pAtLeastOne": 0.003995447999444929
+    },
+    {
+      "date": "2027-09-23",
+      "pOnDate": 0.0009840914730537696,
+      "pAtLeastOne": 0.003975491214446636
+    },
+    {
+      "date": "2027-09-24",
+      "pOnDate": 0.0009752459296957858,
+      "pAtLeastOne": 0.003955482346897713
+    },
+    {
+      "date": "2027-09-25",
+      "pOnDate": 0.0009664622288815632,
+      "pAtLeastOne": 0.003935423190413967
+    },
+    {
+      "date": "2027-09-26",
+      "pOnDate": 0.0009577401812468562,
+      "pAtLeastOne": 0.003915315535323285
+    },
+    {
+      "date": "2027-09-27",
+      "pOnDate": 0.0009490795927604306,
+      "pAtLeastOne": 0.0038951611684082507
+    },
+    {
+      "date": "2027-09-28",
+      "pOnDate": 0.000940480264864005,
+      "pAtLeastOne": 0.0038749618726507556
+    },
+    {
+      "date": "2027-09-29",
+      "pOnDate": 0.0009319419946102246,
+      "pAtLeastOne": 0.003854719426978643
+    },
+    {
+      "date": "2027-09-30",
+      "pOnDate": 0.0009234645747986611,
+      "pAtLeastOne": 0.003834435606014431
+    },
+    {
+      "date": "2027-10-01",
+      "pOnDate": 0.0009150477941098397,
+      "pAtLeastOne": 0.003814112179826177
+    },
+    {
+      "date": "2027-10-02",
+      "pOnDate": 0.0009066914372372885,
+      "pAtLeastOne": 0.0037937509136805143
+    },
+    {
+      "date": "2027-10-03",
+      "pOnDate": 0.0008983952850176051,
+      "pAtLeastOne": 0.0037733535677979095
+    },
+    {
+      "date": "2027-10-04",
+      "pOnDate": 0.0008901591145585469,
+      "pAtLeastOne": 0.003752921897110195
+    },
+    {
+      "date": "2027-10-05",
+      "pOnDate": 0.0008819826993651388,
+      "pAtLeastOne": 0.0037324576510204036
+    },
+    {
+      "date": "2027-10-06",
+      "pOnDate": 0.0008738658094638024,
+      "pAtLeastOne": 0.0037119625731649604
+    },
+    {
+      "date": "2027-10-07",
+      "pOnDate": 0.0008658082115245095,
+      "pAtLeastOne": 0.0036914384011782716
+    },
+    {
+      "date": "2027-10-08",
+      "pOnDate": 0.0008578096689809626,
+      "pAtLeastOne": 0.00367088686645975
+    },
+    {
+      "date": "2027-10-09",
+      "pOnDate": 0.0008498699421488027,
+      "pAtLeastOne": 0.0036503096939433087
+    },
+    {
+      "date": "2027-10-10",
+      "pOnDate": 0.0008419887883418562,
+      "pAtLeastOne": 0.0036297086018693843
+    },
+    {
+      "date": "2027-10-11",
+      "pOnDate": 0.0008341659619864191,
+      "pAtLeastOne": 0.0036090853015595024
+    },
+    {
+      "date": "2027-10-12",
+      "pOnDate": 0.0008264012147335904,
+      "pAtLeastOne": 0.003588441497193441
+    },
+    {
+      "date": "2027-10-13",
+      "pOnDate": 0.0008186942955696567,
+      "pAtLeastOne": 0.0035677788855890164
+    },
+    {
+      "date": "2027-10-14",
+      "pOnDate": 0.0008110449509245406,
+      "pAtLeastOne": 0.0035470991559845393
+    },
+    {
+      "date": "2027-10-15",
+      "pOnDate": 0.0008034529247783194,
+      "pAtLeastOne": 0.003526403989823964
+    },
+    {
+      "date": "2027-10-16",
+      "pOnDate": 0.0007959179587658213,
+      "pAtLeastOne": 0.003505695060544776
+    },
+    {
+      "date": "2027-10-17",
+      "pOnDate": 0.0007884397922793106,
+      "pAtLeastOne": 0.0034849740333686317
+    },
+    {
+      "date": "2027-10-18",
+      "pOnDate": 0.0007810181625692735,
+      "pAtLeastOne": 0.0034642425650948123
+    },
+    {
+      "date": "2027-10-19",
+      "pOnDate": 0.0007736528048433136,
+      "pAtLeastOne": 0.0034435023038964898
+    },
+    {
+      "date": "2027-10-20",
+      "pOnDate": 0.0007663434523631691,
+      "pAtLeastOne": 0.0034227548891198624
+    },
+    {
+      "date": "2027-10-21",
+      "pOnDate": 0.0007590898365398626,
+      "pAtLeastOne": 0.0034020019510861673
+    },
+    {
+      "date": "2027-10-22",
+      "pOnDate": 0.0007518916870270011,
+      "pAtLeastOne": 0.0033812451108966197
+    },
+    {
+      "date": "2027-10-23",
+      "pOnDate": 0.0007447487318122312,
+      "pAtLeastOne": 0.0033604859802402816
+    },
+    {
+      "date": "2027-10-24",
+      "pOnDate": 0.0007376606973068711,
+      "pAtLeastOne": 0.0033397261612049104
+    },
+    {
+      "date": "2027-10-25",
+      "pOnDate": 0.0007306273084337276,
+      "pAtLeastOne": 0.003318967246090792
+    },
+    {
+      "date": "2027-10-26",
+      "pOnDate": 0.0007236482887131167,
+      "pAtLeastOne": 0.0032982108172276
+    },
+    {
+      "date": "2027-10-27",
+      "pOnDate": 0.0007167233603470999,
+      "pAtLeastOne": 0.0032774584467942904
+    },
+    {
+      "date": "2027-10-28",
+      "pOnDate": 0.0007098522443019541,
+      "pAtLeastOne": 0.003256711696642068
+    },
+    {
+      "date": "2027-10-29",
+      "pOnDate": 0.0007030346603888863,
+      "pAtLeastOne": 0.0032359721181204246
+    },
+    {
+      "date": "2027-10-30",
+      "pOnDate": 0.0006962703273430173,
+      "pAtLeastOne": 0.0032152412519063003
+    },
+    {
+      "date": "2027-10-31",
+      "pOnDate": 0.0006895589629006406,
+      "pAtLeastOne": 0.003194520627836356
+    },
+    {
+      "date": "2027-11-01",
+      "pOnDate": 0.0006829002838747821,
+      "pAtLeastOne": 0.003173811764742401
+    },
+    {
+      "date": "2027-11-02",
+      "pOnDate": 0.0006762940062290723,
+      "pAtLeastOne": 0.0031531161702899714
+    },
+    {
+      "date": "2027-11-03",
+      "pOnDate": 0.0006697398451499503,
+      "pAtLeastOne": 0.0031324353408200977
+    },
+    {
+      "date": "2027-11-04",
+      "pOnDate": 0.0006632375151172183,
+      "pAtLeastOne": 0.0031117707611942598
+    },
+    {
+      "date": "2027-11-05",
+      "pOnDate": 0.0006567867299729602,
+      "pAtLeastOne": 0.00309112390464255
+    },
+    {
+      "date": "2027-11-06",
+      "pOnDate": 0.0006503872029888494,
+      "pAtLeastOne": 0.0030704962326150668
+    },
+    {
+      "date": "2027-11-07",
+      "pOnDate": 0.000644038646931856,
+      "pAtLeastOne": 0.0030498891946365335
+    },
+    {
+      "date": "2027-11-08",
+      "pOnDate": 0.0006377407741283788,
+      "pAtLeastOne": 0.0030293042281641725
+    },
+    {
+      "date": "2027-11-09",
+      "pOnDate": 0.0006314932965268167,
+      "pAtLeastOne": 0.003008742758448831
+    },
+    {
+      "date": "2027-11-10",
+      "pOnDate": 0.0006252959257586,
+      "pAtLeastOne": 0.002988206198399383
+    },
+    {
+      "date": "2027-11-11",
+      "pOnDate": 0.0006191483731977006,
+      "pAtLeastOne": 0.0029676959484504018
+    },
+    {
+      "date": "2027-11-12",
+      "pOnDate": 0.0006130503500186398,
+      "pAtLeastOne": 0.0029472133964331213
+    },
+    {
+      "date": "2027-11-13",
+      "pOnDate": 0.0006070015672530125,
+      "pAtLeastOne": 0.0029267599174496875
+    },
+    {
+      "date": "2027-11-14",
+      "pOnDate": 0.0006010017358445498,
+      "pAtLeastOne": 0.002906336873750713
+    },
+    {
+      "date": "2027-11-15",
+      "pOnDate": 0.0005950505667027353,
+      "pAtLeastOne": 0.002885945614616131
+    },
+    {
+      "date": "2027-11-16",
+      "pOnDate": 0.0005891477707549998,
+      "pAtLeastOne": 0.0028655874762393615
+    },
+    {
+      "date": "2027-11-17",
+      "pOnDate": 0.000583293058997509,
+      "pAtLeastOne": 0.002845263781614787
+    },
+    {
+      "date": "2027-11-18",
+      "pOnDate": 0.0005774861425445679,
+      "pAtLeastOne": 0.0028249758404285453
+    },
+    {
+      "date": "2027-11-19",
+      "pOnDate": 0.0005717267326766604,
+      "pAtLeastOne": 0.002804724948952638
+    },
+    {
+      "date": "2027-11-20",
+      "pOnDate": 0.0005660145408871423,
+      "pAtLeastOne": 0.002784512389942352
+    },
+    {
+      "date": "2027-11-21",
+      "pOnDate": 0.0005603492789276107,
+      "pAtLeastOne": 0.0027643394325370042
+    },
+    {
+      "date": "2027-11-22",
+      "pOnDate": 0.0005547306588519684,
+      "pAtLeastOne": 0.0027442073321640014
+    },
+    {
+      "date": "2027-11-23",
+      "pOnDate": 0.0005491583930592009,
+      "pAtLeastOne": 0.0027241173304462054
+    },
+    {
+      "date": "2027-11-24",
+      "pOnDate": 0.0005436321943348904,
+      "pAtLeastOne": 0.0027040706551126246
+    },
+    {
+      "date": "2027-11-25",
+      "pOnDate": 0.0005381517758914831,
+      "pAtLeastOne": 0.002684068519912399
+    },
+    {
+      "date": "2027-11-26",
+      "pOnDate": 0.0005327168514073319,
+      "pAtLeastOne": 0.0026641121245320988
+    },
+    {
+      "date": "2027-11-27",
+      "pOnDate": 0.000527327135064532,
+      "pAtLeastOne": 0.00264420265451631
+    },
+    {
+      "date": "2027-11-28",
+      "pOnDate": 0.000521982341585573,
+      "pAtLeastOne": 0.002624341281191526
+    },
+    {
+      "date": "2027-11-29",
+      "pOnDate": 0.000516682186268823,
+      "pAtLeastOne": 0.0026045291615933107
+    },
+    {
+      "date": "2027-11-30",
+      "pOnDate": 0.0005114263850228676,
+      "pAtLeastOne": 0.0025847674383967455
+    },
+    {
+      "date": "2027-12-01",
+      "pOnDate": 0.0005062146543997227,
+      "pAtLeastOne": 0.0025650572398501423
+    },
+    {
+      "date": "2027-12-02",
+      "pOnDate": 0.0005010467116269393,
+      "pAtLeastOne": 0.0025453996797120152
+    },
+    {
+      "date": "2027-12-03",
+      "pOnDate": 0.0004959222746386226,
+      "pAtLeastOne": 0.0025257958571913014
+    },
+    {
+      "date": "2027-12-04",
+      "pOnDate": 0.0004908410621053819,
+      "pAtLeastOne": 0.0025062468568908193
+    },
+    {
+      "date": "2027-12-05",
+      "pOnDate": 0.0004858027934632332,
+      "pAtLeastOne": 0.00248675374875395
+    },
+    {
+      "date": "2027-12-06",
+      "pOnDate": 0.00048080718894147177,
+      "pAtLeastOne": 0.0024673175880145348
+    },
+    {
+      "date": "2027-12-07",
+      "pOnDate": 0.0004758539695895362,
+      "pAtLeastOne": 0.0024479394151499722
+    },
+    {
+      "date": "2027-12-08",
+      "pOnDate": 0.00047094285730287964,
+      "pAtLeastOne": 0.002428620255837496
+    },
+    {
+      "date": "2027-12-09",
+      "pOnDate": 0.0004660735748478711,
+      "pAtLeastOne": 0.0024093611209136277
+    },
+    {
+      "date": "2027-12-10",
+      "pOnDate": 0.00046124584588574306,
+      "pAtLeastOne": 0.002390163006336786
+    },
+    {
+      "date": "2027-12-11",
+      "pOnDate": 0.00045645939499560436,
+      "pAtLeastOne": 0.0023710268931530264
+    }
+  ],
+  "cumulative": [
+    {
+      "date": "2026-12-11",
+      "pByDate": 0.0034854675190519606
+    },
+    {
+      "date": "2026-12-12",
+      "pByDate": 0.006979435091166086
+    },
+    {
+      "date": "2026-12-13",
+      "pByDate": 0.010481716241632051
+    },
+    {
+      "date": "2026-12-14",
+      "pByDate": 0.013992123108463173
+    },
+    {
+      "date": "2026-12-15",
+      "pByDate": 0.017510466478683248
+    },
+    {
+      "date": "2026-12-16",
+      "pByDate": 0.021036555825086314
+    },
+    {
+      "date": "2026-12-17",
+      "pByDate": 0.024570199343455702
+    },
+    {
+      "date": "2026-12-18",
+      "pByDate": 0.02811120399022858
+    },
+    {
+      "date": "2026-12-19",
+      "pByDate": 0.031659375520591865
+    },
+    {
+      "date": "2026-12-20",
+      "pByDate": 0.0352145185269951
+    },
+    {
+      "date": "2026-12-21",
+      "pByDate": 0.03877643647806574
+    },
+    {
+      "date": "2026-12-22",
+      "pByDate": 0.042344931757911916
+    },
+    {
+      "date": "2026-12-23",
+      "pByDate": 0.04591980570579768
+    },
+    {
+      "date": "2026-12-24",
+      "pByDate": 0.04950085865617529
+    },
+    {
+      "date": "2026-12-25",
+      "pByDate": 0.05308788997905916
+    },
+    {
+      "date": "2026-12-26",
+      "pByDate": 0.05668069812072563
+    },
+    {
+      "date": "2026-12-27",
+      "pByDate": 0.06027908064472269
+    },
+    {
+      "date": "2026-12-28",
+      "pByDate": 0.06388283427317354
+    },
+    {
+      "date": "2026-12-29",
+      "pByDate": 0.06749175492835773
+    },
+    {
+      "date": "2026-12-30",
+      "pByDate": 0.07110563777455334
+    },
+    {
+      "date": "2026-12-31",
+      "pByDate": 0.07472427726012382
+    },
+    {
+      "date": "2027-01-01",
+      "pByDate": 0.07834746715983242
+    },
+    {
+      "date": "2027-01-02",
+      "pByDate": 0.08197500061736766
+    },
+    {
+      "date": "2027-01-03",
+      "pByDate": 0.0856066701880627
+    },
+    {
+      "date": "2027-01-04",
+      "pByDate": 0.0892422678817914
+    },
+    {
+      "date": "2027-01-05",
+      "pByDate": 0.09288158520602413
+    },
+    {
+      "date": "2027-01-06",
+      "pByDate": 0.09652441320902572
+    },
+    {
+      "date": "2027-01-07",
+      "pByDate": 0.10017054252317845
+    },
+    {
+      "date": "2027-01-08",
+      "pByDate": 0.10381976340841245
+    },
+    {
+      "date": "2027-01-09",
+      "pByDate": 0.10747186579572614
+    },
+    {
+      "date": "2027-01-10",
+      "pByDate": 0.11112663933077899
+    },
+    {
+      "date": "2027-01-11",
+      "pByDate": 0.11478387341753926
+    },
+    {
+      "date": "2027-01-12",
+      "pByDate": 0.11844335726196895
+    },
+    {
+      "date": "2027-01-13",
+      "pByDate": 0.12210487991572835
+    },
+    {
+      "date": "2027-01-14",
+      "pByDate": 0.1257682303198827
+    },
+    {
+      "date": "2027-01-15",
+      "pByDate": 0.1294331973485933
+    },
+    {
+      "date": "2027-01-16",
+      "pByDate": 0.13309956985277524
+    },
+    {
+      "date": "2027-01-17",
+      "pByDate": 0.13676713670370488
+    },
+    {
+      "date": "2027-01-18",
+      "pByDate": 0.14043568683655872
+    },
+    {
+      "date": "2027-01-19",
+      "pByDate": 0.14410500929386688
+    },
+    {
+      "date": "2027-01-20",
+      "pByDate": 0.14777489326886364
+    },
+    {
+      "date": "2027-01-21",
+      "pByDate": 0.15144512814871744
+    },
+    {
+      "date": "2027-01-22",
+      "pByDate": 0.15511550355762363
+    },
+    {
+      "date": "2027-01-23",
+      "pByDate": 0.15878580939974254
+    },
+    {
+      "date": "2027-01-24",
+      "pByDate": 0.16245583590196597
+    },
+    {
+      "date": "2027-01-25",
+      "pByDate": 0.16612537365649524
+    },
+    {
+      "date": "2027-01-26",
+      "pByDate": 0.16979421366321404
+    },
+    {
+      "date": "2027-01-27",
+      "pByDate": 0.17346214737183954
+    },
+    {
+      "date": "2027-01-28",
+      "pByDate": 0.17712896672383527
+    },
+    {
+      "date": "2027-01-29",
+      "pByDate": 0.18079446419406955
+    },
+    {
+      "date": "2027-01-30",
+      "pByDate": 0.1844584328322033
+    },
+    {
+      "date": "2027-01-31",
+      "pByDate": 0.1881206663037914
+    },
+    {
+      "date": "2027-02-01",
+      "pByDate": 0.19178095893108174
+    },
+    {
+      "date": "2027-02-02",
+      "pByDate": 0.1954391057334968
+    },
+    {
+      "date": "2027-02-03",
+      "pByDate": 0.19909490246778186
+    },
+    {
+      "date": "2027-02-04",
+      "pByDate": 0.2027481456678054
+    },
+    {
+      "date": "2027-02-05",
+      "pByDate": 0.2063986326839965
+    },
+    {
+      "date": "2027-02-06",
+      "pByDate": 0.2100461617224044
+    },
+    {
+      "date": "2027-02-07",
+      "pByDate": 0.2136905318833666
+    },
+    {
+      "date": "2027-02-08",
+      "pByDate": 0.2173315431997706
+    },
+    {
+      "date": "2027-02-09",
+      "pByDate": 0.22096899667489595
+    },
+    {
+      "date": "2027-02-10",
+      "pByDate": 0.22460269431982283
+    },
+    {
+      "date": "2027-02-11",
+      "pByDate": 0.2282324391903939
+    },
+    {
+      "date": "2027-02-12",
+      "pByDate": 0.2318580354237166
+    },
+    {
+      "date": "2027-02-13",
+      "pByDate": 0.23547928827419293
+    },
+    {
+      "date": "2027-02-14",
+      "pByDate": 0.23909600414906443
+    },
+    {
+      "date": "2027-02-15",
+      "pByDate": 0.24270799064346044
+    },
+    {
+      "date": "2027-02-16",
+      "pByDate": 0.24631505657493757
+    },
+    {
+      "date": "2027-02-17",
+      "pByDate": 0.24991701201749916
+    },
+    {
+      "date": "2027-02-18",
+      "pByDate": 0.25351366833508343
+    },
+    {
+      "date": "2027-02-19",
+      "pByDate": 0.2571048382145098
+    },
+    {
+      "date": "2027-02-20",
+      "pByDate": 0.2606903356978725
+    },
+    {
+      "date": "2027-02-21",
+      "pByDate": 0.26426997621437176
+    },
+    {
+      "date": "2027-02-22",
+      "pByDate": 0.26784357661157265
+    },
+    {
+      "date": "2027-02-23",
+      "pByDate": 0.27141095518608216
+    },
+    {
+      "date": "2027-02-24",
+      "pByDate": 0.2749719317136353
+    },
+    {
+      "date": "2027-02-25",
+      "pByDate": 0.278526327478582
+    },
+    {
+      "date": "2027-02-26",
+      "pByDate": 0.2820739653027659
+    },
+    {
+      "date": "2027-02-27",
+      "pByDate": 0.2856146695737873
+    },
+    {
+      "date": "2027-02-28",
+      "pByDate": 0.2891482662726429
+    },
+    {
+      "date": "2027-03-01",
+      "pByDate": 0.2926745830007348
+    },
+    {
+      "date": "2027-03-02",
+      "pByDate": 0.2961934490062417
+    },
+    {
+      "date": "2027-03-03",
+      "pByDate": 0.2997046952098466
+    },
+    {
+      "date": "2027-03-04",
+      "pByDate": 0.30320815422981384
+    },
+    {
+      "date": "2027-03-05",
+      "pByDate": 0.3067036604064108
+    },
+    {
+      "date": "2027-03-06",
+      "pByDate": 0.31019104982566786
+    },
+    {
+      "date": "2027-03-07",
+      "pByDate": 0.31367016034247286
+    },
+    {
+      "date": "2027-03-08",
+      "pByDate": 0.317140831602994
+    },
+    {
+      "date": "2027-03-09",
+      "pByDate": 0.3206029050664284
+    },
+    {
+      "date": "2027-03-10",
+      "pByDate": 0.3240562240260716
+    },
+    {
+      "date": "2027-03-11",
+      "pByDate": 0.32750063362970466
+    },
+    {
+      "date": "2027-03-12",
+      "pByDate": 0.3309359808992961
+    },
+    {
+      "date": "2027-03-13",
+      "pByDate": 0.3343621147500157
+    },
+    {
+      "date": "2027-03-14",
+      "pByDate": 0.3377788860085578
+    },
+    {
+      "date": "2027-03-15",
+      "pByDate": 0.3411861474307726
+    },
+    {
+      "date": "2027-03-16",
+      "pByDate": 0.34458375371860295
+    },
+    {
+      "date": "2027-03-17",
+      "pByDate": 0.3479715615363267
+    },
+    {
+      "date": "2027-03-18",
+      "pByDate": 0.35134942952610254
+    },
+    {
+      "date": "2027-03-19",
+      "pByDate": 0.3547172183228196
+    },
+    {
+      "date": "2027-03-20",
+      "pByDate": 0.35807479056825037
+    },
+    {
+      "date": "2027-03-21",
+      "pByDate": 0.3614220109245075
+    },
+    {
+      "date": "2027-03-22",
+      "pByDate": 0.3647587460868044
+    },
+    {
+      "date": "2027-03-23",
+      "pByDate": 0.3680848647955217
+    },
+    {
+      "date": "2027-03-24",
+      "pByDate": 0.37140023784757936
+    },
+    {
+      "date": "2027-03-25",
+      "pByDate": 0.37470473810711763
+    },
+    {
+      "date": "2027-03-26",
+      "pByDate": 0.3779982405154876
+    },
+    {
+      "date": "2027-03-27",
+      "pByDate": 0.38128062210055447
+    },
+    {
+      "date": "2027-03-28",
+      "pByDate": 0.38455176198531565
+    },
+    {
+      "date": "2027-03-29",
+      "pByDate": 0.3878115413958368
+    },
+    {
+      "date": "2027-03-30",
+      "pByDate": 0.39105984366850916
+    },
+    {
+      "date": "2027-03-31",
+      "pByDate": 0.39429655425663185
+    },
+    {
+      "date": "2027-04-01",
+      "pByDate": 0.39752156073632267
+    },
+    {
+      "date": "2027-04-02",
+      "pByDate": 0.400734752811762
+    },
+    {
+      "date": "2027-04-03",
+      "pByDate": 0.40393602231977405
+    },
+    {
+      "date": "2027-04-04",
+      "pByDate": 0.4071252632337501
+    },
+    {
+      "date": "2027-04-05",
+      "pByDate": 0.4103023716669193
+    },
+    {
+      "date": "2027-04-06",
+      "pByDate": 0.41346724587497197
+    },
+    {
+      "date": "2027-04-07",
+      "pByDate": 0.41661978625804097
+    },
+    {
+      "date": "2027-04-08",
+      "pByDate": 0.4197598953620472
+    },
+    {
+      "date": "2027-04-09",
+      "pByDate": 0.42288747787941544
+    },
+    {
+      "date": "2027-04-10",
+      "pByDate": 0.4260024406491664
+    },
+    {
+      "date": "2027-04-11",
+      "pByDate": 0.4291046926563925
+    },
+    {
+      "date": "2027-04-12",
+      "pByDate": 0.43219414503112313
+    },
+    {
+      "date": "2027-04-13",
+      "pByDate": 0.43527071104658754
+    },
+    {
+      "date": "2027-04-14",
+      "pByDate": 0.4383343061168818
+    },
+    {
+      "date": "2027-04-15",
+      "pByDate": 0.4413848477940479
+    },
+    {
+      "date": "2027-04-16",
+      "pByDate": 0.4444222557645726
+    },
+    {
+      "date": "2027-04-17",
+      "pByDate": 0.44744645184531373
+    },
+    {
+      "date": "2027-04-18",
+      "pByDate": 0.4504573599788622
+    },
+    {
+      "date": "2027-04-19",
+      "pByDate": 0.4534549062283483
+    },
+    {
+      "date": "2027-04-20",
+      "pByDate": 0.4564390187717
+    },
+    {
+      "date": "2027-04-21",
+      "pByDate": 0.4594096278953631
+    },
+    {
+      "date": "2027-04-22",
+      "pByDate": 0.46236666598749065
+    },
+    {
+      "date": "2027-04-23",
+      "pByDate": 0.4653100675306116
+    },
+    {
+      "date": "2027-04-24",
+      "pByDate": 0.4682397690937874
+    },
+    {
+      "date": "2027-04-25",
+      "pByDate": 0.47115570932426587
+    },
+    {
+      "date": "2027-04-26",
+      "pByDate": 0.47405782893864173
+    },
+    {
+      "date": "2027-04-27",
+      "pByDate": 0.476946070713533
+    },
+    {
+      "date": "2027-04-28",
+      "pByDate": 0.4798203794757835
+    },
+    {
+      "date": "2027-04-29",
+      "pByDate": 0.4826807020922003
+    },
+    {
+      "date": "2027-04-30",
+      "pByDate": 0.485526987458837
+    },
+    {
+      "date": "2027-05-01",
+      "pByDate": 0.4883591864898315
+    },
+    {
+      "date": "2027-05-02",
+      "pByDate": 0.49117725210580954
+    },
+    {
+      "date": "2027-05-03",
+      "pByDate": 0.493981139221863
+    },
+    {
+      "date": "2027-05-04",
+      "pByDate": 0.49677080473511376
+    },
+    {
+      "date": "2027-05-05",
+      "pByDate": 0.49954620751187306
+    },
+    {
+      "date": "2027-05-06",
+      "pByDate": 0.5023073083744066
+    },
+    {
+      "date": "2027-05-07",
+      "pByDate": 0.5050540700873161
+    },
+    {
+      "date": "2027-05-08",
+      "pByDate": 0.5077864573435464
+    },
+    {
+      "date": "2027-05-09",
+      "pByDate": 0.5105044367500309
+    },
+    {
+      "date": "2027-05-10",
+      "pByDate": 0.5132079768129824
+    },
+    {
+      "date": "2027-05-11",
+      "pByDate": 0.5158970479228433
+    },
+    {
+      "date": "2027-05-12",
+      "pByDate": 0.5185716223389029
+    },
+    {
+      "date": "2027-05-13",
+      "pByDate": 0.5212316741735934
+    },
+    {
+      "date": "2027-05-14",
+      "pByDate": 0.5238771793764753
+    },
+    {
+      "date": "2027-05-15",
+      "pByDate": 0.5265081157179216
+    },
+    {
+      "date": "2027-05-16",
+      "pByDate": 0.5291244627725125
+    },
+    {
+      "date": "2027-05-17",
+      "pByDate": 0.5317262019021501
+    },
+    {
+      "date": "2027-05-18",
+      "pByDate": 0.5343133162389038
+    },
+    {
+      "date": "2027-05-19",
+      "pByDate": 0.5368857906675962
+    },
+    {
+      "date": "2027-05-20",
+      "pByDate": 0.5394436118081418
+    },
+    {
+      "date": "2027-05-21",
+      "pByDate": 0.5419867679976454
+    },
+    {
+      "date": "2027-05-22",
+      "pByDate": 0.5445152492722741
+    },
+    {
+      "date": "2027-05-23",
+      "pByDate": 0.5470290473489099
+    },
+    {
+      "date": "2027-05-24",
+      "pByDate": 0.5495281556065956
+    },
+    {
+      "date": "2027-05-25",
+      "pByDate": 0.5520125690677822
+    },
+    {
+      "date": "2027-05-26",
+      "pByDate": 0.5544822843793886
+    },
+    {
+      "date": "2027-05-27",
+      "pByDate": 0.556937299793684
+    },
+    {
+      "date": "2027-05-28",
+      "pByDate": 0.5593776151490012
+    },
+    {
+      "date": "2027-05-29",
+      "pByDate": 0.5618032318502926
+    },
+    {
+      "date": "2027-05-30",
+      "pByDate": 0.5642141528495369
+    },
+    {
+      "date": "2027-05-31",
+      "pByDate": 0.5666103826260075
+    },
+    {
+      "date": "2027-06-01",
+      "pByDate": 0.5689919271664103
+    },
+    {
+      "date": "2027-06-02",
+      "pByDate": 0.5713587939449024
+    },
+    {
+      "date": "2027-06-03",
+      "pByDate": 0.573710991902999
+    },
+    {
+      "date": "2027-06-04",
+      "pByDate": 0.5760485314293796
+    },
+    {
+      "date": "2027-06-05",
+      "pByDate": 0.5783714243396004
+    },
+    {
+      "date": "2027-06-06",
+      "pByDate": 0.580679683855724
+    },
+    {
+      "date": "2027-06-07",
+      "pByDate": 0.5829733245858736
+    },
+    {
+      "date": "2027-06-08",
+      "pByDate": 0.5852523625037215
+    },
+    {
+      "date": "2027-06-09",
+      "pByDate": 0.5875168149279199
+    },
+    {
+      "date": "2027-06-10",
+      "pByDate": 0.5897667005014822
+    },
+    {
+      "date": "2027-06-11",
+      "pByDate": 0.5920020391711246
+    },
+    {
+      "date": "2027-06-12",
+      "pByDate": 0.5942228521665743
+    },
+    {
+      "date": "2027-06-13",
+      "pByDate": 0.5964291619798534
+    },
+    {
+      "date": "2027-06-14",
+      "pByDate": 0.5986209923445466
+    },
+    {
+      "date": "2027-06-15",
+      "pByDate": 0.6007983682150602
+    },
+    {
+      "date": "2027-06-16",
+      "pByDate": 0.6029613157458797
+    },
+    {
+      "date": "2027-06-17",
+      "pByDate": 0.6051098622708347
+    },
+    {
+      "date": "2027-06-18",
+      "pByDate": 0.6072440362823766
+    },
+    {
+      "date": "2027-06-19",
+      "pByDate": 0.6093638674108782
+    },
+    {
+      "date": "2027-06-20",
+      "pByDate": 0.611469386403962
+    },
+    {
+      "date": "2027-06-21",
+      "pByDate": 0.6135606251058621
+    },
+    {
+      "date": "2027-06-22",
+      "pByDate": 0.6156376164368299
+    },
+    {
+      "date": "2027-06-23",
+      "pByDate": 0.6177003943725875
+    },
+    {
+      "date": "2027-06-24",
+      "pByDate": 0.6197489939238361
+    },
+    {
+      "date": "2027-06-25",
+      "pByDate": 0.6217834511158267
+    },
+    {
+      "date": "2027-06-26",
+      "pByDate": 0.6238038029679976
+    },
+    {
+      "date": "2027-06-27",
+      "pByDate": 0.625810087473687
+    },
+    {
+      "date": "2027-06-28",
+      "pByDate": 0.6278023435799235
+    },
+    {
+      "date": "2027-06-29",
+      "pByDate": 0.6297806111673034
+    },
+    {
+      "date": "2027-06-30",
+      "pByDate": 0.6317449310299591
+    },
+    {
+      "date": "2027-07-01",
+      "pByDate": 0.6336953448556228
+    },
+    {
+      "date": "2027-07-02",
+      "pByDate": 0.6356318952057934
+    },
+    {
+      "date": "2027-07-03",
+      "pByDate": 0.637554625496009
+    },
+    {
+      "date": "2027-07-04",
+      "pByDate": 0.6394635799762328
+    },
+    {
+      "date": "2027-07-05",
+      "pByDate": 0.6413588037113542
+    },
+    {
+      "date": "2027-07-06",
+      "pByDate": 0.6432403425618127
+    },
+    {
+      "date": "2027-07-07",
+      "pByDate": 0.6451082431643471
+    },
+    {
+      "date": "2027-07-08",
+      "pByDate": 0.6469625529128752
+    },
+    {
+      "date": "2027-07-09",
+      "pByDate": 0.6488033199395082
+    },
+    {
+      "date": "2027-07-10",
+      "pByDate": 0.6506305930957041
+    },
+    {
+      "date": "2027-07-11",
+      "pByDate": 0.6524444219335633
+    },
+    {
+      "date": "2027-07-12",
+      "pByDate": 0.6542448566872711
+    },
+    {
+      "date": "2027-07-13",
+      "pByDate": 0.6560319482546901
+    },
+    {
+      "date": "2027-07-14",
+      "pByDate": 0.657805748179107
+    },
+    {
+      "date": "2027-07-15",
+      "pByDate": 0.6595663086311349
+    },
+    {
+      "date": "2027-07-16",
+      "pByDate": 0.6613136823907778
+    },
+    {
+      "date": "2027-07-17",
+      "pByDate": 0.6630479228296573
+    },
+    {
+      "date": "2027-07-18",
+      "pByDate": 0.6647690838934056
+    },
+    {
+      "date": "2027-07-19",
+      "pByDate": 0.6664772200842285
+    },
+    {
+      "date": "2027-07-20",
+      "pByDate": 0.6681723864436393
+    },
+    {
+      "date": "2027-07-21",
+      "pByDate": 0.669854638535368
+    },
+    {
+      "date": "2027-07-22",
+      "pByDate": 0.6715240324284465
+    },
+    {
+      "date": "2027-07-23",
+      "pByDate": 0.6731806246804736
+    },
+    {
+      "date": "2027-07-24",
+      "pByDate": 0.6748244723210605
+    },
+    {
+      "date": "2027-07-25",
+      "pByDate": 0.6764556328354606
+    },
+    {
+      "date": "2027-07-26",
+      "pByDate": 0.6780741641483838
+    },
+    {
+      "date": "2027-07-27",
+      "pByDate": 0.6796801246079976
+    },
+    {
+      "date": "2027-07-28",
+      "pByDate": 0.6812735729701178
+    },
+    {
+      "date": "2027-07-29",
+      "pByDate": 0.6828545683825884
+    },
+    {
+      "date": "2027-07-30",
+      "pByDate": 0.6844231703698537
+    },
+    {
+      "date": "2027-07-31",
+      "pByDate": 0.6859794388177232
+    },
+    {
+      "date": "2027-08-01",
+      "pByDate": 0.6875234339583307
+    },
+    {
+      "date": "2027-08-02",
+      "pByDate": 0.6890552163552887
+    },
+    {
+      "date": "2027-08-03",
+      "pByDate": 0.6905748468890385
+    },
+    {
+      "date": "2027-08-04",
+      "pByDate": 0.6920823867423979
+    },
+    {
+      "date": "2027-08-05",
+      "pByDate": 0.6935778973863067
+    },
+    {
+      "date": "2027-08-06",
+      "pByDate": 0.6950614405657706
+    },
+    {
+      "date": "2027-08-07",
+      "pByDate": 0.6965330782860036
+    },
+    {
+      "date": "2027-08-08",
+      "pByDate": 0.6979928727987714
+    },
+    {
+      "date": "2027-08-09",
+      "pByDate": 0.6994408865889329
+    },
+    {
+      "date": "2027-08-10",
+      "pByDate": 0.700877182361183
+    },
+    {
+      "date": "2027-08-11",
+      "pByDate": 0.7023018230269954
+    },
+    {
+      "date": "2027-08-12",
+      "pByDate": 0.7037148716917658
+    },
+    {
+      "date": "2027-08-13",
+      "pByDate": 0.7051163916421557
+    },
+    {
+      "date": "2027-08-14",
+      "pByDate": 0.7065064463336361
+    },
+    {
+      "date": "2027-08-15",
+      "pByDate": 0.707885099378232
+    },
+    {
+      "date": "2027-08-16",
+      "pByDate": 0.7092524145324658
+    },
+    {
+      "date": "2027-08-17",
+      "pByDate": 0.7106084556855018
+    },
+    {
+      "date": "2027-08-18",
+      "pByDate": 0.7119532868474884
+    },
+    {
+      "date": "2027-08-19",
+      "pByDate": 0.7132869721380994
+    },
+    {
+      "date": "2027-08-20",
+      "pByDate": 0.7146095757752744
+    },
+    {
+      "date": "2027-08-21",
+      "pByDate": 0.7159211620641548
+    },
+    {
+      "date": "2027-08-22",
+      "pByDate": 0.7172217953862186
+    },
+    {
+      "date": "2027-08-23",
+      "pByDate": 0.7185115401886096
+    },
+    {
+      "date": "2027-08-24",
+      "pByDate": 0.7197904609736633
+    },
+    {
+      "date": "2027-08-25",
+      "pByDate": 0.7210586222886253
+    },
+    {
+      "date": "2027-08-26",
+      "pByDate": 0.7223160887155649
+    },
+    {
+      "date": "2027-08-27",
+      "pByDate": 0.7235629248614799
+    },
+    {
+      "date": "2027-08-28",
+      "pByDate": 0.7247991953485929
+    },
+    {
+      "date": "2027-08-29",
+      "pByDate": 0.7260249648048384
+    },
+    {
+      "date": "2027-08-30",
+      "pByDate": 0.7272402978545373
+    },
+    {
+      "date": "2027-08-31",
+      "pByDate": 0.7284452591092611
+    },
+    {
+      "date": "2027-09-01",
+      "pByDate": 0.7296399131588813
+    },
+    {
+      "date": "2027-09-02",
+      "pByDate": 0.7308243245628046
+    },
+    {
+      "date": "2027-09-03",
+      "pByDate": 0.7319985578413909
+    },
+    {
+      "date": "2027-09-04",
+      "pByDate": 0.7331626774675554
+    },
+    {
+      "date": "2027-09-05",
+      "pByDate": 0.7343167478585497
+    },
+    {
+      "date": "2027-09-06",
+      "pByDate": 0.735460833367924
+    },
+    {
+      "date": "2027-09-07",
+      "pByDate": 0.7365949982776658
+    },
+    {
+      "date": "2027-09-08",
+      "pByDate": 0.7377193067905163
+    },
+    {
+      "date": "2027-09-09",
+      "pByDate": 0.7388338230224604
+    },
+    {
+      "date": "2027-09-10",
+      "pByDate": 0.7399386109953902
+    },
+    {
+      "date": "2027-09-11",
+      "pByDate": 0.7410337346299404
+    },
+    {
+      "date": "2027-09-12",
+      "pByDate": 0.7421192577384931
+    },
+    {
+      "date": "2027-09-13",
+      "pByDate": 0.7431952440183502
+    },
+    {
+      "date": "2027-09-14",
+      "pByDate": 0.7442617570450731
+    },
+    {
+      "date": "2027-09-15",
+      "pByDate": 0.745318860265986
+    },
+    {
+      "date": "2027-09-16",
+      "pByDate": 0.7463666169938423
+    },
+    {
+      "date": "2027-09-17",
+      "pByDate": 0.7474050904006521
+    },
+    {
+      "date": "2027-09-18",
+      "pByDate": 0.7484343435116683
+    },
+    {
+      "date": "2027-09-19",
+      "pByDate": 0.7494544391995308
+    },
+    {
+      "date": "2027-09-20",
+      "pByDate": 0.7504654401785652
+    },
+    {
+      "date": "2027-09-21",
+      "pByDate": 0.7514674089992349
+    },
+    {
+      "date": "2027-09-22",
+      "pByDate": 0.7524604080427458
+    },
+    {
+      "date": "2027-09-23",
+      "pByDate": 0.7534444995157996
+    },
+    {
+      "date": "2027-09-24",
+      "pByDate": 0.7544197454454954
+    },
+    {
+      "date": "2027-09-25",
+      "pByDate": 0.7553862076743769
+    },
+    {
+      "date": "2027-09-26",
+      "pByDate": 0.7563439478556238
+    },
+    {
+      "date": "2027-09-27",
+      "pByDate": 0.7572930274483842
+    },
+    {
+      "date": "2027-09-28",
+      "pByDate": 0.7582335077132483
+    },
+    {
+      "date": "2027-09-29",
+      "pByDate": 0.7591654497078585
+    },
+    {
+      "date": "2027-09-30",
+      "pByDate": 0.7600889142826571
+    },
+    {
+      "date": "2027-10-01",
+      "pByDate": 0.761003962076767
+    },
+    {
+      "date": "2027-10-02",
+      "pByDate": 0.7619106535140043
+    },
+    {
+      "date": "2027-10-03",
+      "pByDate": 0.7628090487990219
+    },
+    {
+      "date": "2027-10-04",
+      "pByDate": 0.7636992079135805
+    },
+    {
+      "date": "2027-10-05",
+      "pByDate": 0.7645811906129456
+    },
+    {
+      "date": "2027-10-06",
+      "pByDate": 0.7654550564224094
+    },
+    {
+      "date": "2027-10-07",
+      "pByDate": 0.7663208646339339
+    },
+    {
+      "date": "2027-10-08",
+      "pByDate": 0.7671786743029149
+    },
+    {
+      "date": "2027-10-09",
+      "pByDate": 0.7680285442450636
+    },
+    {
+      "date": "2027-10-10",
+      "pByDate": 0.7688705330334055
+    },
+    {
+      "date": "2027-10-11",
+      "pByDate": 0.7697046989953918
+    },
+    {
+      "date": "2027-10-12",
+      "pByDate": 0.7705311002101254
+    },
+    {
+      "date": "2027-10-13",
+      "pByDate": 0.7713497945056951
+    },
+    {
+      "date": "2027-10-14",
+      "pByDate": 0.7721608394566196
+    },
+    {
+      "date": "2027-10-15",
+      "pByDate": 0.772964292381398
+    },
+    {
+      "date": "2027-10-16",
+      "pByDate": 0.7737602103401637
+    },
+    {
+      "date": "2027-10-17",
+      "pByDate": 0.774548650132443
+    },
+    {
+      "date": "2027-10-18",
+      "pByDate": 0.7753296682950123
+    },
+    {
+      "date": "2027-10-19",
+      "pByDate": 0.7761033210998556
+    },
+    {
+      "date": "2027-10-20",
+      "pByDate": 0.7768696645522187
+    },
+    {
+      "date": "2027-10-21",
+      "pByDate": 0.7776287543887586
+    },
+    {
+      "date": "2027-10-22",
+      "pByDate": 0.7783806460757856
+    },
+    {
+      "date": "2027-10-23",
+      "pByDate": 0.7791253948075978
+    },
+    {
+      "date": "2027-10-24",
+      "pByDate": 0.7798630555049046
+    },
+    {
+      "date": "2027-10-25",
+      "pByDate": 0.7805936828133384
+    },
+    {
+      "date": "2027-10-26",
+      "pByDate": 0.7813173311020515
+    },
+    {
+      "date": "2027-10-27",
+      "pByDate": 0.7820340544623986
+    },
+    {
+      "date": "2027-10-28",
+      "pByDate": 0.7827439067067006
+    },
+    {
+      "date": "2027-10-29",
+      "pByDate": 0.7834469413670895
+    },
+    {
+      "date": "2027-10-30",
+      "pByDate": 0.7841432116944325
+    },
+    {
+      "date": "2027-10-31",
+      "pByDate": 0.7848327706573331
+    },
+    {
+      "date": "2027-11-01",
+      "pByDate": 0.7855156709412079
+    },
+    {
+      "date": "2027-11-02",
+      "pByDate": 0.7861919649474369
+    },
+    {
+      "date": "2027-11-03",
+      "pByDate": 0.7868617047925869
+    },
+    {
+      "date": "2027-11-04",
+      "pByDate": 0.7875249423077041
+    },
+    {
+      "date": "2027-11-05",
+      "pByDate": 0.788181729037677
+    },
+    {
+      "date": "2027-11-06",
+      "pByDate": 0.7888321162406658
+    },
+    {
+      "date": "2027-11-07",
+      "pByDate": 0.7894761548875977
+    },
+    {
+      "date": "2027-11-08",
+      "pByDate": 0.7901138956617261
+    },
+    {
+      "date": "2027-11-09",
+      "pByDate": 0.7907453889582529
+    },
+    {
+      "date": "2027-11-10",
+      "pByDate": 0.7913706848840114
+    },
+    {
+      "date": "2027-11-11",
+      "pByDate": 0.7919898332572091
+    },
+    {
+      "date": "2027-11-12",
+      "pByDate": 0.7926028836072277
+    },
+    {
+      "date": "2027-11-13",
+      "pByDate": 0.7932098851744808
+    },
+    {
+      "date": "2027-11-14",
+      "pByDate": 0.7938108869103253
+    },
+    {
+      "date": "2027-11-15",
+      "pByDate": 0.794405937477028
+    },
+    {
+      "date": "2027-11-16",
+      "pByDate": 0.7949950852477831
+    },
+    {
+      "date": "2027-11-17",
+      "pByDate": 0.7955783783067806
+    },
+    {
+      "date": "2027-11-18",
+      "pByDate": 0.7961558644493252
+    },
+    {
+      "date": "2027-11-19",
+      "pByDate": 0.7967275911820019
+    },
+    {
+      "date": "2027-11-20",
+      "pByDate": 0.797293605722889
+    },
+    {
+      "date": "2027-11-21",
+      "pByDate": 0.7978539550018166
+    },
+    {
+      "date": "2027-11-22",
+      "pByDate": 0.7984086856606685
+    },
+    {
+      "date": "2027-11-23",
+      "pByDate": 0.7989578440537277
+    },
+    {
+      "date": "2027-11-24",
+      "pByDate": 0.7995014762480626
+    },
+    {
+      "date": "2027-11-25",
+      "pByDate": 0.800039628023954
+    },
+    {
+      "date": "2027-11-26",
+      "pByDate": 0.8005723448753613
+    },
+    {
+      "date": "2027-11-27",
+      "pByDate": 0.8010996720104259
+    },
+    {
+      "date": "2027-11-28",
+      "pByDate": 0.8016216543520115
+    },
+    {
+      "date": "2027-11-29",
+      "pByDate": 0.8021383365382803
+    },
+    {
+      "date": "2027-11-30",
+      "pByDate": 0.8026497629233031
+    },
+    {
+      "date": "2027-12-01",
+      "pByDate": 0.8031559775777029
+    },
+    {
+      "date": "2027-12-02",
+      "pByDate": 0.8036570242893298
+    },
+    {
+      "date": "2027-12-03",
+      "pByDate": 0.8041529465639684
+    },
+    {
+      "date": "2027-12-04",
+      "pByDate": 0.8046437876260738
+    },
+    {
+      "date": "2027-12-05",
+      "pByDate": 0.805129590419537
+    },
+    {
+      "date": "2027-12-06",
+      "pByDate": 0.8056103976084785
+    },
+    {
+      "date": "2027-12-07",
+      "pByDate": 0.806086251578068
+    },
+    {
+      "date": "2027-12-08",
+      "pByDate": 0.8065571944353709
+    },
+    {
+      "date": "2027-12-09",
+      "pByDate": 0.8070232680102187
+    },
+    {
+      "date": "2027-12-10",
+      "pByDate": 0.8074845138561044
+    },
+    {
+      "date": "2027-12-11",
+      "pByDate": 0.8079409732511
+    }
+  ],
+  "definitions": {
+    "pOnDate": "Probability the next qualifying announcement occurs on that date.",
+    "pByDate": "Probability the next qualifying announcement occurs on or before that date.",
+    "pNext": "Probability this candidate produces the next qualifying announcement (unconditional on someone announcing).",
+    "pEventuallyRuns": "Probability this candidate eventually mounts a qualifying 2028 candidacy.",
+    "medianDate": "First date where cumulative next-announcement probability reaches 50%. Not the modal date.",
+    "mostProbableDate": "Single date with the highest unconditional next-announcement probability.",
+    "expectedAnnouncementDate": "Probability-weighted mean date conditional on an in-horizon announcement."
+  },
+  "methodologyFlags": {
+    "timingBaselineFitted": true,
+    "featureCoefficientsFitted": false,
+    "officePriorsFitted": false,
+    "dynamicFeaturesActive": true
+  }
+}

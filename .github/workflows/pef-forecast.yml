@@ -1,0 +1,103 @@
+name: PEF forecast
+
+on:
+  schedule:
+    # Once daily (UTC). Keeps Media Cloud / Actions usage low.
+    - cron: "20 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pef-forecast-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out site
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PEF dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scripts/pef/requirements.txt
+          python -m spacy download en_core_web_sm || true
+
+      - name: Sync branch
+        run: git pull --ff-only origin "$GITHUB_REF_NAME"
+
+      - name: Mark forecast attempt
+        env:
+          PYTHONPATH: scripts/pef
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime, timezone
+          from pathlib import Path
+          path = Path("data/pef/status.json")
+          path.parent.mkdir(parents=True, exist_ok=True)
+          payload = {}
+          if path.exists():
+              try:
+                  payload = json.loads(path.read_text(encoding="utf-8"))
+              except Exception:
+                  payload = {}
+          now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+          payload["lastForecastAttemptedAt"] = now
+          payload["health"] = "running"
+          payload["computeHost"] = "github-actions"
+          path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Run PEF pipeline
+        env:
+          PYTHONPATH: scripts/pef
+          # PEF compute runs here, not on Render. Put keys in GitHub → Settings → Secrets.
+          # Do not set PEF_OFFLINE here; network backfill must run in production.
+          MEDIACLOUD_API_KEY: ${{ secrets.MEDIACLOUD_API_KEY }}
+          OPENFEC_API_KEY: ${{ secrets.OPENFEC_API_KEY }}
+        run: |
+          set +e
+          python -m pef build-corpus
+          python -m pef backfill
+          BACKFILL_RC=$?
+          python -m pef fit-baseline
+          python -m pef forecast
+          FORECAST_RC=$?
+          python -m pef resolve || true
+          python -m pef nlp-eval || true
+          python -m pef backtest || true
+          python -m pef sensitivity || true
+          python -m pef assess-challengers || true
+          if [ "$FORECAST_RC" -ne 0 ]; then
+            echo "Forecast step failed; retaining last valid latest.json if present."
+            exit 1
+          fi
+          if [ "$BACKFILL_RC" -ne 0 ]; then
+            echo "Backfill reported errors but forecast succeeded; continuing."
+          fi
+          exit 0
+
+      - name: Commit PEF artifacts
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/pef
+          if git diff --cached --quiet; then
+            echo "No PEF changes to commit."
+            exit 0
+          fi
+          git commit -m "Update Presidential Entry Forecast"
+          git push origin "HEAD:$GITHUB_REF_NAME"

@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "pef-data-v1",
+  "nlpRuleVersion": "pef-nlp-rules-v3",
+  "note": "Mixture of synthetic fixtures (explicitly tagged) and short real-world-style excerpts used only for rule regression. Scores are not claims of production NLP quality.",
+  "examples": [
+    {
+      "id": "announce-clear",
+      "fixtureKind": "synthetic",
+      "text": "Governor Jane Example announced her candidacy for president on Tuesday, saying she is running for president in 2028.",
+      "published_at": "2026-06-01",
+      "candidates": [{"id": "jane-example", "name": "Jane Example", "aliases": ["Governor Jane Example"]}],
+      "expected_types": ["formal_presidential_announcement"]
+    },
+    {
+      "id": "endorse-not-announce",
+      "fixtureKind": "synthetic",
+      "text": "Senator Jane Example announced support for Governor Other Person's presidential campaign.",
+      "published_at": "2026-06-01",
+      "candidates": [{"id": "jane-example", "name": "Jane Example", "aliases": []}],
+      "expected_types": ["endorsement"]
+    },
+    {
+      "id": "negation",
+      "fixtureKind": "synthetic",
+      "text": "Jane Example has not announced a presidential campaign and continues to focus on her Senate work.",
+      "published_at": "2026-06-01",
+      "candidates": [{"id": "jane-example", "name": "Jane Example", "aliases": []}],
+      "expected_types": ["unverified_speculation"]
+    },
+    {
+      "id": "speculation",
+      "fixtureKind": "synthetic",
+      "text": "Jane Example could announce a presidential campaign next year, sources say.",
+      "published_at": "2026-06-01",
+      "candidates": [{"id": "jane-example", "name": "Jane Example", "aliases": []}],
+      "expected_types": ["unverified_speculation"]
+    },
+    {
+      "id": "decline",
+      "fixtureKind": "synthetic",
+      "text": "Jane Example ruled out running for president in 2028.",
+      "published_at": "2026-06-01",
+      "candidates": [{"id": "jane-example", "name": "Jane Example", "aliases": []}],
+      "expected_types": ["decision_not_to_run"]
+    },
+    {
+      "id": "historical-ref",
+      "fixtureKind": "synthetic",
+      "text": "Jane Example ran for president in 2020 before returning to private life.",
+      "published_at": "2026-06-01",
+      "candidates": [{"id": "jane-example", "name": "Jane Example", "aliases": []}],
+      "expected_types": ["historical_campaign_reference"]
+    },
+    {
+      "id": "exploratory",
+      "fixtureKind": "synthetic",
+      "text": "Jane Example formed an exploratory committee for a potential presidential bid.",
+      "published_at": "2026-06-01",
+      "candidates": [{"id": "jane-example", "name": "Jane Example", "aliases": []}],
+      "expected_types": ["exploratory_committee"]
+    },
+    {
+      "id": "deadline",
+      "fixtureKind": "synthetic",
+      "text": "Jane Example said she will decide whether to run for president by next month.",
+      "published_at": "2026-11-15",
+      "candidates": [{"id": "jane-example", "name": "Jane Example", "aliases": []}],
+      "expected_types": ["decision_deadline"]
+    },
+    {
+      "id": "staff-presidential",
+      "fixtureKind": "synthetic",
+      "text": "Jane Example hired a campaign manager for her presidential campaign as she prepares a 2028 White House bid.",
+      "published_at": "2026-06-01",
+      "candidates": [{"id": "jane-example", "name": "Jane Example", "aliases": []}],
+      "expected_types": ["campaign_staff_hire"]
+    },
+    {
+      "id": "staff-gov-reelection-not-pres",
+      "fixtureKind": "synthetic",
+      "text": "Jane Example hired a campaign manager for her gubernatorial reelection campaign.",
+      "published_at": "2026-06-01",
+      "candidates": [{"id": "jane-example", "name": "Jane Example", "aliases": []}],
+      "expected_types": []
+    },
+    {
+      "id": "interest-realstyle",
+      "fixtureKind": "real_style_excerpt",
+      "text": "Gavin Newsom said he is open to running for president and is seriously considering a presidential campaign.",
+      "published_at": "2025-03-15",
+      "candidates": [{"id": "gavin-newsom", "name": "Gavin Newsom", "aliases": ["Governor Newsom"]}],
+      "expected_types": ["expression_of_interest"]
+    },
+    {
+      "id": "decline-realstyle",
+      "fixtureKind": "real_style_excerpt",
+      "text": "Nikki Haley said she will not run for president again and ruled out running for president in 2028.",
+      "published_at": "2025-01-20",
+      "candidates": [{"id": "nikki-haley", "name": "Nikki Haley", "aliases": []}],
+      "expected_types": ["decision_not_to_run"]
+    }
+  ]
+}

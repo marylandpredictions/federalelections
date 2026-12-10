@@ -99,7 +99,13 @@
     "build:polling-averages": "npm run build:trump-approval && npm run build:2028-primary",
     "build:dpi": "node scripts/dpi/build-dpi.mjs",
     "audit:dpi": "node scripts/dpi/audit-dpi.mjs",
-    "test:dpi": "node --test tests/dpi/*.test.mjs"
+    "test:dpi": "node --test tests/dpi/*.test.mjs",
+    "pef": "node scripts/pef/run.mjs",
+    "pef:backfill": "node scripts/pef/run.mjs backfill",
+    "pef:forecast": "node scripts/pef/run.mjs forecast",
+    "pef:nlp-eval": "node scripts/pef/run.mjs nlp-eval",
+    "pef:backtest": "node scripts/pef/run.mjs backtest",
+    "test:pef": "node --test tests/pef/*.test.mjs"
   },
   "dependencies": {
     "sharp": "^0.34.5"

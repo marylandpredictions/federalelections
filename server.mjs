@@ -14,6 +14,14 @@ import tls from "node:tls";
 import { createGzip, createBrotliCompress } from "node:zlib";
 import { pipeline } from "node:stream/promises";
 import { buildLiveResults, buildRaceResultDetailWithHistory, reloadManualResultConfig, writeLiveResultsSnapshot } from "./scripts/generate-live-results.mjs";
+import {
+  buildPefCandidateBundle,
+  buildPefEventsBundle,
+  buildPefHistoryBundle,
+  buildPefOpsBundle,
+  buildPefPublicBundle,
+  readPefJson,
+} from "./scripts/pef/read-public.mjs";
 
 async function loadLocalEnv() {
   try {
@@ -1203,6 +1211,19 @@ async function serveStatic(request, response) {
     requestedPath = "/election-night.html";
   } else if (requestedPath === "/2026-results" || requestedPath === "/2026-results.html") {
     requestedPath = "/results.html";
+  } else if (
+    requestedPath === "/presidential-entry-forecast" ||
+    requestedPath === "/presidential-entry-forecast/" ||
+    requestedPath === "/features/presidential-entry-forecast"
+  ) {
+    requestedPath = "/features/presidential-entry-forecast.html";
+  } else if (
+    requestedPath === "/features/presidential-entry-forecast-methodology" ||
+    requestedPath === "/presidential-entry-forecast/methodology"
+  ) {
+    requestedPath = "/features/presidential-entry-forecast-methodology.html";
+  } else if (/^\/presidential-entry-forecast\/candidate\/[^/]+\/?$/.test(requestedPath)) {
+    requestedPath = "/features/presidential-entry-forecast-candidate.html";
   } else if (requestedPath === "/admin.html") {
     response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     response.end("Not found");
@@ -1378,6 +1399,93 @@ createServer(async (request, response) => {
   }
   if (["/api/live-results", "/api/results-version", "/api/live-results/changes"].includes(url.pathname)) {
     await handleLiveResults(request, response, url);
+    return;
+  }
+  if (url.pathname === "/api/pef/forecast") {
+    if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
+    const forecast = await readPefJson(root, "forecasts/latest.json");
+    if (!forecast) { sendJson(response, 404, { ok: false, error: "No PEF forecast published yet." }); return; }
+    sendJson(response, 200, { ok: true, forecast });
+    return;
+  }
+  if (url.pathname === "/api/pef/status") {
+    if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
+    sendJson(response, 200, await buildPefPublicBundle(root));
+    return;
+  }
+  if (url.pathname === "/api/pef/candidates") {
+    if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
+    const bundle = await buildPefPublicBundle(root);
+    sendJson(response, 200, { ok: true, candidates: bundle.candidates, forecastCandidates: bundle.forecast?.candidates || [] });
+    return;
+  }
+  if (url.pathname === "/api/pef/performance") {
+    if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
+    const performance = await readPefJson(root, "performance/latest.json", null);
+    const backtest = await readPefJson(root, "performance/historical-backtest.json", null);
+    const nlp = await readPefJson(root, "performance/nlp-evaluation.json", null);
+    sendJson(response, 200, { ok: true, performance, historicalBacktest: backtest, nlpEvaluation: nlp });
+    return;
+  }
+  if (url.pathname === "/api/pef/methodology") {
+    if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
+    sendJson(response, 200, {
+      ok: true,
+      document: "/docs/pef/methodology.md",
+      definitions: (await readPefJson(root, "forecasts/latest.json", {}))?.definitions || {},
+      config: await readPefJson(root, "config.json", {}),
+    });
+    return;
+  }
+  if (url.pathname === "/api/pef/distribution") {
+    if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
+    const forecast = await readPefJson(root, "forecasts/latest.json");
+    if (!forecast) { sendJson(response, 404, { ok: false, error: "No PEF forecast published yet." }); return; }
+    sendJson(response, 200, {
+      ok: true,
+      daily: forecast.daily || [],
+      weekly: forecast.weekly || [],
+      monthly: forecast.monthly || [],
+      cumulative: forecast.cumulative || [],
+      horizons: forecast.horizons || {},
+      predictionIntervals: forecast.predictionIntervals || {},
+    });
+    return;
+  }
+  if (url.pathname === "/api/pef/history") {
+    if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
+    sendJson(response, 200, await buildPefHistoryBundle(root, { detail: url.searchParams.get("detail") === "1" }));
+    return;
+  }
+  if (url.pathname === "/api/pef/events") {
+    if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
+    sendJson(response, 200, await buildPefEventsBundle(root));
+    return;
+  }
+  if (url.pathname === "/api/pef/ops") {
+    if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
+    sendJson(response, 200, await buildPefOpsBundle(root));
+    return;
+  }
+  if (url.pathname.startsWith("/api/pef/candidate/")) {
+    if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
+    const candidateId = decodeURIComponent(url.pathname.slice("/api/pef/candidate/".length)).replace(/\/$/, "");
+    if (!candidateId) { sendJson(response, 400, { ok: false, error: "Missing candidate id" }); return; }
+    sendJson(response, 200, await buildPefCandidateBundle(root, candidateId));
+    return;
+  }
+  if (url.pathname === "/api/pef/announcements") {
+    if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
+    const verified = await readPefJson(root, "announcements/verified.json", { announcements: [] });
+    sendJson(response, 200, { ok: true, announcements: verified.announcements || [] });
+    return;
+  }
+  if (url.pathname === "/api/pef/backfill/status") {
+    if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
+    sendJson(response, 200, {
+      ok: true,
+      backfill: await readPefJson(root, "backfill/status.json", { status: "not_started" }),
+    });
     return;
   }
   if (url.pathname === "/api/live-results/race") {

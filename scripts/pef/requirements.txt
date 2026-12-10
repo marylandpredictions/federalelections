@@ -1,0 +1,14 @@
+# Local PEF runtime — no external LLM APIs.
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.3
+python-dateutil>=2.8
+rapidfuzz>=3.0
+beautifulsoup4>=4.12
+feedparser>=6.0
+requests>=2.31
+# spaCy is preferred for grammatical parsing; regex fallbacks remain available
+# when the model is not installed.
+spacy>=3.7
+# Optional: Media Cloud historical news (requires free MEDIACLOUD_API_KEY)
+mediacloud>=4.0

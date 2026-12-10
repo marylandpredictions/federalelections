@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PEF Methodology | Federal Elections Analysis</title>
+  <meta name="description" content="Methodology for FEA’s Presidential Entry Forecast.">
+  <link rel="icon" href="/assets/img/FEA_Icon.webp" type="image/webp">
+  <script src="/assets/theme.js?v=20261030-features2"></script>
+  <link rel="stylesheet" href="/assets/wiki.css?v=20261206-nav1">
+  <link rel="stylesheet" href="/assets/polling-538.css?v=20261206-538e">
+  <link rel="stylesheet" href="/assets/pef.css?v=20261210-pef7">
+</head>
+<body class="polling-538 pef-page">
+<header class="site-header">
+  <a class="brand" href="/">
+    <img class="brand-mark" src="/assets/img/FEA_Icon.webp" alt="Federal Elections Analysis">
+    <span><strong>Federal Elections Analysis</strong><small style="font-weight: 700;">Election analysis</small></span>
+  </a>
+  <nav class="site-nav" aria-label="Primary navigation"><a href="/">Home</a><a href="/2026-results">Results</a><a href="/videos">Videos</a><a href="/articles">Articles</a><details class="nav-dropdown"><summary class="active">Features</summary><div class="nav-dropdown-menu"><a href="/presidential-entry-forecast">Presidential Entry Forecast</a><a href="/archive">Archive</a></div></details></nav>
+</header>
+<main class="pef-page-inner">
+  <header class="pef-hero">
+    <p class="kicker">Methodology</p>
+    <h1>Presidential Entry Forecast</h1>
+    <p class="pef-dek">How the page numbers are defined and where the history comes from.</p>
+  </header>
+
+  <section class="pef-section">
+    <div class="pef-section-heading"><div><p class="kicker">Definition</p><h2>What counts as an announcement</h2></div></div>
+    <p class="pef-chart-guide">An explicit public statement that someone is running for president in 2028, from the candidate or solid reporting of that statement. Filing FEC paperwork or forming an exploratory committee alone does not close the forecast.</p>
+  </section>
+
+  <section class="pef-section">
+    <div class="pef-section-heading"><div><p class="kicker">Numbers</p><h2>What the odds mean</h2></div></div>
+    <p class="pef-chart-guide">“Next” is the unconditional chance a person makes the next qualifying announcement. “Eventually runs” is whether they mount a campaign at all. “By this date” is cumulative. The median date is where cumulative chance first reaches 50%. The most probable day or week is the mode, which can differ from the median. If unconditional cumulative chance never reaches 50% inside the horizon, the median is left undefined.</p>
+  </section>
+
+  <section class="pef-section">
+    <div class="pef-section-heading"><div><p class="kicker">Model</p><h2>What is fitted vs fixed</h2></div></div>
+    <p class="pef-chart-guide">The timing baseline (mean and spread of days before Election Day) is fitted from the verified historical announcement subset with shrinkage toward the published Smart Politics corpus mean. Office-class participation priors and feature logistic coefficients are fixed priors, not maximum-likelihood fits. Dynamic news features only move odds when backfill or live ingestion stores non-zero values.</p>
+  </section>
+
+  <section class="pef-section">
+    <div class="pef-section-heading"><div><p class="kicker">Data</p><h2>Sources and research status</h2></div></div>
+    <p class="pef-chart-guide">Historical announcement dates come from cited Smart Politics, Ballotpedia, and Wikipedia tables. Current-cycle research starts on November 6, 2024 and uses OpenFEC, GDELT, and optional Media Cloud when a GitHub Actions secret is set. Empty candidate timelines mean network research has not completed successfully. Absence of stored events is not treated as proof of political inactivity.</p>
+  </section>
+
+  <section class="pef-section">
+    <div class="pef-section-heading"><div><p class="kicker">NLP</p><h2>Local extraction only</h2></div></div>
+    <p class="pef-chart-guide">Event extraction uses Python rules, regex, optional spaCy NER, and local fixtures. There is no recurring external AI API cost. Fixture scores are regression checks, not production accuracy claims.</p>
+  </section>
+
+  <section class="pef-section">
+    <div class="pef-section-heading"><div><p class="kicker">Scoring</p><h2>How we keep score</h2></div></div>
+    <p class="pef-chart-guide">Every public forecast is archived before the outcome is known. Live grades stay off the main page until enough outcomes exist. Historical backtests and prospective live scores are kept separate. Poor performance is published under the same thresholds as good performance.</p>
+  </section>
+
+  <section class="pef-section">
+    <div class="pef-section-heading"><div><p class="kicker">Operations</p><h2>Where the model runs</h2></div></div>
+    <p class="pef-chart-guide">Scheduled PEF compute runs on GitHub Actions once per day and commits artifacts under data/pef. Render serves those files. It does not run the Python pipeline.</p>
+  </section>
+
+  <p class="pef-footer-link"><a href="/presidential-entry-forecast">Back to the forecast</a> · <a href="/docs/pef/methodology.md">Technical notes</a></p>
+</main>
+</body>
+</html>
