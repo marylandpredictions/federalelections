@@ -4,16 +4,120 @@
   "status": "awaiting_source_availability",
   "backfillStart": "2024-11-06",
   "completedAt": "2026-12-10T23:02:56Z",
-  "eventCount": 0,
-  "events": [],
+  "eventCount": 3,
+  "events": [
+    {
+      "event_id": "evt_1740e1ebf51ecb22",
+      "candidate_id": "chris-murphy",
+      "candidate_name": "Chris Murphy",
+      "event_type": "formal_presidential_announcement",
+      "event_date": null,
+      "event_date_range": null,
+      "publication_date": "2026-11-13",
+      "source_url": "https://www.courant.com/2026/11/13/at-hartford-rally-saturday-activists-to-call-for-dems-to-oust-schumer-jeffries/",
+      "excerpt": "On Thursday evening Chris Van Hollen announced his candidacy to challenge Schumer, setting up a potential split within the party.",
+      "rule_id": "announce-v1",
+      "verification_status": "needs_corroboration",
+      "reliability": "direct_or_reported",
+      "confidence_category": "high",
+      "speculative": false,
+      "supersedes": false,
+      "nlp_rule_version": "pef-nlp-rules-v5",
+      "extras": {
+        "source": "mediacloud",
+        "negated": false,
+        "historical": false,
+        "calendar_status": "unknown",
+        "party_hint": null,
+        "layer": "candidate"
+      },
+      "evidence_level": "full_text",
+      "verification_bucket": "provisional",
+      "supporting_sources": [
+        "https://www.courant.com/2026/11/13/at-hartford-rally-saturday-activists-to-call-for-dems-to-oust-schumer-jeffries/"
+      ],
+      "createdAt": "2026-12-11T02:12:48Z",
+      "updatedAt": "2026-12-11T02:12:48Z",
+      "revisionHistory": []
+    },
+    {
+      "event_id": "evt_c46c00ef565f7fe0",
+      "candidate_id": "chris-murphy",
+      "candidate_name": "Chris Murphy",
+      "event_type": "formal_presidential_announcement",
+      "event_date": null,
+      "event_date_range": null,
+      "publication_date": "2026-11-13",
+      "source_url": "https://www.courant.com/2026/11/13/at-hartford-rally-saturday-activists-to-call-for-dems-to-oust-schumer-jeffries/",
+      "excerpt": "\u201cI\u2019m continuing to support Chuck Schumer to be the majority leader, which I had committed to do well before Chris Van Hollen announced his candidacy.",
+      "rule_id": "announce-v1",
+      "verification_status": "needs_corroboration",
+      "reliability": "direct_or_reported",
+      "confidence_category": "high",
+      "speculative": false,
+      "supersedes": false,
+      "nlp_rule_version": "pef-nlp-rules-v5",
+      "extras": {
+        "source": "mediacloud",
+        "negated": false,
+        "historical": false,
+        "calendar_status": "unknown",
+        "party_hint": null,
+        "layer": "candidate"
+      },
+      "evidence_level": "full_text",
+      "verification_bucket": "provisional",
+      "supporting_sources": [
+        "https://www.courant.com/2026/11/13/at-hartford-rally-saturday-activists-to-call-for-dems-to-oust-schumer-jeffries/"
+      ],
+      "createdAt": "2026-12-11T02:12:48Z",
+      "updatedAt": "2026-12-11T02:12:48Z",
+      "revisionHistory": []
+    },
+    {
+      "event_id": "evt_6ad9aa2bccc5bd37",
+      "candidate_id": "chris-murphy",
+      "candidate_name": "Chris Murphy",
+      "event_type": "endorsement",
+      "event_date": null,
+      "event_date_range": null,
+      "publication_date": "2026-11-02",
+      "source_url": "https://www.sandiegouniontribune.com/2026/11/02/ct-u-s-sen-murphy-suffers-stroke-doctors-optimistic-he-will-make-full-recovery/",
+      "excerpt": "Chris Murphy has endorsed his friend, U.S.",
+      "rule_id": "endorse-not-announce-v1",
+      "verification_status": "unverified",
+      "reliability": "rule",
+      "confidence_category": "medium",
+      "speculative": false,
+      "supersedes": false,
+      "nlp_rule_version": "pef-nlp-rules-v5",
+      "extras": {
+        "source": "mediacloud",
+        "negated": false,
+        "historical": false,
+        "calendar_status": "unknown",
+        "party_hint": null,
+        "layer": "candidate"
+      },
+      "evidence_level": "full_text",
+      "verification_bucket": "provisional",
+      "supporting_sources": [
+        "https://www.sandiegouniontribune.com/2026/11/02/ct-u-s-sen-murphy-suffers-stroke-doctors-optimistic-he-will-make-full-recovery/"
+      ],
+      "createdAt": "2026-12-11T02:12:48Z",
+      "updatedAt": "2026-12-11T02:12:48Z",
+      "revisionHistory": []
+    }
+  ],
   "features": {
     "coverage_score": 0.25,
-    "interest_signal": 0.15,
+    "interest_signal": 0.05,
     "staff_signal": 0.0,
     "polling_signal": 0.2,
     "exploratory_signal": 0.0,
     "decline_signal": 0.0,
-    "deadline_proximity": 0.0
+    "deadline_proximity": 0.0,
+    "decision_window_date": null
   },
   "failedSources": [
     {
@@ -21,5 +125,8 @@
       "error": "PEF_OFFLINE=1; skipped OpenFEC/GDELT"
     }
   ],
-  "note": "Backfill attempted via OpenFEC + GDELT title scan and seed priors. Incomplete source coverage is recorded explicitly."
+  "note": "Timeline is a derived view of the canonical event store. Features use verified events only.",
+  "party": "D",
+  "updatedAt": "2026-12-11T02:20:53Z",
+  "nlpRuleVersion": "pef-nlp-rules-v6"
 }

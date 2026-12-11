@@ -8,12 +8,13 @@
   "events": [],
   "features": {
     "coverage_score": 0.25,
-    "interest_signal": 0.15,
+    "interest_signal": 0.05,
     "staff_signal": 0.0,
     "polling_signal": 0.35,
     "exploratory_signal": 0.0,
     "decline_signal": 0.0,
-    "deadline_proximity": 0.0
+    "deadline_proximity": 0.0,
+    "decision_window_date": null
   },
   "failedSources": [
     {
@@ -21,5 +22,8 @@
       "error": "PEF_OFFLINE=1; skipped OpenFEC/GDELT"
     }
   ],
-  "note": "Backfill attempted via OpenFEC + GDELT title scan and seed priors. Incomplete source coverage is recorded explicitly."
+  "note": "Timeline is a derived view of the canonical event store. Features use verified events only.",
+  "party": "D",
+  "updatedAt": "2026-12-11T02:20:53Z",
+  "nlpRuleVersion": "pef-nlp-rules-v6"
 }

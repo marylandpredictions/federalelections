@@ -4,16 +4,52 @@
   "status": "awaiting_source_availability",
   "backfillStart": "2024-11-06",
   "completedAt": "2026-12-10T23:02:56Z",
-  "eventCount": 0,
-  "events": [],
+  "eventCount": 1,
+  "events": [
+    {
+      "event_id": "evt_10fdb2b532d13a88",
+      "candidate_id": "andy-beshear",
+      "candidate_name": "Andy Beshear",
+      "event_type": "presidential_primary_date",
+      "event_date": null,
+      "event_date_range": null,
+      "publication_date": "2026-11-16",
+      "source_url": "https://redstate.com/bobhoge/2026/11/16/after-taking-on-biden-and-the-clintons-james-comer-has-his-sights-set-on-kentucky-n2209492",
+      "excerpt": "Andy Beshear, who is widely considered a potential contender for the Democratic presidential primary in 2028, is term-limited.",
+      "rule_id": "primary-date-v2",
+      "verification_status": "calendar_extracted",
+      "reliability": "rule",
+      "confidence_category": "low",
+      "speculative": false,
+      "supersedes": false,
+      "nlp_rule_version": "pef-nlp-rules-v5",
+      "extras": {
+        "source": "mediacloud",
+        "negated": false,
+        "historical": false,
+        "calendar_status": "unknown",
+        "party_hint": "D",
+        "layer": "calendar"
+      },
+      "evidence_level": "full_text",
+      "verification_bucket": "provisional",
+      "supporting_sources": [
+        "https://redstate.com/bobhoge/2026/11/16/after-taking-on-biden-and-the-clintons-james-comer-has-his-sights-set-on-kentucky-n2209492"
+      ],
+      "createdAt": "2026-12-11T02:12:48Z",
+      "updatedAt": "2026-12-11T02:12:48Z",
+      "revisionHistory": []
+    }
+  ],
   "features": {
     "coverage_score": 0.25,
-    "interest_signal": 0.15,
+    "interest_signal": 0.05,
     "staff_signal": 0.0,
     "polling_signal": 0.25,
     "exploratory_signal": 0.0,
     "decline_signal": 0.0,
-    "deadline_proximity": 0.0
+    "deadline_proximity": 0.0,
+    "decision_window_date": null
   },
   "failedSources": [
     {
@@ -21,5 +57,8 @@
       "error": "PEF_OFFLINE=1; skipped OpenFEC/GDELT"
     }
   ],
-  "note": "Backfill attempted via OpenFEC + GDELT title scan and seed priors. Incomplete source coverage is recorded explicitly."
+  "note": "Timeline is a derived view of the canonical event store. Features use verified events only.",
+  "party": "D",
+  "updatedAt": "2026-12-11T02:20:53Z",
+  "nlpRuleVersion": "pef-nlp-rules-v6"
 }

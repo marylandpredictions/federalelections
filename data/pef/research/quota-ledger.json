@@ -1,0 +1,37 @@
+{
+  "updatedAt": "2026-12-11T02:20:42Z",
+  "schemaVersion": "pef-quota-ledger-v1",
+  "note": "Conservative local accounting. Media Cloud Python story_list() pages are assumed to consume provider quota; retries and failed HTTP calls are counted as attempted. Account-level usage may still differ \u2014 reconcile manually.",
+  "sources": {
+    "mediacloud": {
+      "week": "2026-12-07",
+      "weeklyBudget": 50,
+      "perRunBudget": 5,
+      "attempted": 0,
+      "succeeded": 0,
+      "failed": 0,
+      "retried": 0,
+      "cached": 0,
+      "reservedOpen": 0,
+      "runAttempted": 0,
+      "cooldownUntil": null,
+      "lastRequestAt": null,
+      "uncertainty": true
+    },
+    "gdelt": {
+      "week": "2026-12-07",
+      "weeklyBudget": 2000,
+      "perRunBudget": 80,
+      "attempted": 0,
+      "succeeded": 0,
+      "failed": 0,
+      "retried": 0,
+      "cached": 0,
+      "reservedOpen": 0,
+      "runAttempted": 0,
+      "cooldownUntil": null,
+      "lastRequestAt": null,
+      "uncertainty": true
+    }
+  }
+}
