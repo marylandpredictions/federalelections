@@ -64,6 +64,7 @@ jobs:
           PY
 
       - name: Run PEF autonomous pipeline
+        id: pipeline
         env:
           PYTHONPATH: scripts/pef
           PYTHONUNBUFFERED: "1"
@@ -102,21 +103,16 @@ jobs:
           set -e
           python -m pef source-health || true
 
-          # Mid-run research artifacts — only report success after push verifies.
-          git add data/pef || true
-          if ! git diff --cached --quiet; then
-            if git commit -m "PEF research checkpoint"; then
-              git pull --rebase --autostash origin "$GITHUB_REF_NAME" || true
-              if git push origin "HEAD:$GITHUB_REF_NAME"; then
-                echo "[PEF] Research checkpoints successfully published"
-              else
-                echo "[PEF] ERROR: research checkpoint commit exists locally but push failed"
-              fi
-            else
-              echo "[PEF] ERROR: research checkpoint commit failed"
-            fi
-          else
-            echo "[PEF] No research checkpoint changes to publish"
+          # Mid-run research artifacts — prepublish-check required before commit/push.
+          # Integrity failure blocks publish only; forecast still runs afterward.
+          set +e
+          python -m pef publish-artifacts \
+            -m "PEF research checkpoint" \
+            --rebase-ref "$GITHUB_REF_NAME"
+          MIDRUN_PUB_RC=$?
+          set -e
+          if [ "$MIDRUN_PUB_RC" -ne 0 ]; then
+            echo "[PEF] Mid-run publish blocked (rc=$MIDRUN_PUB_RC); refusing checkpoint push, continuing pipeline"
           fi
 
           # Announcement progression + forecast must still run
@@ -143,6 +139,7 @@ jobs:
           exit 0
 
       - name: Pre-publication integrity check
+        id: integrity
         if: always()
         env:
           PYTHONPATH: scripts/pef
@@ -151,15 +148,14 @@ jobs:
           python -m pef prepublish-check
 
       - name: Commit PEF artifacts
-        if: always()
+        # always() alone must not publish after a failed integrity gate.
+        if: always() && steps.integrity.outcome == 'success'
+        env:
+          PYTHONPATH: scripts/pef
+          PYTHONUNBUFFERED: "1"
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --ff-only origin "$GITHUB_REF_NAME" || true
-          git add data/pef
-          if git diff --cached --quiet; then
-            echo "No PEF changes to commit."
-            exit 0
-          fi
-          git commit -m "Update Presidential Entry Forecast"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          python -m pef publish-artifacts \
+            -m "Update Presidential Entry Forecast" \
+            --rebase-ref "$GITHUB_REF_NAME"

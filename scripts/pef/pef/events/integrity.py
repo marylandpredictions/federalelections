@@ -430,16 +430,121 @@ def run_integrity_cleanup() -> dict[str, Any]:
     }
 
 
-def prepublish_check() -> dict[str, Any]:
+def derive_bucket_counts(events: list[dict[str, Any]] | None = None) -> dict[str, int]:
+    """Counts from stored canonical rows (preserves locked verification history)."""
+    rows = events if events is not None else load_all_events()
+    buckets = partition_events(rows)
+    return {k: len(v) for k, v in buckets.items()}
+
+
+def reconcile_index_buckets(*, rewrite_feeds: bool = True) -> dict[str, Any]:
+    """Rewrite index/feed counts from JSONL without changing event verification history."""
+    events = load_all_events()
+    derived = derive_bucket_counts(events)
+    index_path = pef_config.DATA_DIR / "events" / "canonical-index.json"
+    before: dict[str, Any] = {}
+    index_text = ""
+    if index_path.exists():
+        try:
+            index_text = index_path.read_text(encoding="utf-8")
+            before = json.loads(index_text)
+        except json.JSONDecodeError:
+            before = {}
+            index_text = index_text or ""
+    mismatched = (before.get("buckets") or {}) != derived or int(before.get("count") or -1) != len(events)
+    has_conflict = bool(index_text and CONFLICT_RE.search(index_text))
+    if rewrite_feeds or mismatched or has_conflict or not index_path.exists():
+        index = rebuild_public_feeds(events)
+    else:
+        index = before
+    after = derive_bucket_counts(events)
+    return {
+        "reconciled": bool(mismatched or has_conflict),
+        "count": len(events),
+        "bucketsBefore": before.get("buckets") or {},
+        "bucketsAfter": after,
+        "index": index,
+        "ok": after == derived and int(index.get("count") or -1) == len(events),
+    }
+
+
+def status_bucket_mismatches(events: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """Find rows where verification_status disagrees with verification_bucket."""
+    rows = events if events is not None else load_all_events()
+    bad: list[dict[str, Any]] = []
+    for event in rows:
+        bucket = (event.get("verification_bucket") or "").lower()
+        status = (event.get("verification_status") or "").lower()
+        if not bucket or not status:
+            continue
+        if bucket == VERIFIED and status != "verified":
+            bad.append({"event_id": event.get("event_id"), "bucket": bucket, "status": status})
+        elif bucket == "rejected" and status not in {"rejected", "false_positive"}:
+            bad.append({"event_id": event.get("event_id"), "bucket": bucket, "status": status})
+    return bad
+
+
+def prepublish_check(*, reconcile: bool = True) -> dict[str, Any]:
+    """Fail-closed gate for committing/pushing PEF artifacts."""
     conflicts = scan_conflict_markers()
+    # Reconcile index counts from durable JSONL before counting (never mutates claim history).
+    reconcile_result = reconcile_index_buckets(rewrite_feeds=True) if reconcile else {
+        "reconciled": False,
+        "ok": True,
+        "bucketsAfter": derive_bucket_counts(),
+    }
     validation = validate_pef_json_artifacts()
     index_path = pef_config.DATA_DIR / "events" / "canonical-index.json"
     jsonl = load_all_events()
-    index = {}
+    index: dict[str, Any] = {}
     if index_path.exists():
-        index = json.loads(index_path.read_text(encoding="utf-8"))
+        try:
+            index = json.loads(index_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as error:
+            return {
+                "ok": False,
+                "conflicts": conflicts,
+                "validation": validation,
+                "error": f"canonical-index.json parse error: {error}",
+            }
+    derived = derive_bucket_counts(jsonl)
     count_ok = int(index.get("count") or -1) == len(jsonl)
-    ok = (not conflicts) and bool(validation.get("ok")) and count_ok
+    buckets_ok = (index.get("buckets") or {}) == derived
+    status_mismatches = status_bucket_mismatches(jsonl)
+    # Public verified feed must not include diagnostic/superseded rows.
+    verified_path = pef_config.DATA_DIR / "events" / "verified-developments.json"
+    public_ok = True
+    public_errors: list[str] = []
+    if verified_path.exists():
+        try:
+            verified_doc = json.loads(verified_path.read_text(encoding="utf-8"))
+            for event in verified_doc.get("events") or []:
+                if event.get("diagnosticHarness") and not event.get("productionDiscovery"):
+                    public_ok = False
+                    public_errors.append(f"diagnostic in public verified: {event.get('event_id')}")
+                if event.get("supersededBy"):
+                    public_ok = False
+                    public_errors.append(f"superseded in public verified: {event.get('event_id')}")
+                if (event.get("verification_bucket") or "").lower() != VERIFIED:
+                    public_ok = False
+                    public_errors.append(f"non-verified in public feed: {event.get('event_id')}")
+            if int(verified_doc.get("count") or -1) != len(verified_doc.get("events") or []):
+                # count may exceed truncated list; allow count >= len when truncated
+                if int(verified_doc.get("count") or 0) < len(verified_doc.get("events") or []):
+                    public_ok = False
+                    public_errors.append("verified-developments count < events length")
+        except json.JSONDecodeError as error:
+            public_ok = False
+            public_errors.append(f"verified-developments parse error: {error}")
+    ok = (
+        (not conflicts)
+        and bool(validation.get("ok"))
+        and count_ok
+        and buckets_ok
+        and public_ok
+        and not status_mismatches
+        and bool(reconcile_result.get("ok", True))
+    )
     return {
         "ok": ok,
         "conflicts": conflicts,
@@ -447,4 +552,11 @@ def prepublish_check() -> dict[str, Any]:
         "indexCount": index.get("count"),
         "jsonlCount": len(jsonl),
         "indexMatchesJsonl": count_ok,
+        "bucketsMatch": buckets_ok,
+        "derivedBuckets": derived,
+        "indexBuckets": index.get("buckets") or {},
+        "statusBucketMismatches": status_mismatches[:20],
+        "publicVerifiedOk": public_ok,
+        "publicVerifiedErrors": public_errors[:20],
+        "reconcile": reconcile_result,
     }
