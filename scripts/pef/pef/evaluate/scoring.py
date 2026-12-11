@@ -88,6 +88,43 @@ def maturity_stage(stats: dict[str, Any], thresholds: dict[str, int]) -> str:
     return "collecting"
 
 
+HORIZON_KEYS = ("h24", "h7", "h14", "h30", "h60", "h90")
+
+
+def effective_sample_size(raw_n: int, *, distinct_events: int, overlap_factor: float = 0.35) -> float:
+    """Dependence-aware effective n for overlapping forecast snapshots.
+
+    Overlapping multi-horizon / multi-day snapshots are not independent Bernoulli trials.
+    """
+    if raw_n <= 0:
+        return 0.0
+    # Cap effective n by distinct announcements/events and a discount for overlap.
+    discounted = raw_n / (1.0 + overlap_factor * max(0, raw_n - 1) ** 0.5)
+    return float(min(raw_n, max(distinct_events, discounted)))
+
+
+def summarize_horizon_cohort(
+    pairs: list[tuple[float, int]],
+    baseline_pairs: list[tuple[float, int]],
+    *,
+    horizon_days: int,
+    distinct_announcements: int,
+) -> dict[str, Any]:
+    raw_n = len(pairs)
+    eff = effective_sample_size(raw_n, distinct_events=max(1, distinct_announcements))
+    return {
+        "horizonDays": horizon_days,
+        "rawResolvedSnapshots": raw_n,
+        "effectiveBinaryUnits": eff,
+        "distinctAnnouncements": distinct_announcements,
+        "brierScore": brier_score(pairs),
+        "baselineBrierScore": brier_score(baseline_pairs),
+        "brierSkillScore": skill_score(brier_score(pairs), brier_score(baseline_pairs)),
+        "logLoss": log_loss(pairs),
+        "publishable": eff >= 20 and distinct_announcements >= 5,
+    }
+
+
 def summarize_performance(
     resolved_pairs: list[tuple[float, int]],
     baseline_pairs: list[tuple[float, int]],
@@ -97,20 +134,29 @@ def summarize_performance(
     date_errors: list[float] | None = None,
     top1_hits: int = 0,
     top1_total: int = 0,
+    by_horizon: dict[str, dict[str, list[tuple[float, int]]]] | None = None,
 ) -> dict[str, Any]:
+    """Summarize performance with horizon separation and dependence-aware units.
+
+    Do not treat pooled multi-horizon snapshot counts as independent Bernoulli trials.
+    """
+    eff = effective_sample_size(
+        len(resolved_pairs),
+        distinct_events=max(1, distinct_announcements),
+    )
     model_bs = brier_score(resolved_pairs)
     base_bs = brier_score(baseline_pairs)
     stage = maturity_stage(
         {
             "distinctAnnouncements": distinct_announcements,
-            "effectiveBinaryUnits": len(resolved_pairs),
+            "effectiveBinaryUnits": int(eff),
         },
         thresholds,
     )
     payload = {
         "maturity": stage,
         "distinctAnnouncements": distinct_announcements,
-        "effectiveBinaryUnits": len(resolved_pairs),
+        "effectiveBinaryUnits": eff,
         "rawResolvedSnapshots": len(resolved_pairs),
         "brierScore": model_bs,
         "baselineBrierScore": base_bs,
@@ -119,23 +165,34 @@ def summarize_performance(
         "medianAbsDateError": None,
         "top1Accuracy": (top1_hits / top1_total) if top1_total else None,
         "publishable": stage != "collecting",
+        "horizons": {},
         "progress": {
             "announcementsTowardPreliminary": min(
                 1.0, distinct_announcements / max(1, thresholds.get("preliminary_announcements", 10))
             ),
             "unitsTowardPreliminary": min(
-                1.0, len(resolved_pairs) / max(1, thresholds.get("preliminary_binary_units", 20))
+                1.0, eff / max(1, thresholds.get("preliminary_binary_units", 20))
             ),
         },
         "note": (
             "Aggregate live performance statistics remain withheld until publication "
-            "thresholds are met. Individual resolved forecast records may still be archived."
+            "thresholds are met. Horizon-specific cohorts are scored separately; "
+            "raw overlapping snapshots are not treated as independent trials."
             if stage == "collecting"
             else "Preliminary live performance — interpret with dependence-aware uncertainty."
             if stage == "preliminary"
             else "Established live performance cohort."
         ),
     }
+    if by_horizon:
+        horizon_days = {"h24": 1, "h7": 7, "h14": 14, "h30": 30, "h60": 60, "h90": 90}
+        for key, bundle in by_horizon.items():
+            payload["horizons"][key] = summarize_horizon_cohort(
+                bundle.get("model") or [],
+                bundle.get("baseline") or [],
+                horizon_days=horizon_days.get(key, 0),
+                distinct_announcements=distinct_announcements,
+            )
     if date_errors:
         ordered = sorted(abs(x) for x in date_errors)
         mid = len(ordered) // 2

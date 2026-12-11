@@ -1,134 +1,1709 @@
 {
-  "cyclesEvaluated": 12,
-  "candidatesInSubset": 128,
-  "medianAbsError": 504,
-  "baselineComparison": {
-    "dynamicBrier": 0.5391338308543547,
-    "baselineBrier": 0.5394630312742131,
-    "dynamicOutperformsBaseline": true,
-    "metric": "Brier on 30-day next-announcement hit, evaluated ~90 days before actual next announcement"
+  "schemaVersion": "pef-backtest-v2",
+  "checkpointDaysBeforeElection": [
+    700,
+    550,
+    400,
+    250,
+    120
+  ],
+  "modes": {
+    "leave_one_cycle_out": {
+      "cyclesEvaluated": 14,
+      "medianAbsError": 106,
+      "brier30": 0.21432219926866805,
+      "brier90": 0.2229461666025283,
+      "cycles": [
+        {
+          "cycle": 1972,
+          "electionDate": "1972-11-07",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "1971-05-07",
+              "electionDate": "1972-11-07",
+              "daysToElection": 550,
+              "announcementSequence": 2,
+              "poolSize": 2,
+              "actualNext": "1971-09-24",
+              "median": "1971-06-10",
+              "errorDays": 106,
+              "p30": 0.46312119407491525,
+              "p90": 0.84241325230578,
+              "pNoAnnounce": 5.188109393463761e-05,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 125,
+              "baselineMeanDBE": 550.6
+            },
+            {
+              "asOf": "1971-10-04",
+              "electionDate": "1972-11-07",
+              "daysToElection": 400,
+              "announcementSequence": 3,
+              "poolSize": 1,
+              "actualNext": "1972-03-08",
+              "median": "1971-11-02",
+              "errorDays": 127,
+              "p30": 0.5149153335106741,
+              "p90": 0.8795624879388185,
+              "pNoAnnounce": 0.00015967214332918513,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 125,
+              "baselineMeanDBE": 550.6
+            },
+            {
+              "asOf": "1972-03-02",
+              "electionDate": "1972-11-07",
+              "daysToElection": 250,
+              "announcementSequence": 3,
+              "poolSize": 1,
+              "actualNext": "1972-03-08",
+              "median": "1972-04-03",
+              "errorDays": -26,
+              "p30": 0.4783540381704793,
+              "p90": 0.8550923218563475,
+              "pNoAnnounce": 0.005032146225801572,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 125,
+              "baselineMeanDBE": 550.6
+            },
+            {
+              "asOf": "1972-07-10",
+              "electionDate": "1972-11-07",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 106,
+          "brier30": 0.25057785019294326,
+          "brier90": 0.5014294976781701,
+          "nCheckpoints": 4
+        },
+        {
+          "cycle": 1976,
+          "electionDate": "1976-11-02",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "1974-12-03",
+              "electionDate": "1976-11-02",
+              "daysToElection": 700,
+              "announcementSequence": 2,
+              "poolSize": 2,
+              "actualNext": "1974-12-12",
+              "median": "1975-01-08",
+              "errorDays": -27,
+              "p30": 0.44562600306610817,
+              "p90": 0.8363835639410517,
+              "pNoAnnounce": 2.087326316071754e-06,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 125,
+              "baselineMeanDBE": 548.064
+            },
+            {
+              "asOf": "1975-05-02",
+              "electionDate": "1976-11-02",
+              "daysToElection": 550,
+              "announcementSequence": 3,
+              "poolSize": 1,
+              "actualNext": "1976-03-18",
+              "median": "1975-05-28",
+              "errorDays": 295,
+              "p30": 0.5511700826244565,
+              "p90": 0.9076198322423968,
+              "pNoAnnounce": 2.8232140338215507e-06,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 125,
+              "baselineMeanDBE": 548.064
+            },
+            {
+              "asOf": "1975-09-29",
+              "electionDate": "1976-11-02",
+              "daysToElection": 400,
+              "announcementSequence": 3,
+              "poolSize": 1,
+              "actualNext": "1976-03-18",
+              "median": "1975-10-28",
+              "errorDays": 142,
+              "p30": 0.5201345906282305,
+              "p90": 0.8833358428830745,
+              "pNoAnnounce": 0.00014019009025484526,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 125,
+              "baselineMeanDBE": 548.064
+            },
+            {
+              "asOf": "1976-02-26",
+              "electionDate": "1976-11-02",
+              "daysToElection": 250,
+              "announcementSequence": 3,
+              "poolSize": 1,
+              "actualNext": "1976-03-18",
+              "median": "1976-03-29",
+              "errorDays": -11,
+              "p30": 0.48339984767998423,
+              "p90": 0.8591959994266122,
+              "pNoAnnounce": 0.004653481666231319,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 125,
+              "baselineMeanDBE": 548.064
+            },
+            {
+              "asOf": "1976-07-05",
+              "electionDate": "1976-11-02",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 142,
+          "brier30": 0.28713367455044236,
+          "brier90": 0.4126630189819427,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 1980,
+          "electionDate": "1980-11-04",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "1978-12-05",
+              "electionDate": "1980-11-04",
+              "daysToElection": 700,
+              "announcementSequence": 3,
+              "poolSize": 11,
+              "actualNext": "1978-12-07",
+              "median": "1979-01-03",
+              "errorDays": -27,
+              "p30": 0.5191022425357925,
+              "p90": 0.8942150582344107,
+              "pNoAnnounce": 9.501319582863833e-08,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 115,
+              "baselineMeanDBE": 549.4869565217391
+            },
+            {
+              "asOf": "1979-05-04",
+              "electionDate": "1980-11-04",
+              "daysToElection": 550,
+              "announcementSequence": 7,
+              "poolSize": 7,
+              "actualNext": "1979-05-14",
+              "median": "1979-05-21",
+              "errorDays": -7,
+              "p30": 0.7165029220316981,
+              "p90": 0.9763752311536114,
+              "pNoAnnounce": 2.2303546559467723e-09,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 115,
+              "baselineMeanDBE": 549.4869565217391
+            },
+            {
+              "asOf": "1979-10-01",
+              "electionDate": "1980-11-04",
+              "daysToElection": 400,
+              "announcementSequence": 10,
+              "poolSize": 4,
+              "actualNext": "1979-11-01",
+              "median": "1979-10-20",
+              "errorDays": 12,
+              "p30": 0.680106651567757,
+              "p90": 0.9642081987505643,
+              "pNoAnnounce": 1.1610076031131817e-06,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 115,
+              "baselineMeanDBE": 549.4869565217391
+            },
+            {
+              "asOf": "1980-02-28",
+              "electionDate": "1980-11-04",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "1980-07-07",
+              "electionDate": "1980-11-04",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 12,
+          "brier30": 0.2580594346191252,
+          "brier90": 0.004343212214691173,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 1984,
+          "electionDate": "1984-11-06",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "1983-05-06",
+              "electionDate": "1984-11-06",
+              "daysToElection": 550,
+              "announcementSequence": 4,
+              "poolSize": 1,
+              "actualNext": "1983-11-03",
+              "median": "1983-05-29",
+              "errorDays": 158,
+              "p30": 0.6100373749972436,
+              "p90": 0.9392436983304586,
+              "pNoAnnounce": 2.9898655239612305e-07,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 124,
+              "baselineMeanDBE": 547.3709677419355
+            },
+            {
+              "asOf": "1983-10-03",
+              "electionDate": "1984-11-06",
+              "daysToElection": 400,
+              "announcementSequence": 4,
+              "poolSize": 1,
+              "actualNext": "1983-11-03",
+              "median": "1983-10-27",
+              "errorDays": 7,
+              "p30": 0.5789118010726276,
+              "p90": 0.9204129352267933,
+              "pNoAnnounce": 2.9573196853546806e-05,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 124,
+              "baselineMeanDBE": 547.3709677419355
+            },
+            {
+              "asOf": "1984-03-01",
+              "electionDate": "1984-11-06",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "1984-07-09",
+              "electionDate": "1984-11-06",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 158,
+          "brier30": 0.3536422361573406,
+          "brier90": 0.4442564128663461,
+          "nCheckpoints": 4
+        },
+        {
+          "cycle": 1988,
+          "electionDate": "1988-11-08",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "1986-12-09",
+              "electionDate": "1988-11-08",
+              "daysToElection": 700,
+              "announcementSequence": 2,
+              "poolSize": 3,
+              "actualNext": "1987-10-10",
+              "median": "1987-01-15",
+              "errorDays": 268,
+              "p30": 0.4377869691433856,
+              "p90": 0.8291355669569492,
+              "pNoAnnounce": 2.960654826132639e-06,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 124,
+              "baselineMeanDBE": 550.008064516129
+            },
+            {
+              "asOf": "1987-05-08",
+              "electionDate": "1988-11-08",
+              "daysToElection": 550,
+              "announcementSequence": 2,
+              "poolSize": 3,
+              "actualNext": "1987-10-10",
+              "median": "1987-06-11",
+              "errorDays": 121,
+              "p30": 0.45888848694536677,
+              "p90": 0.8387322366847098,
+              "pNoAnnounce": 5.892679728618712e-05,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 124,
+              "baselineMeanDBE": 550.008064516129
+            },
+            {
+              "asOf": "1987-10-05",
+              "electionDate": "1988-11-08",
+              "daysToElection": 400,
+              "announcementSequence": 2,
+              "poolSize": 3,
+              "actualNext": "1987-10-10",
+              "median": "1987-11-12",
+              "errorDays": -33,
+              "p30": 0.4291343817956261,
+              "p90": 0.8058123153962523,
+              "pNoAnnounce": 0.0011709868028621081,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 124,
+              "baselineMeanDBE": 550.008064516129
+            },
+            {
+              "asOf": "1988-03-03",
+              "electionDate": "1988-11-08",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "1988-07-11",
+              "electionDate": "1988-11-08",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 121,
+          "brier30": 0.24270787595020724,
+          "brier90": 0.4762154700329741,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 1992,
+          "electionDate": "1992-11-03",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "1992-02-27",
+              "electionDate": "1992-11-03",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "1992-07-06",
+              "electionDate": "1992-11-03",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": null,
+          "brier30": null,
+          "brier90": null,
+          "nCheckpoints": 2
+        },
+        {
+          "cycle": 1996,
+          "electionDate": "1996-11-05",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "1994-12-06",
+              "electionDate": "1996-11-05",
+              "daysToElection": 700,
+              "announcementSequence": 1,
+              "poolSize": 1,
+              "actualNext": "1995-09-22",
+              "median": "1995-04-10",
+              "errorDays": 165,
+              "p30": 0.15287718642338852,
+              "p90": 0.3973616065709002,
+              "pNoAnnounce": 0.2313075126608584,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 127,
+              "baselineMeanDBE": 549.0393700787401
+            },
+            {
+              "asOf": "1995-05-05",
+              "electionDate": "1996-11-05",
+              "daysToElection": 550,
+              "announcementSequence": 1,
+              "poolSize": 1,
+              "actualNext": "1995-09-22",
+              "median": null,
+              "errorDays": null,
+              "p30": 0.12692775756104727,
+              "p90": 0.29656656032102396,
+              "pNoAnnounce": 0.5256600074780023,
+              "status": "limited_data_baseline",
+              "baselineFitN": 127,
+              "baselineMeanDBE": 549.0393700787401
+            },
+            {
+              "asOf": "1995-10-02",
+              "electionDate": "1996-11-05",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "1996-02-29",
+              "electionDate": "1996-11-05",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "1996-07-08",
+              "electionDate": "1996-11-05",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 165,
+          "brier30": 0.01974104488410374,
+          "brier90": 0.12292398553862521,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 2000,
+          "electionDate": "2000-11-07",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "1999-10-04",
+              "electionDate": "2000-11-07",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2000-03-02",
+              "electionDate": "2000-11-07",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2000-07-10",
+              "electionDate": "2000-11-07",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": null,
+          "brier30": null,
+          "brier90": null,
+          "nCheckpoints": 3
+        },
+        {
+          "cycle": 2004,
+          "electionDate": "2004-11-02",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "2003-09-29",
+              "electionDate": "2004-11-02",
+              "daysToElection": 400,
+              "announcementSequence": 5,
+              "poolSize": 1,
+              "actualNext": "2003-10-13",
+              "median": "2003-10-21",
+              "errorDays": -8,
+              "p30": 0.6124819132872924,
+              "p90": 0.9373082817574577,
+              "pNoAnnounce": 1.1388931298653235e-05,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 123,
+              "baselineMeanDBE": 553.6016260162602
+            },
+            {
+              "asOf": "2004-02-26",
+              "electionDate": "2004-11-02",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2004-07-05",
+              "electionDate": "2004-11-02",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 8,
+          "brier30": 0.15017026752947757,
+          "brier90": 0.0039302515362023074,
+          "nCheckpoints": 3
+        },
+        {
+          "cycle": 2008,
+          "electionDate": "2008-11-04",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "2006-12-05",
+              "electionDate": "2008-11-04",
+              "daysToElection": 700,
+              "announcementSequence": 3,
+              "poolSize": 9,
+              "actualNext": "2006-12-11",
+              "median": "2007-01-02",
+              "errorDays": -22,
+              "p30": 0.5244812657053214,
+              "p90": 0.8979538774409642,
+              "pNoAnnounce": 6.314629258963823e-08,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 117,
+              "baselineMeanDBE": 541.4615384615385
+            },
+            {
+              "asOf": "2007-05-04",
+              "electionDate": "2008-11-04",
+              "daysToElection": 550,
+              "announcementSequence": 9,
+              "poolSize": 3,
+              "actualNext": "2007-05-21",
+              "median": "2007-05-21",
+              "errorDays": 0,
+              "p30": 0.7198846641121268,
+              "p90": 0.9773706946401334,
+              "pNoAnnounce": 1.6484968403990175e-09,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 117,
+              "baselineMeanDBE": 541.4615384615385
+            },
+            {
+              "asOf": "2007-10-01",
+              "electionDate": "2008-11-04",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2008-02-28",
+              "electionDate": "2008-11-04",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2008-07-07",
+              "electionDate": "2008-11-04",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 22,
+          "brier30": 0.1522913340323946,
+          "brier90": 0.00546274829520192,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 2012,
+          "electionDate": "2012-11-06",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "2010-12-07",
+              "electionDate": "2012-11-06",
+              "daysToElection": 700,
+              "announcementSequence": 1,
+              "poolSize": 1,
+              "actualNext": "2011-08-13",
+              "median": "2011-04-11",
+              "errorDays": 124,
+              "p30": 0.15220709916607422,
+              "p90": 0.3966506992811667,
+              "pNoAnnounce": 0.22873928895586607,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 127,
+              "baselineMeanDBE": 548.7165354330708
+            },
+            {
+              "asOf": "2011-05-06",
+              "electionDate": "2012-11-06",
+              "daysToElection": 550,
+              "announcementSequence": 1,
+              "poolSize": 1,
+              "actualNext": "2011-08-13",
+              "median": null,
+              "errorDays": null,
+              "p30": 0.12790199713883443,
+              "p90": 0.29925059406701876,
+              "pNoAnnounce": 0.5198661076952633,
+              "status": "limited_data_baseline",
+              "baselineFitN": 127,
+              "baselineMeanDBE": 548.7165354330708
+            },
+            {
+              "asOf": "2011-10-03",
+              "electionDate": "2012-11-06",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2012-03-01",
+              "electionDate": "2012-11-06",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2012-07-09",
+              "electionDate": "2012-11-06",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 124,
+          "brier30": 0.01976296095432678,
+          "brier90": 0.1234413476448511,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 2016,
+          "electionDate": "2016-11-08",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "2015-05-08",
+              "electionDate": "2016-11-08",
+              "daysToElection": 550,
+              "announcementSequence": 9,
+              "poolSize": 17,
+              "actualNext": "2015-05-27",
+              "median": "2015-05-27",
+              "errorDays": 0,
+              "p30": 0.6659549341751144,
+              "p90": 0.9615707928858714,
+              "pNoAnnounce": 3.055810890990383e-08,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 105,
+              "baselineMeanDBE": 552.9047619047619
+            },
+            {
+              "asOf": "2015-10-05",
+              "electionDate": "2016-11-08",
+              "daysToElection": 400,
+              "announcementSequence": 24,
+              "poolSize": 2,
+              "actualNext": null,
+              "median": "2015-10-27",
+              "errorDays": null,
+              "p30": 0.615392150590722,
+              "p90": 0.9387662404645006,
+              "pNoAnnounce": 1.1498716967246597e-05,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 105,
+              "baselineMeanDBE": 552.9047619047619
+            },
+            {
+              "asOf": "2016-03-03",
+              "electionDate": "2016-11-08",
+              "daysToElection": 250,
+              "announcementSequence": 24,
+              "poolSize": 2,
+              "actualNext": null,
+              "median": "2016-03-28",
+              "errorDays": null,
+              "p30": 0.5723689121849257,
+              "p90": 0.9188894028258491,
+              "pNoAnnounce": 0.0010812765881680832,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 105,
+              "baselineMeanDBE": 552.9047619047619
+            },
+            {
+              "asOf": "2016-07-11",
+              "electionDate": "2016-11-08",
+              "daysToElection": 120,
+              "announcementSequence": 24,
+              "poolSize": 2,
+              "actualNext": null,
+              "median": "2016-08-06",
+              "errorDays": null,
+              "p30": 0.5556723949436032,
+              "p90": 0.9114474886456706,
+              "pNoAnnounce": 0.03964061980302237,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 105,
+              "baselineMeanDBE": 552.9047619047619
+            }
+          ],
+          "medianAbsError": 0,
+          "brier30": 0.28166789678718523,
+          "brier90": 0.6394632793448547,
+          "nCheckpoints": 4
+        },
+        {
+          "cycle": 2020,
+          "electionDate": "2020-11-03",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "2018-12-04",
+              "electionDate": "2020-11-03",
+              "daysToElection": 700,
+              "announcementSequence": 5,
+              "poolSize": 30,
+              "actualNext": "2019-01-11",
+              "median": "2018-12-27",
+              "errorDays": 15,
+              "p30": 0.6034216456137591,
+              "p90": 0.9447049051123665,
+              "pNoAnnounce": 5.051500823832071e-10,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 96,
+              "baselineMeanDBE": 520.96875
+            },
+            {
+              "asOf": "2019-05-03",
+              "electionDate": "2020-11-03",
+              "daysToElection": 550,
+              "announcementSequence": 25,
+              "poolSize": 10,
+              "actualNext": "2019-05-14",
+              "median": "2019-05-20",
+              "errorDays": -6,
+              "p30": 0.7075773208087424,
+              "p90": 0.9744901907788831,
+              "pNoAnnounce": 8.67929786187668e-09,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 96,
+              "baselineMeanDBE": 520.96875
+            },
+            {
+              "asOf": "2019-09-30",
+              "electionDate": "2020-11-03",
+              "daysToElection": 400,
+              "announcementSequence": 31,
+              "poolSize": 4,
+              "actualNext": "2019-11-14",
+              "median": "2019-10-19",
+              "errorDays": 26,
+              "p30": 0.665675224480599,
+              "p90": 0.9573305716894948,
+              "pNoAnnounce": 3.1683532950844247e-06,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 96,
+              "baselineMeanDBE": 520.96875
+            },
+            {
+              "asOf": "2020-02-27",
+              "electionDate": "2020-11-03",
+              "daysToElection": 250,
+              "announcementSequence": 33,
+              "poolSize": 2,
+              "actualNext": null,
+              "median": "2020-03-21",
+              "errorDays": null,
+              "p30": 0.6091576240113217,
+              "p90": 0.9383355494323609,
+              "pNoAnnounce": 0.000476901327713085,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 96,
+              "baselineMeanDBE": 520.96875
+            },
+            {
+              "asOf": "2020-07-06",
+              "electionDate": "2020-11-03",
+              "daysToElection": 120,
+              "announcementSequence": 33,
+              "poolSize": 2,
+              "actualNext": null,
+              "median": "2020-07-29",
+              "errorDays": null,
+              "p30": 0.5982123890329962,
+              "p90": 0.9349685522956673,
+              "pNoAnnounce": 0.026175709355907698,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 96,
+              "baselineMeanDBE": 520.96875
+            }
+          ],
+          "medianAbsError": 15,
+          "brier30": 0.32433665669431794,
+          "brier90": 0.3520337550215724,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 2024,
+          "electionDate": "2024-11-05",
+          "mode": "leave_one_cycle_out",
+          "checkpoints": [
+            {
+              "asOf": "2022-12-06",
+              "electionDate": "2024-11-05",
+              "daysToElection": 700,
+              "announcementSequence": 3,
+              "poolSize": 19,
+              "actualNext": "2023-02-14",
+              "median": "2023-01-05",
+              "errorDays": 40,
+              "p30": 0.5064058138535731,
+              "p90": 0.8851833270154813,
+              "pNoAnnounce": 1.6980478429684464e-07,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 109,
+              "baselineMeanDBE": 549.2844036697247
+            },
+            {
+              "asOf": "2023-05-05",
+              "electionDate": "2024-11-05",
+              "daysToElection": 550,
+              "announcementSequence": 11,
+              "poolSize": 11,
+              "actualNext": "2023-05-22",
+              "median": "2023-05-23",
+              "errorDays": -1,
+              "p30": 0.7027171278103846,
+              "p90": 0.972845625444012,
+              "pNoAnnounce": 4.478532835198498e-09,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 109,
+              "baselineMeanDBE": 549.2844036697247
+            },
+            {
+              "asOf": "2023-10-02",
+              "electionDate": "2024-11-05",
+              "daysToElection": 400,
+              "announcementSequence": 18,
+              "poolSize": 4,
+              "actualNext": "2023-10-26",
+              "median": "2023-10-21",
+              "errorDays": 5,
+              "p30": 0.6685841388417164,
+              "p90": 0.9603861953337764,
+              "pNoAnnounce": 1.7869700059880723e-06,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 109,
+              "baselineMeanDBE": 549.2844036697247
+            },
+            {
+              "asOf": "2024-02-29",
+              "electionDate": "2024-11-05",
+              "daysToElection": 250,
+              "announcementSequence": 19,
+              "poolSize": 3,
+              "actualNext": "2024-07-21",
+              "median": "2024-03-22",
+              "errorDays": 121,
+              "p30": 0.6236890834830943,
+              "p90": 0.9447361254479242,
+              "pNoAnnounce": 0.0003685028174783289,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 109,
+              "baselineMeanDBE": 549.2844036697247
+            },
+            {
+              "asOf": "2024-07-08",
+              "electionDate": "2024-11-05",
+              "daysToElection": 120,
+              "announcementSequence": 19,
+              "poolSize": 3,
+              "actualNext": "2024-07-21",
+              "median": "2024-07-31",
+              "errorDays": -10,
+              "p30": 0.6096338119416974,
+              "p90": 0.9400525389136232,
+              "pNoAnnounce": 0.02354114146066777,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 109,
+              "baselineMeanDBE": 549.2844036697247
+            }
+          ],
+          "medianAbsError": 10,
+          "brier30": 0.19920685221288917,
+          "brier90": 0.18232190535799062,
+          "nCheckpoints": 5
+        }
+      ]
+    },
+    "chronological": {
+      "cyclesEvaluated": 13,
+      "medianAbsError": 42,
+      "brier30": 0.24335682809445985,
+      "brier90": 0.1812099925072112,
+      "cycles": [
+        {
+          "cycle": 1976,
+          "electionDate": "1976-11-02",
+          "mode": "chronological",
+          "checkpoints": [
+            {
+              "asOf": "1974-12-03",
+              "electionDate": "1976-11-02",
+              "daysToElection": 700,
+              "announcementSequence": 2,
+              "poolSize": 2,
+              "actualNext": "1974-12-12",
+              "median": "1975-05-01",
+              "errorDays": -140,
+              "p30": 0.10543603733834093,
+              "p90": 0.31508396155137136,
+              "pNoAnnounce": 0.03944843463191245,
+              "status": "limited_data_baseline",
+              "baselineFitN": 3,
+              "baselineMeanDBE": 437.6666666666667
+            },
+            {
+              "asOf": "1975-05-02",
+              "electionDate": "1976-11-02",
+              "daysToElection": 550,
+              "announcementSequence": 3,
+              "poolSize": 1,
+              "actualNext": "1976-03-18",
+              "median": "1975-07-23",
+              "errorDays": 239,
+              "p30": 0.21719683059005826,
+              "p90": 0.5343465311918879,
+              "pNoAnnounce": 0.02937488413224544,
+              "status": "limited_data_baseline",
+              "baselineFitN": 3,
+              "baselineMeanDBE": 437.6666666666667
+            },
+            {
+              "asOf": "1975-09-29",
+              "electionDate": "1976-11-02",
+              "daysToElection": 400,
+              "announcementSequence": 3,
+              "poolSize": 1,
+              "actualNext": "1976-03-18",
+              "median": "1975-12-21",
+              "errorDays": 88,
+              "p30": 0.22886271292914043,
+              "p90": 0.5265557950742036,
+              "pNoAnnounce": 0.10739106438017122,
+              "status": "limited_data_baseline",
+              "baselineFitN": 3,
+              "baselineMeanDBE": 437.6666666666667
+            },
+            {
+              "asOf": "1976-02-26",
+              "electionDate": "1976-11-02",
+              "daysToElection": 250,
+              "announcementSequence": 3,
+              "poolSize": 1,
+              "actualNext": "1976-03-18",
+              "median": "1976-07-10",
+              "errorDays": -114,
+              "p30": 0.16968113525878978,
+              "p90": 0.3950806872767073,
+              "pNoAnnounce": 0.347378942957577,
+              "status": "limited_data_baseline",
+              "baselineFitN": 3,
+              "baselineMeanDBE": 437.6666666666667
+            },
+            {
+              "asOf": "1976-07-05",
+              "electionDate": "1976-11-02",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 140,
+          "brier30": 0.3973066762564287,
+          "brier90": 0.3494561438382035,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 1980,
+          "electionDate": "1980-11-04",
+          "mode": "chronological",
+          "checkpoints": [
+            {
+              "asOf": "1978-12-05",
+              "electionDate": "1980-11-04",
+              "daysToElection": 700,
+              "announcementSequence": 3,
+              "poolSize": 11,
+              "actualNext": "1978-12-07",
+              "median": "1979-03-15",
+              "errorDays": -98,
+              "p30": 0.1738577044824635,
+              "p90": 0.46109580750125173,
+              "pNoAnnounce": 0.013811289980260419,
+              "status": "limited_data_baseline",
+              "baselineFitN": 6,
+              "baselineMeanDBE": 490.5
+            },
+            {
+              "asOf": "1979-05-04",
+              "electionDate": "1980-11-04",
+              "daysToElection": 550,
+              "announcementSequence": 7,
+              "poolSize": 7,
+              "actualNext": "1979-05-14",
+              "median": "1979-06-25",
+              "errorDays": -42,
+              "p30": 0.32863217642413206,
+              "p90": 0.7006839098957731,
+              "pNoAnnounce": 0.006401298952949257,
+              "status": "limited_data_baseline",
+              "baselineFitN": 6,
+              "baselineMeanDBE": 490.5
+            },
+            {
+              "asOf": "1979-10-01",
+              "electionDate": "1980-11-04",
+              "daysToElection": 400,
+              "announcementSequence": 10,
+              "poolSize": 4,
+              "actualNext": "1979-11-01",
+              "median": "1979-11-28",
+              "errorDays": -27,
+              "p30": 0.3100645782753237,
+              "p90": 0.6499039345091554,
+              "pNoAnnounce": 0.046515694322238,
+              "status": "limited_data_baseline",
+              "baselineFitN": 6,
+              "baselineMeanDBE": 490.5
+            },
+            {
+              "asOf": "1980-02-28",
+              "electionDate": "1980-11-04",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "1980-07-07",
+              "electionDate": "1980-11-04",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 42,
+          "brier30": 0.4097952965590122,
+          "brier90": 0.16752503518672646,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 1984,
+          "electionDate": "1984-11-06",
+          "mode": "chronological",
+          "checkpoints": [
+            {
+              "asOf": "1983-05-06",
+              "electionDate": "1984-11-06",
+              "daysToElection": 550,
+              "announcementSequence": 4,
+              "poolSize": 1,
+              "actualNext": "1983-11-03",
+              "median": "1983-06-15",
+              "errorDays": 141,
+              "p30": 0.41073024616735837,
+              "p90": 0.7942876915232777,
+              "pNoAnnounce": 0.0003321487488131487,
+              "status": "limited_data_baseline",
+              "baselineFitN": 19,
+              "baselineMeanDBE": 520.5263157894736
+            },
+            {
+              "asOf": "1983-10-03",
+              "electionDate": "1984-11-06",
+              "daysToElection": 400,
+              "announcementSequence": 4,
+              "poolSize": 1,
+              "actualNext": "1983-11-03",
+              "median": "1983-11-16",
+              "errorDays": -13,
+              "p30": 0.38470341428128985,
+              "p90": 0.7547290463903318,
+              "pNoAnnounce": 0.004457876905409272,
+              "status": "limited_data_baseline",
+              "baselineFitN": 19,
+              "baselineMeanDBE": 520.5263157894736
+            },
+            {
+              "asOf": "1984-03-01",
+              "electionDate": "1984-11-06",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "1984-07-09",
+              "electionDate": "1984-11-06",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 141,
+          "brier30": 0.15834802603819026,
+          "brier90": 0.34552538879498684,
+          "nCheckpoints": 4
+        },
+        {
+          "cycle": 1988,
+          "electionDate": "1988-11-08",
+          "mode": "chronological",
+          "checkpoints": [
+            {
+              "asOf": "1986-12-09",
+              "electionDate": "1988-11-08",
+              "daysToElection": 700,
+              "announcementSequence": 2,
+              "poolSize": 3,
+              "actualNext": "1987-10-10",
+              "median": "1987-02-15",
+              "errorDays": 237,
+              "p30": 0.2577485446706813,
+              "p90": 0.606051231363026,
+              "pNoAnnounce": 0.0014181058132158586,
+              "status": "limited_data_baseline",
+              "baselineFitN": 23,
+              "baselineMeanDBE": 528.4347826086956
+            },
+            {
+              "asOf": "1987-05-08",
+              "electionDate": "1988-11-08",
+              "daysToElection": 550,
+              "announcementSequence": 2,
+              "poolSize": 3,
+              "actualNext": "1987-10-10",
+              "median": "1987-07-09",
+              "errorDays": 93,
+              "p30": 0.2889344615038835,
+              "p90": 0.6378554328555296,
+              "pNoAnnounce": 0.0070360366132110165,
+              "status": "limited_data_baseline",
+              "baselineFitN": 23,
+              "baselineMeanDBE": 528.4347826086956
+            },
+            {
+              "asOf": "1987-10-05",
+              "electionDate": "1988-11-08",
+              "daysToElection": 400,
+              "announcementSequence": 2,
+              "poolSize": 3,
+              "actualNext": "1987-10-10",
+              "median": "1987-12-15",
+              "errorDays": -66,
+              "p30": 0.2616673419528377,
+              "p90": 0.5813632239175299,
+              "pNoAnnounce": 0.03693774458880088,
+              "status": "limited_data_baseline",
+              "baselineFitN": 23,
+              "baselineMeanDBE": 528.4347826086956
+            },
+            {
+              "asOf": "1988-03-03",
+              "electionDate": "1988-11-08",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "1988-07-11",
+              "electionDate": "1988-11-08",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 93,
+          "brier30": 0.2316841830877938,
+          "brier90": 0.31647146618289307,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 1992,
+          "electionDate": "1992-11-03",
+          "mode": "chronological",
+          "checkpoints": [
+            {
+              "asOf": "1992-02-27",
+              "electionDate": "1992-11-03",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "1992-07-06",
+              "electionDate": "1992-11-03",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": null,
+          "brier30": null,
+          "brier90": null,
+          "nCheckpoints": 2
+        },
+        {
+          "cycle": 1996,
+          "electionDate": "1996-11-05",
+          "mode": "chronological",
+          "checkpoints": [
+            {
+              "asOf": "1994-12-06",
+              "electionDate": "1996-11-05",
+              "daysToElection": 700,
+              "announcementSequence": 1,
+              "poolSize": 1,
+              "actualNext": "1995-09-22",
+              "median": "1995-04-24",
+              "errorDays": 151,
+              "p30": 0.13204574290437598,
+              "p90": 0.3606039537694006,
+              "pNoAnnounce": 0.21996561329623102,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 30,
+              "baselineMeanDBE": 506.53333333333336
+            },
+            {
+              "asOf": "1995-05-05",
+              "electionDate": "1996-11-05",
+              "daysToElection": 550,
+              "announcementSequence": 1,
+              "poolSize": 1,
+              "actualNext": "1995-09-22",
+              "median": "1996-01-05",
+              "errorDays": -105,
+              "p30": 0.1300246700735597,
+              "p90": 0.31312498977198566,
+              "pNoAnnounce": 0.46606059099834973,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 30,
+              "baselineMeanDBE": 506.53333333333336
+            },
+            {
+              "asOf": "1995-10-02",
+              "electionDate": "1996-11-05",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "1996-02-29",
+              "electionDate": "1996-11-05",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "1996-07-08",
+              "electionDate": "1996-11-05",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 151,
+          "brier30": 0.017171246523453303,
+          "brier90": 0.11404123534691504,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 2000,
+          "electionDate": "2000-11-07",
+          "mode": "chronological",
+          "checkpoints": [
+            {
+              "asOf": "1999-10-04",
+              "electionDate": "2000-11-07",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2000-03-02",
+              "electionDate": "2000-11-07",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2000-07-10",
+              "electionDate": "2000-11-07",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": null,
+          "brier30": null,
+          "brier90": null,
+          "nCheckpoints": 3
+        },
+        {
+          "cycle": 2004,
+          "electionDate": "2004-11-02",
+          "mode": "chronological",
+          "checkpoints": [
+            {
+              "asOf": "2003-09-29",
+              "electionDate": "2004-11-02",
+              "daysToElection": 400,
+              "announcementSequence": 5,
+              "poolSize": 1,
+              "actualNext": "2003-10-13",
+              "median": "2003-11-02",
+              "errorDays": -20,
+              "p30": 0.462711227552912,
+              "p90": 0.8319846238618134,
+              "pNoAnnounce": 0.0012083220844280723,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 37,
+              "baselineMeanDBE": 496.7837837837838
+            },
+            {
+              "asOf": "2004-02-26",
+              "electionDate": "2004-11-02",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2004-07-05",
+              "electionDate": "2004-11-02",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 20,
+          "brier30": 0.28867922499769877,
+          "brier90": 0.02822916661885633,
+          "nCheckpoints": 3
+        },
+        {
+          "cycle": 2008,
+          "electionDate": "2008-11-04",
+          "mode": "chronological",
+          "checkpoints": [
+            {
+              "asOf": "2006-12-05",
+              "electionDate": "2008-11-04",
+              "daysToElection": 700,
+              "announcementSequence": 3,
+              "poolSize": 9,
+              "actualNext": "2006-12-11",
+              "median": "2007-01-21",
+              "errorDays": -41,
+              "p30": 0.35492845593659184,
+              "p90": 0.7483451180734814,
+              "pNoAnnounce": 2.502152163944286e-05,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 42,
+              "baselineMeanDBE": 486.3333333333333
+            },
+            {
+              "asOf": "2007-05-04",
+              "electionDate": "2008-11-04",
+              "daysToElection": 550,
+              "announcementSequence": 9,
+              "poolSize": 3,
+              "actualNext": "2007-05-21",
+              "median": "2007-05-29",
+              "errorDays": -8,
+              "p30": 0.5690425580094608,
+              "p90": 0.9221083498292297,
+              "pNoAnnounce": 2.7655496360288263e-06,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 42,
+              "baselineMeanDBE": 486.3333333333333
+            },
+            {
+              "asOf": "2007-10-01",
+              "electionDate": "2008-11-04",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2008-02-28",
+              "electionDate": "2008-11-04",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2008-07-07",
+              "electionDate": "2008-11-04",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 41,
+          "brier30": 0.3009208068836893,
+          "brier90": 0.03469864438188784,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 2012,
+          "electionDate": "2012-11-06",
+          "mode": "chronological",
+          "checkpoints": [
+            {
+              "asOf": "2010-12-07",
+              "electionDate": "2012-11-06",
+              "daysToElection": 700,
+              "announcementSequence": 1,
+              "poolSize": 1,
+              "actualNext": "2011-08-13",
+              "median": "2011-04-11",
+              "errorDays": 124,
+              "p30": 0.13795134520907992,
+              "p90": 0.38610607602117863,
+              "pNoAnnounce": 0.17123039311811777,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 53,
+              "baselineMeanDBE": 513.4528301886793
+            },
+            {
+              "asOf": "2011-05-06",
+              "electionDate": "2012-11-06",
+              "daysToElection": 550,
+              "announcementSequence": 1,
+              "poolSize": 1,
+              "actualNext": "2011-08-13",
+              "median": "2011-10-12",
+              "errorDays": -60,
+              "p30": 0.1552846400748727,
+              "p90": 0.36829423157908414,
+              "pNoAnnounce": 0.3986693326364725,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 53,
+              "baselineMeanDBE": 513.4528301886793
+            },
+            {
+              "asOf": "2011-10-03",
+              "electionDate": "2012-11-06",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2012-03-01",
+              "electionDate": "2012-11-06",
+              "status": "empty_pool"
+            },
+            {
+              "asOf": "2012-07-09",
+              "electionDate": "2012-11-06",
+              "status": "empty_pool"
+            }
+          ],
+          "medianAbsError": 124,
+          "brier30": 0.021571946544088748,
+          "brier90": 0.14235927147745012,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 2016,
+          "electionDate": "2016-11-08",
+          "mode": "chronological",
+          "checkpoints": [
+            {
+              "asOf": "2015-05-08",
+              "electionDate": "2016-11-08",
+              "daysToElection": 550,
+              "announcementSequence": 9,
+              "poolSize": 17,
+              "actualNext": "2015-05-27",
+              "median": "2015-05-31",
+              "errorDays": -4,
+              "p30": 0.6042903875791505,
+              "p90": 0.9378486026611558,
+              "pNoAnnounce": 8.873403493834432e-07,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 54,
+              "baselineMeanDBE": 512.2962962962963
+            },
+            {
+              "asOf": "2015-10-05",
+              "electionDate": "2016-11-08",
+              "daysToElection": 400,
+              "announcementSequence": 24,
+              "poolSize": 2,
+              "actualNext": null,
+              "median": "2015-10-31",
+              "errorDays": null,
+              "p30": 0.5566719533690079,
+              "p90": 0.9038113496334115,
+              "pNoAnnounce": 0.00011882905439652407,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 54,
+              "baselineMeanDBE": 512.2962962962963
+            },
+            {
+              "asOf": "2016-03-03",
+              "electionDate": "2016-11-08",
+              "daysToElection": 250,
+              "announcementSequence": 24,
+              "poolSize": 2,
+              "actualNext": null,
+              "median": "2016-04-04",
+              "errorDays": null,
+              "p30": 0.48824592676620476,
+              "p90": 0.8596753976051842,
+              "pNoAnnounce": 0.005054498008275171,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 54,
+              "baselineMeanDBE": 512.2962962962963
+            },
+            {
+              "asOf": "2016-07-11",
+              "electionDate": "2016-11-08",
+              "daysToElection": 120,
+              "announcementSequence": 24,
+              "poolSize": 2,
+              "actualNext": null,
+              "median": "2016-08-14",
+              "errorDays": null,
+              "p30": 0.4644399611858689,
+              "p90": 0.8450529307591389,
+              "pNoAnnounce": 0.08352685176566363,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 54,
+              "baselineMeanDBE": 512.2962962962963
+            }
+          ],
+          "medianAbsError": 4,
+          "brier30": 0.23013958089501185,
+          "brier90": 0.5684734992373953,
+          "nCheckpoints": 4
+        },
+        {
+          "cycle": 2020,
+          "electionDate": "2020-11-03",
+          "mode": "chronological",
+          "checkpoints": [
+            {
+              "asOf": "2018-12-04",
+              "electionDate": "2020-11-03",
+              "daysToElection": 700,
+              "announcementSequence": 5,
+              "poolSize": 30,
+              "actualNext": "2019-01-11",
+              "median": "2018-12-28",
+              "errorDays": 14,
+              "p30": 0.5854324887578731,
+              "p90": 0.9367887860355951,
+              "pNoAnnounce": 1.211476412162513e-09,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 77,
+              "baselineMeanDBE": 516.1948051948052
+            },
+            {
+              "asOf": "2019-05-03",
+              "electionDate": "2020-11-03",
+              "daysToElection": 550,
+              "announcementSequence": 25,
+              "poolSize": 10,
+              "actualNext": "2019-05-14",
+              "median": "2019-05-21",
+              "errorDays": -7,
+              "p30": 0.6939620116959074,
+              "p90": 0.9710009197504378,
+              "pNoAnnounce": 1.8416109719910996e-08,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 77,
+              "baselineMeanDBE": 516.1948051948052
+            },
+            {
+              "asOf": "2019-09-30",
+              "electionDate": "2020-11-03",
+              "daysToElection": 400,
+              "announcementSequence": 31,
+              "poolSize": 4,
+              "actualNext": "2019-11-14",
+              "median": "2019-10-20",
+              "errorDays": 25,
+              "p30": 0.6531553858746353,
+              "p90": 0.9522659774206381,
+              "pNoAnnounce": 5.5073611033856075e-06,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 77,
+              "baselineMeanDBE": 516.1948051948052
+            },
+            {
+              "asOf": "2020-02-27",
+              "electionDate": "2020-11-03",
+              "daysToElection": 250,
+              "announcementSequence": 33,
+              "poolSize": 2,
+              "actualNext": null,
+              "median": "2020-03-22",
+              "errorDays": null,
+              "p30": 0.5923897366236124,
+              "p90": 0.929894404884747,
+              "pNoAnnounce": 0.0006862192641358273,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 77,
+              "baselineMeanDBE": 516.1948051948052
+            },
+            {
+              "asOf": "2020-07-06",
+              "electionDate": "2020-11-03",
+              "daysToElection": 120,
+              "announcementSequence": 33,
+              "poolSize": 2,
+              "actualNext": null,
+              "median": "2020-07-30",
+              "errorDays": null,
+              "p30": 0.5800783443854894,
+              "p90": 0.9257382776549118,
+              "pNoAnnounce": 0.03124647831864337,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 77,
+              "baselineMeanDBE": 516.1948051948052
+            }
+          ],
+          "medianAbsError": 14,
+          "brier30": 0.31008377859150005,
+          "brier90": 0.34576202081784435,
+          "nCheckpoints": 5
+        },
+        {
+          "cycle": 2024,
+          "electionDate": "2024-11-05",
+          "mode": "chronological",
+          "checkpoints": [
+            {
+              "asOf": "2022-12-06",
+              "electionDate": "2024-11-05",
+              "daysToElection": 700,
+              "announcementSequence": 3,
+              "poolSize": 19,
+              "actualNext": "2023-02-14",
+              "median": "2023-01-05",
+              "errorDays": 40,
+              "p30": 0.5064058138535731,
+              "p90": 0.8851833270154813,
+              "pNoAnnounce": 1.6980478429684464e-07,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 109,
+              "baselineMeanDBE": 549.2844036697247
+            },
+            {
+              "asOf": "2023-05-05",
+              "electionDate": "2024-11-05",
+              "daysToElection": 550,
+              "announcementSequence": 11,
+              "poolSize": 11,
+              "actualNext": "2023-05-22",
+              "median": "2023-05-23",
+              "errorDays": -1,
+              "p30": 0.7027171278103846,
+              "p90": 0.972845625444012,
+              "pNoAnnounce": 4.478532835198498e-09,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 109,
+              "baselineMeanDBE": 549.2844036697247
+            },
+            {
+              "asOf": "2023-10-02",
+              "electionDate": "2024-11-05",
+              "daysToElection": 400,
+              "announcementSequence": 18,
+              "poolSize": 4,
+              "actualNext": "2023-10-26",
+              "median": "2023-10-21",
+              "errorDays": 5,
+              "p30": 0.6685841388417164,
+              "p90": 0.9603861953337764,
+              "pNoAnnounce": 1.7869700059880723e-06,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 109,
+              "baselineMeanDBE": 549.2844036697247
+            },
+            {
+              "asOf": "2024-02-29",
+              "electionDate": "2024-11-05",
+              "daysToElection": 250,
+              "announcementSequence": 19,
+              "poolSize": 3,
+              "actualNext": "2024-07-21",
+              "median": "2024-03-22",
+              "errorDays": 121,
+              "p30": 0.6236890834830943,
+              "p90": 0.9447361254479242,
+              "pNoAnnounce": 0.0003685028174783289,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 109,
+              "baselineMeanDBE": 549.2844036697247
+            },
+            {
+              "asOf": "2024-07-08",
+              "electionDate": "2024-11-05",
+              "daysToElection": 120,
+              "announcementSequence": 19,
+              "poolSize": 3,
+              "actualNext": "2024-07-21",
+              "median": "2024-07-31",
+              "errorDays": -10,
+              "p30": 0.6096338119416974,
+              "p90": 0.9400525389136232,
+              "pNoAnnounce": 0.02354114146066777,
+              "status": "historical_baseline_with_priors",
+              "baselineFitN": 109,
+              "baselineMeanDBE": 549.2844036697247
+            }
+          ],
+          "medianAbsError": 10,
+          "brier30": 0.19920685221288917,
+          "brier90": 0.18232190535799062,
+          "nCheckpoints": 5
+        }
+      ]
+    }
   },
-  "results": [
+  "electionDateBugDiagnostic": [
     {
       "cycle": 1972,
-      "asOf": "1971-06-26",
-      "actualNext": "1971-09-24",
-      "median": "1972-11-27",
-      "errorDays": -430,
-      "p30": 0.03922216615210045,
-      "baselineP30": 0.038934043595463555,
-      "status": "model_forecast"
-    },
-    {
-      "cycle": 1976,
-      "asOf": "1974-11-24",
-      "actualNext": "1974-12-12",
-      "median": "1976-04-27",
-      "errorDays": -502,
-      "p30": 0.03922216615210045,
-      "baselineP30": 0.038934043595463555,
-      "status": "model_forecast"
-    },
-    {
-      "cycle": 1980,
-      "asOf": "1978-08-31",
-      "actualNext": "1978-11-29",
-      "median": "1980-02-02",
-      "errorDays": -430,
-      "p30": 0.03923707311303116,
-      "baselineP30": 0.03890069687944067,
-      "status": "model_forecast"
-    },
-    {
-      "cycle": 1984,
-      "asOf": "1983-02-03",
-      "actualNext": "1983-02-17",
-      "median": "1984-07-06",
-      "errorDays": -505,
-      "p30": 0.03931270377915361,
-      "baselineP30": 0.03900448485612662,
-      "status": "model_forecast"
-    },
-    {
-      "cycle": 1988,
-      "asOf": "1987-07-12",
-      "actualNext": "1987-10-10",
-      "median": "1988-12-12",
-      "errorDays": -429,
-      "p30": 0.03931270377915361,
-      "baselineP30": 0.03900448485612662,
-      "status": "model_forecast"
-    },
-    {
-      "cycle": 1992,
-      "asOf": "1991-10-04",
-      "actualNext": "1991-10-21",
-      "median": "1993-03-12",
-      "errorDays": -508,
-      "p30": 0.0388402820446178,
-      "baselineP30": 0.03863054725482357,
-      "status": "model_forecast"
-    },
-    {
-      "cycle": 2000,
-      "asOf": "1999-06-13",
-      "actualNext": "1999-06-16",
-      "median": "2000-11-13",
-      "errorDays": -516,
-      "p30": 0.039344557916203435,
-      "baselineP30": 0.03900990320791116,
-      "status": "model_forecast"
-    },
-    {
-      "cycle": 2004,
-      "asOf": "2003-09-03",
-      "actualNext": "2003-09-16",
-      "median": "2005-02-10",
-      "errorDays": -513,
-      "p30": 0.038808751015230174,
-      "baselineP30": 0.03857851000907294,
-      "status": "model_forecast"
-    },
-    {
-      "cycle": 2008,
-      "asOf": "2006-09-01",
-      "actualNext": "2006-11-30",
-      "median": "2008-02-03",
-      "errorDays": -430,
-      "p30": 0.03926650668089042,
-      "baselineP30": 0.03892616174534245,
-      "status": "model_forecast"
+      "asOf": "1971-10-04",
+      "wrongElectionDate": "2028-11-07",
+      "rightElectionDate": "1972-11-07",
+      "wrongMedian": null,
+      "rightMedian": null,
+      "wrongDaysToElectionConfig": 20854,
+      "rightDaysToElectionConfig": 400
     },
     {
       "cycle": 2016,
-      "asOf": "2015-03-24",
-      "actualNext": "2015-04-07",
-      "median": "2016-08-23",
-      "errorDays": -504,
-      "p30": 0.039350572213724434,
-      "baselineP30": 0.03898681611253745,
-      "status": "model_forecast"
+      "asOf": "2015-10-05",
+      "wrongElectionDate": "2028-11-07",
+      "rightElectionDate": "2016-11-08",
+      "wrongMedian": null,
+      "rightMedian": null,
+      "wrongDaysToElectionConfig": 4782,
+      "rightDaysToElectionConfig": 400
     },
     {
       "cycle": 2020,
-      "asOf": "2017-04-29",
-      "actualNext": "2017-07-28",
-      "median": "2018-10-03",
-      "errorDays": -432,
-      "p30": 0.03905800349001202,
-      "baselineP30": 0.038750466476634125,
-      "status": "model_forecast"
+      "asOf": "2019-09-30",
+      "wrongElectionDate": "2028-11-07",
+      "rightElectionDate": "2020-11-03",
+      "wrongMedian": null,
+      "rightMedian": null,
+      "wrongDaysToElectionConfig": 3326,
+      "rightDaysToElectionConfig": 400
     },
     {
       "cycle": 2024,
-      "asOf": "2022-11-12",
-      "actualNext": "2022-11-15",
-      "median": "2024-04-11",
-      "errorDays": -513,
-      "p30": 0.039542702679460584,
-      "baselineP30": 0.03915761321090771,
-      "status": "model_forecast"
+      "asOf": "2023-10-02",
+      "wrongElectionDate": "2028-11-07",
+      "rightElectionDate": "2024-11-05",
+      "wrongMedian": null,
+      "rightMedian": null,
+      "wrongDaysToElectionConfig": 1863,
+      "rightDaysToElectionConfig": 400
     }
   ],
-  "note": "Partial historical subset backtest on cited PEF corpus rows only. Not a claim of full-corpus validation. Prospective live scores remain separate."
+  "note": "Corrected historical backtest: cycle-specific election dates, predetermined DBE checkpoints, leave-one-cycle-out / chronological fits without published-mean prior bleed, prospective pools without synthetic dynamic features. Prior 504-day MAE results are invalid and must not be cited as model skill.",
+  "candidatesInSubset": 128,
+  "nonRunnersInPools": 6
 }

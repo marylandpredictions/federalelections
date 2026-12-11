@@ -15,14 +15,17 @@ if str(ROOT) not in sys.path:
 
 from pef import MODEL_VERSION, NLP_RULE_VERSION, __version__
 from pef.backfill.initialize import run_initial_backfill
+from pef.calendar.adapters import ingest_fec_election_dates, merge_calendar_store, save_calendar
 from pef.config import DATA_DIR, PefConfig, ensure_directories
 from pef.evaluate.resolve import resolve_open_forecasts
 from pef.evaluate.scoring import summarize_performance
+from pef.events.announcements import current_announcement_sequence, scan_verified_announcements
 from pef.ledger import append_forecast, read_ledger
 from pef.historical.build_corpus import build as build_historical_corpus
 from pef.model.challenger import run_challenger_assessment
 from pef.model.hazard import fit_baseline, generate_forecast, load_announcements
 from pef.nlp.pipeline import evaluate_labeled_examples, extract_events
+from pef.research.checkpoints import load_research_state, sync_runtime_cache_from_durable
 
 
 def _load_candidates() -> list[dict]:
@@ -65,13 +68,56 @@ def cmd_fit_baseline(_: argparse.Namespace) -> int:
     return 0
 
 
+def _component_health(research: dict) -> dict[str, str]:
+    overall = research.get("status") or "not_started"
+    mapping = {
+        "complete": "healthy",
+        "partial": "limited_historical_coverage",
+        "running": "initializing",
+        "failed": "failed",
+        "temporarily_rate_limited": "temporarily_rate_limited",
+        "awaiting_source_availability": "awaiting_source_availability",
+        "not_started": "initializing",
+    }
+    research_health = mapping.get(overall, "degraded_source_coverage")
+    return {
+        "nationalNewsIngestion": (research.get("national") or {}).get("status") or research_health,
+        "democraticNewsIngestion": ((research.get("party") or {}).get("D") or {}).get("status") or research_health,
+        "republicanNewsIngestion": ((research.get("party") or {}).get("R") or {}).get("status") or research_health,
+        "otherNominationIngestion": ((research.get("party") or {}).get("O") or {}).get("status") or research_health,
+        "politicalCalendarIngestion": (research.get("calendar") or {}).get("status") or "not_started",
+        "candidateNewsIngestion": research_health,
+        "historicalResearch": research_health,
+        "forecastGeneration": "healthy",
+        "forecastArchival": "healthy",
+        "outcomeResolution": "healthy",
+        "performanceEvaluation": "healthy",
+    }
+
+
 def cmd_forecast(args: argparse.Namespace) -> int:
     ensure_directories()
+    sync_runtime_cache_from_durable()
     config = PefConfig.load()
     candidates = _load_candidates()
     if not candidates:
         print("No candidates found. Run backfill or provide seed.", file=sys.stderr)
         return 1
+    # Auto-progress sequence unless explicitly overridden.
+    sequence = int(args.sequence) if args.sequence and args.sequence > 0 else current_announcement_sequence()
+    # Exclude already-announced candidates from the risk set.
+    announced_ids = set()
+    seq_path = DATA_DIR / "announcements" / "sequence-state.json"
+    if seq_path.exists():
+        try:
+            announced_ids = set(json.loads(seq_path.read_text(encoding="utf-8")).get("announcedCandidateIds") or [])
+        except json.JSONDecodeError:
+            announced_ids = set()
+    candidates = [
+        c
+        for c in candidates
+        if c.get("id") not in announced_ids and c.get("status") != "officially_announced"
+    ]
     fit = fit_baseline()
     previous = None
     latest_path = DATA_DIR / "forecasts" / "latest.json"
@@ -85,10 +131,9 @@ def cmd_forecast(args: argparse.Namespace) -> int:
         as_of=args.as_of,
         config=config,
         fit=fit,
-        announcement_sequence=args.sequence,
+        announcement_sequence=sequence,
         previous_forecast=previous,
     )
-    # Baseline = historical timing only (no candidate dynamic features)
     baseline_candidates = [
         {
             **c,
@@ -104,9 +149,18 @@ def cmd_forecast(args: argparse.Namespace) -> int:
         as_of=args.as_of,
         config=config,
         fit=fit,
-        announcement_sequence=args.sequence,
+        announcement_sequence=sequence,
     )
     baseline["status"] = "historical_baseline"
+    # Attach calendar version pointer when available.
+    cal_path = DATA_DIR / "calendar" / "events.json"
+    if cal_path.exists():
+        try:
+            cal = json.loads(cal_path.read_text(encoding="utf-8"))
+            forecast["politicalCalendarVersion"] = cal.get("updatedAt")
+            forecast["politicalCalendarEventCount"] = cal.get("count")
+        except json.JSONDecodeError:
+            pass
     record = append_forecast(forecast, baseline=baseline)
     perf_path = DATA_DIR / "performance" / "latest.json"
     if not perf_path.exists():
@@ -126,6 +180,19 @@ def cmd_forecast(args: argparse.Namespace) -> int:
             prev_status = json.loads(status_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             prev_status = {}
+    research = load_research_state()
+    components = _component_health(research)
+    research_status = research.get("status") or "not_started"
+    if research_status == "complete":
+        health = "ok"
+    elif research_status in {"partial", "temporarily_rate_limited"}:
+        health = "limited_historical_coverage"
+    elif research_status == "awaiting_source_availability":
+        health = "initializing"
+    elif research_status == "failed":
+        health = "degraded"
+    else:
+        health = "initializing"
     status = {
         **prev_status,
         "updatedAt": now,
@@ -135,15 +202,74 @@ def cmd_forecast(args: argparse.Namespace) -> int:
         "modelVersion": MODEL_VERSION,
         "nlpRuleVersion": NLP_RULE_VERSION,
         "forecastStatus": forecast.get("status"),
+        "announcementSequence": sequence,
         "candidateCount": len(candidates),
-        "health": "ok",
+        "health": health,
+        "componentHealth": components,
         "computeHost": "github-actions-or-local",
-        "backfill": json.loads((DATA_DIR / "backfill" / "status.json").read_text(encoding="utf-8"))
-        if (DATA_DIR / "backfill" / "status.json").exists()
-        else {"status": "not_started"},
+        "backfill": research,
     }
     status_path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"forecastId": record["forecastId"], "status": forecast.get("status")}, indent=2))
+    print(
+        json.dumps(
+            {
+                "forecastId": record["forecastId"],
+                "status": forecast.get("status"),
+                "announcementSequence": sequence,
+                "health": health,
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+def cmd_ingest_calendar(args: argparse.Namespace) -> int:
+    ensure_directories()
+    config = PefConfig.load()
+    result = ingest_fec_election_dates(cycle=config.election_cycle, offline=config.offline_mode)
+    path = DATA_DIR / "calendar" / "events.json"
+    existing = []
+    if path.exists():
+        try:
+            existing = list(json.loads(path.read_text(encoding="utf-8")).get("events") or [])
+        except json.JSONDecodeError:
+            existing = []
+    historical_basics = DATA_DIR / "calendar" / "historical-basics.json"
+    hist_events = []
+    if historical_basics.exists():
+        try:
+            from pef.calendar.schema import normalize_calendar_event
+
+            hist_events = [
+                normalize_calendar_event(e)
+                for e in (json.loads(historical_basics.read_text(encoding="utf-8")).get("events") or [])
+            ]
+        except (json.JSONDecodeError, TypeError):
+            hist_events = []
+    merged = merge_calendar_store(existing, list(result.get("events") or []) + hist_events)
+    save_calendar(path, merged)
+    research = load_research_state()
+    research.setdefault("calendar", {})
+    research["calendar"]["status"] = "complete" if result.get("ok") else "partial"
+    research["calendar"]["sources"] = {
+        "fec_election_dates": {
+            "ok": bool(result.get("ok")),
+            "error": result.get("error"),
+            "updatedAt": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+        }
+    }
+    from pef.research.checkpoints import save_research_state
+
+    save_research_state(research)
+    print(json.dumps({"ok": result.get("ok"), "eventCount": len(merged), "source": result.get("source")}, indent=2))
+    return 0
+
+
+def cmd_process_announcements(_: argparse.Namespace) -> int:
+    ensure_directories()
+    result = scan_verified_announcements()
+    print(json.dumps({"processed": result.get("processed"), "sequence": result.get("state", {}).get("announcementSequence")}, indent=2))
     return 0
 
 
@@ -158,106 +284,41 @@ def cmd_nlp_eval(_: argparse.Namespace) -> int:
 
 
 def cmd_backtest(_: argparse.Namespace) -> int:
-    """Chronological next-announcement backtest on verified historical subset."""
-    from datetime import timedelta
+    """Leakage-aware historical backtest with cycle-specific election dates."""
+    from pef.evaluate.backtest import run_corrected_backtest
 
-    from pef.evaluate.scoring import brier_score
-
-    rows = sorted(load_announcements(), key=lambda r: (r["cycle"], r["announced"]))
-    by_cycle: dict[int, list[dict]] = {}
-    for row in rows:
-        by_cycle.setdefault(int(row["cycle"]), []).append(row)
-
-    results = []
-    abs_errors = []
-    dynamic_pairs = []
-    baseline_pairs = []
-    for cycle, announcements in by_cycle.items():
-        if len(announcements) < 2:
-            continue
-        first = announcements[0]
-        second = announcements[1]
-        actual = second["announced"]
-        actual_date = date.fromisoformat(actual)
-        # Evaluate 90 days before the known next announcement when possible.
-        as_of_date = actual_date - timedelta(days=90)
-        if as_of_date <= date.fromisoformat(first["announced"]):
-            as_of_date = date.fromisoformat(first["announced"]) + timedelta(days=1)
-        as_of = as_of_date.isoformat()
-
-        pool = []
-        for later in announcements[1:]:
-            pool.append(
-                {
-                    "id": later["name"].lower().replace(" ", "-"),
-                    "name": later["name"],
-                    "party": later.get("party") or "O",
-                    "office": later.get("office") or "",
-                    "status": "monitoring",
-                    "features": {
-                        "coverage_score": 0.45,
-                        "interest_signal": 0.25,
-                        "polling_signal": 0.3,
-                    },
-                }
-            )
-        if not pool:
-            continue
-        light = PefConfig.load()
-        light.simulation_count = 3_000
-        dynamic = generate_forecast(pool, as_of=as_of, config=light, announcement_sequence=2)
-        baseline_pool = [{**c, "features": {"coverage_score": 0.3}} for c in pool]
-        baseline = generate_forecast(baseline_pool, as_of=as_of, config=light, announcement_sequence=2)
-
-        median = dynamic.get("medianDate")
-        err = None
-        if median:
-            err = (actual_date - date.fromisoformat(median)).days
-            abs_errors.append(abs(err))
-        hit_30 = 1 if (actual_date - as_of_date).days <= 30 else 0
-        dynamic_pairs.append((dynamic["horizons"]["h30"], hit_30))
-        baseline_pairs.append((baseline["horizons"]["h30"], hit_30))
-        results.append(
-            {
-                "cycle": cycle,
-                "asOf": as_of,
-                "actualNext": actual,
-                "median": median,
-                "errorDays": err,
-                "p30": dynamic["horizons"]["h30"],
-                "baselineP30": baseline["horizons"]["h30"],
-                "status": dynamic["status"],
-            }
-        )
-
-    dynamic_brier = brier_score(dynamic_pairs) if dynamic_pairs else None
-    baseline_brier = brier_score(baseline_pairs) if baseline_pairs else None
-    summary = {
-        "cyclesEvaluated": len(results),
-        "candidatesInSubset": len(rows),
-        "medianAbsError": (
-            sorted(abs_errors)[len(abs_errors) // 2] if abs_errors else None
-        ),
-        "baselineComparison": {
-            "dynamicBrier": dynamic_brier,
-            "baselineBrier": baseline_brier,
-            "dynamicOutperformsBaseline": (
-                None
-                if dynamic_brier is None or baseline_brier is None
-                else dynamic_brier < baseline_brier - 1e-6
-            ),
-            "metric": "Brier on 30-day next-announcement hit, evaluated ~90 days before actual next announcement",
-        },
-        "results": results,
-        "note": (
-            "Partial historical subset backtest on cited PEF corpus rows only. "
-            "Not a claim of full-corpus validation. Prospective live scores remain separate."
-        ),
-    }
+    summary = run_corrected_backtest(simulation_count=1_500)
     out = DATA_DIR / "performance" / "historical-backtest.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(summary, indent=2))
+    # Keep a deprecated alias note for readers of the old schema.
+    legacy = {
+        "deprecated": True,
+        "replacedBy": "data/pef/performance/historical-backtest.json (schema pef-backtest-v2)",
+        "note": (
+            "The previous backtest used 2028 election dates for historical cycles and "
+            "leaked future announcement timing into checkpoint selection. Those results "
+            "are invalid."
+        ),
+    }
+    (DATA_DIR / "performance" / "historical-backtest-v1-invalid.json").write_text(
+        json.dumps(legacy, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps({
+        "schemaVersion": summary.get("schemaVersion"),
+        "leaveOneCycleOut": {
+            "cycles": summary["modes"]["leave_one_cycle_out"]["cyclesEvaluated"],
+            "medianAbsError": summary["modes"]["leave_one_cycle_out"]["medianAbsError"],
+            "brier30": summary["modes"]["leave_one_cycle_out"]["brier30"],
+        },
+        "chronological": {
+            "cycles": summary["modes"]["chronological"]["cyclesEvaluated"],
+            "medianAbsError": summary["modes"]["chronological"]["medianAbsError"],
+            "brier30": summary["modes"]["chronological"]["brier30"],
+        },
+        "bugDiagnosticCycles": len(summary.get("electionDateBugDiagnostic") or []),
+    }, indent=2))
     return 0
 
 
@@ -351,7 +412,12 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("fit-baseline")
     p_forecast = sub.add_parser("forecast")
     p_forecast.add_argument("--as-of", default=None)
-    p_forecast.add_argument("--sequence", type=int, default=1)
+    p_forecast.add_argument(
+        "--sequence",
+        type=int,
+        default=0,
+        help="Announcement sequence (0 = auto from verified announcement state)",
+    )
     sub.add_parser("nlp-eval")
     sub.add_parser("backtest")
     sub.add_parser("sensitivity")
@@ -359,6 +425,8 @@ def main(argv: list[str] | None = None) -> int:
     p_resolve.add_argument("--today", default=None)
     sub.add_parser("build-corpus")
     sub.add_parser("assess-challengers")
+    sub.add_parser("ingest-calendar")
+    sub.add_parser("process-announcements")
     p_extract = sub.add_parser("extract")
     p_extract.add_argument("--text", default="")
     p_extract.add_argument("--text-file")
@@ -378,6 +446,8 @@ def main(argv: list[str] | None = None) -> int:
         "resolve": cmd_resolve,
         "build-corpus": cmd_build_corpus,
         "assess-challengers": cmd_assess_challengers,
+        "ingest-calendar": cmd_ingest_calendar,
+        "process-announcements": cmd_process_announcements,
         "extract": cmd_extract,
     }
     return commands[args.command](args)

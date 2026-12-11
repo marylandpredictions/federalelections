@@ -52,6 +52,81 @@ def days_before_election(announced: str, cycle: int) -> int:
     return (_parse(ELECTION_DATES[cycle]) - _parse(announced)).days
 
 
+def office_class(office: str | None) -> str:
+    text = (office or "").lower()
+    if re.search(r"\bvice president\b", text):
+        return "vice_president"
+    if re.search(r"\bformer president\b", text) or (
+        re.search(r"\bpresident\b", text) and "presidential" not in text
+    ):
+        return "president"
+    if "governor" in text:
+        return "governor"
+    if "senator" in text:
+        return "senator"
+    if "representative" in text or "house" in text:
+        return "representative"
+    if "mayor" in text or "secretary" in text or "cabinet" in text or "ambassador" in text:
+        return "executive_other"
+    if "presidential" in text or "prior presidential" in text:
+        return "prior_presidential"
+    return "other"
+
+
+DEFAULT_OFFICE_PRIORS = {
+    "vice_president": 0.45,
+    "president": 0.55,
+    "governor": 0.28,
+    "senator": 0.22,
+    "representative": 0.12,
+    "executive_other": 0.10,
+    "prior_presidential": 0.18,
+    "other": 0.08,
+}
+
+
+@dataclass
+class OfficePriorFit:
+    priors: dict[str, float]
+    counts: dict[str, dict[str, int]]
+    n_pool: int
+    n_announced: int
+    fitted: bool
+    source_note: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "priors": self.priors,
+            "counts": self.counts,
+            "nPool": self.n_pool,
+            "nAnnounced": self.n_announced,
+            "fitted": self.fitted,
+            "sourceNote": self.source_note,
+        }
+
+
+@dataclass
+class NextAnnouncementBaseline:
+    """Empirical next-announcement waiting process (not individual announcement density)."""
+
+    mean_gap_days: float
+    std_gap_days: float
+    mean_first_dbe: float
+    n_gaps: int
+    n_first: int
+    source_note: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "meanGapDays": self.mean_gap_days,
+            "stdGapDays": self.std_gap_days,
+            "meanFirstDaysBeforeElection": self.mean_first_dbe,
+            "nGaps": self.n_gaps,
+            "nFirst": self.n_first,
+            "sourceNote": self.source_note,
+        }
+
+
 @dataclass
 class BaselineFit:
     mean_days_before: float
@@ -60,9 +135,11 @@ class BaselineFit:
     early_share_before_midterm_year_end: float
     by_party_mean: dict[str, float]
     source_note: str
+    office_priors: OfficePriorFit | None = None
+    next_announcement: NextAnnouncementBaseline | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload = {
             "meanDaysBeforeElection": self.mean_days_before,
             "stdDaysBeforeElection": self.std_days_before,
             "n": self.n,
@@ -70,7 +147,14 @@ class BaselineFit:
             "byPartyMean": self.by_party_mean,
             "sourceNote": self.source_note,
             "modelVersion": MODEL_VERSION,
+            "officePriorsFitted": bool(self.office_priors and self.office_priors.fitted),
+            "nextAnnouncementBaselineFitted": bool(self.next_announcement and self.next_announcement.n_gaps > 0),
         }
+        if self.office_priors:
+            payload["officePriors"] = self.office_priors.to_dict()
+        if self.next_announcement:
+            payload["nextAnnouncementBaseline"] = self.next_announcement.to_dict()
+        return payload
 
 
 def load_announcements(path: Path | None = None) -> list[dict]:
@@ -79,14 +163,153 @@ def load_announcements(path: Path | None = None) -> list[dict]:
     return list(payload.get("announcements") or [])
 
 
-def fit_baseline(announcements: list[dict] | None = None) -> BaselineFit:
+def fit_office_priors(
+    announcements: list[dict] | None = None,
+    *,
+    pools_path: Path | None = None,
+    exclude_cycles: set[int] | None = None,
+) -> OfficePriorFit:
+    """Estimate eventual-run priors by office class from prospective pools.
+
+    Uses Laplace-smoothed rates: announced / pool members per office class.
+    Cycles without reconstructed pools contribute only announced names (weaker).
+    """
     rows = announcements if announcements is not None else load_announcements()
+    excluded = exclude_cycles or set()
+    pools_path = pools_path or DATA_DIR / "historical" / "prospective-pools.json"
+    pools: dict[str, Any] = {}
+    if pools_path.exists():
+        pools = json.loads(pools_path.read_text(encoding="utf-8")).get("pools") or {}
+
+    counts: dict[str, dict[str, int]] = {
+        cls: {"announced": 0, "pool": 0} for cls in DEFAULT_OFFICE_PRIORS
+    }
+    for cycle_key, payload in pools.items():
+        try:
+            cycle = int(cycle_key)
+        except ValueError:
+            continue
+        if cycle in excluded:
+            continue
+        for cand in payload.get("candidates") or []:
+            cls = office_class(cand.get("office"))
+            counts.setdefault(cls, {"announced": 0, "pool": 0})
+            counts[cls]["pool"] += 1
+            if cand.get("eventuallyAnnounced") or cand.get("actualAnnouncementDate"):
+                counts[cls]["announced"] += 1
+
+    # Supplement with announcement corpus offices when pool coverage is thin.
+    for row in rows:
+        cycle = int(row.get("cycle") or 0)
+        if cycle in excluded:
+            continue
+        cls = office_class(row.get("office"))
+        counts.setdefault(cls, {"announced": 0, "pool": 0})
+        if counts[cls]["pool"] == 0:
+            # No pool for this class yet — count announcers only with weak denominator.
+            counts[cls]["announced"] += 1
+            counts[cls]["pool"] += 1
+
+    priors = dict(DEFAULT_OFFICE_PRIORS)
+    fitted_any = False
+    n_pool = sum(int(c["pool"]) for c in counts.values())
+    n_ann = sum(int(c["announced"]) for c in counts.values())
+    # Many reconstructed pools are still announcer-heavy. If the overall announce
+    # rate exceeds 70%, treat empirical rates as upper-biased and shrink hard
+    # toward defaults rather than publishing near-certain participation priors.
+    announcer_heavy = n_pool > 0 and (n_ann / n_pool) > 0.70
+    for cls, c in counts.items():
+        pool_n = int(c["pool"])
+        ann_n = int(c["announced"])
+        if pool_n < 8:
+            continue
+        default = DEFAULT_OFFICE_PRIORS.get(cls, 0.08)
+        alpha = 8.0 if announcer_heavy else 2.0
+        rate = (ann_n + alpha * default) / (pool_n + alpha)
+        if announcer_heavy:
+            # Keep a small empirical nudge only; do not trust near-1 rates.
+            rate = 0.15 * rate + 0.85 * default
+        priors[cls] = float(np.clip(rate, 0.02, 0.65))
+        fitted_any = True
+    return OfficePriorFit(
+        priors=priors,
+        counts=counts,
+        n_pool=n_pool,
+        n_announced=n_ann,
+        fitted=fitted_any and not announcer_heavy,
+        source_note=(
+            "Office-class priors remain largely default because reconstructed "
+            "prospective pools are announcer-heavy (announce rate > 70%). Empirical "
+            "rates are recorded but heavily shrunk toward defaults until non-runner "
+            "coverage improves."
+            if announcer_heavy
+            else (
+                "Office-class eventual-run priors fitted from historical prospective pools "
+                "with Laplace smoothing where n_pool >= 8; defaults retained for sparse classes."
+                if fitted_any
+                else "Insufficient pool coverage; default office priors retained (experimental)."
+            )
+        ),
+    )
+
+
+def fit_next_announcement_baseline(
+    announcements: list[dict] | None = None,
+    *,
+    exclude_cycles: set[int] | None = None,
+) -> NextAnnouncementBaseline:
+    """Fit gaps between successive qualifying announcements and first-in-cycle timing."""
+    rows = announcements if announcements is not None else load_announcements()
+    excluded = exclude_cycles or set()
+    by_cycle: dict[int, list[date]] = {}
+    for row in rows:
+        cycle = int(row["cycle"])
+        if cycle not in ELECTION_DATES or cycle in excluded:
+            continue
+        by_cycle.setdefault(cycle, []).append(_parse(row["announced"]))
+    gaps: list[float] = []
+    first_dbe: list[float] = []
+    for cycle, dates in by_cycle.items():
+        ordered = sorted(dates)
+        election = _parse(ELECTION_DATES[cycle])
+        if ordered:
+            first_dbe.append(float((election - ordered[0]).days))
+        for prev, nxt in zip(ordered, ordered[1:]):
+            gaps.append(float((nxt - prev).days))
+    gap_arr = np.asarray(gaps, dtype=float)
+    first_arr = np.asarray(first_dbe, dtype=float)
+    return NextAnnouncementBaseline(
+        mean_gap_days=float(gap_arr.mean()) if len(gap_arr) else 45.0,
+        std_gap_days=float(gap_arr.std(ddof=1)) if len(gap_arr) > 1 else 40.0,
+        mean_first_dbe=float(first_arr.mean()) if len(first_arr) else 600.0,
+        n_gaps=len(gap_arr),
+        n_first=len(first_arr),
+        source_note=(
+            f"Empirical next-announcement gaps from {len(by_cycle)} cycles "
+            f"({len(gap_arr)} successive gaps)."
+        ),
+    )
+
+
+def fit_baseline(
+    announcements: list[dict] | None = None,
+    *,
+    exclude_cycles: set[int] | None = None,
+    use_published_mean_prior: bool = True,
+) -> BaselineFit:
+    """Fit timing baseline, optionally excluding evaluation cycles (leakage control).
+
+    When ``use_published_mean_prior`` is False, do not shrink toward the Smart
+    Politics published mean (which mixes all cycles including held-out ones).
+    """
+    rows = announcements if announcements is not None else load_announcements()
+    excluded = exclude_cycles or set()
     days = []
     by_party: dict[str, list[float]] = {}
     early = 0
     for row in rows:
         cycle = int(row["cycle"])
-        if cycle not in ELECTION_DATES:
+        if cycle not in ELECTION_DATES or cycle in excluded:
             continue
         dbe = days_before_election(row["announced"], cycle)
         days.append(dbe)
@@ -101,10 +324,18 @@ def fit_baseline(announcements: list[dict] | None = None) -> BaselineFit:
     published_mean = 523.0
     n = len(arr)
     sample_mean = float(arr.mean()) if n else published_mean
-    # Empirical-Bayes shrink toward published corpus mean.
-    shrink = n / (n + 40)
-    mean = shrink * sample_mean + (1 - shrink) * published_mean
+    if use_published_mean_prior and n:
+        # Empirical-Bayes shrink toward published corpus mean.
+        shrink = n / (n + 40)
+        mean = shrink * sample_mean + (1 - shrink) * published_mean
+        prior_note = "with shrinkage toward Smart Politics published mean of 523 days"
+    else:
+        mean = sample_mean if n else published_mean
+        prior_note = "without published-mean prior (leave-one-cycle evaluation)"
     std = float(arr.std(ddof=1)) if n > 1 else 180.0
+    excluded_note = f" Excluded cycles: {sorted(excluded)}." if excluded else ""
+    office = fit_office_priors(rows, exclude_cycles=excluded)
+    next_base = fit_next_announcement_baseline(rows, exclude_cycles=excluded)
     return BaselineFit(
         mean_days_before=mean,
         std_days_before=max(60.0, std),
@@ -112,10 +343,24 @@ def fit_baseline(announcements: list[dict] | None = None) -> BaselineFit:
         early_share_before_midterm_year_end=early / n if n else 0.06,
         by_party_mean={k: float(np.mean(v)) for k, v in by_party.items()},
         source_note=(
-            "Fitted from verified PEF subset with shrinkage toward Smart Politics "
-            "1972–2024 published mean of 523 days before Election Day."
+            f"Fitted from verified PEF subset {prior_note}.{excluded_note}"
         ),
+        office_priors=office,
+        next_announcement=next_base,
     )
+
+
+def config_for_cycle(cycle: int, *, simulation_count: int | None = None) -> PefConfig:
+    """Build a PefConfig pinned to a historical (or current) election cycle."""
+    if cycle not in ELECTION_DATES:
+        raise ValueError(f"Unknown election cycle: {cycle}")
+    cfg = PefConfig.load()
+    cfg.election_cycle = int(cycle)
+    cfg.election_date = ELECTION_DATES[cycle]
+    if simulation_count is not None:
+        cfg.simulation_count = int(simulation_count)
+    # Horizon: from as_of will still be capped by days to election inside generate_forecast.
+    return cfg
 
 
 def logistic(x: np.ndarray | float) -> np.ndarray | float:
@@ -125,60 +370,86 @@ def logistic(x: np.ndarray | float) -> np.ndarray | float:
 def baseline_daily_hazard(
     days_before: np.ndarray,
     fit: BaselineFit,
+    *,
+    announcement_sequence: int = 1,
 ) -> np.ndarray:
-    """Smooth historical timing kernel as a daily hazard proxy.
+    """Cycle-level next-announcement daily hazard proxy.
 
-    Uses a logistic bump around the historical mean days-before-election,
-    normalized so the integrated hazard over a long horizon is moderate.
+    Sequence 1 uses the individual-announcement timing kernel centered on the
+    historical mean days-before-election (and first-announcement DBE when available).
+    Later sequences blend in the empirical successive-gap waiting process.
     """
-    z = (days_before - fit.mean_days_before) / fit.std_days_before
-    # Higher hazard near historical mean announcement timing.
-    density = np.exp(-0.5 * z**2) / (fit.std_days_before * math.sqrt(2 * math.pi))
-    # Convert density-like shape into a small daily hazard scale.
-    return np.clip(density * 2.5, 1e-6, 0.08)
+    center = fit.mean_days_before
+    width = fit.std_days_before
+    next_base = fit.next_announcement
+    if next_base and next_base.n_first >= 3 and announcement_sequence <= 1:
+        # Prefer first-in-cycle timing for the opening announcement forecast.
+        center = 0.65 * next_base.mean_first_dbe + 0.35 * fit.mean_days_before
+        width = max(width, 120.0)
+    z = (days_before - center) / max(width, 1.0)
+    density = np.exp(-0.5 * z**2) / (max(width, 1.0) * math.sqrt(2 * math.pi))
+    hazard = density * 2.5
+    if next_base and next_base.n_gaps >= 5 and announcement_sequence > 1:
+        # After prior announcements, elevate hazard with a gap-scale floor.
+        mean_gap = max(7.0, next_base.mean_gap_days)
+        gap_hazard = 1.0 / mean_gap
+        hazard = 0.55 * hazard + 0.45 * gap_hazard
+    return np.clip(hazard, 1e-6, 0.08)
 
 
 def candidate_participation_prob(candidate: dict, fit: BaselineFit) -> float:
-    """Prior probability the candidate eventually mounts a qualifying bid.
+    """Mixture-cure participation probability π_i (eventual qualifying bid).
 
-    Historically estimated priors by office class; evidence features adjust
-    log-odds. Sparse information → closer to class prior, not zero.
+    Office-class priors are historically fitted when pool coverage allows.
+    Feature logistic coefficients remain documented fixed priors until ablation
+    supports fitted replacements. π_i enters the next-announcement model as a
+    mixture weight on conditional timing intensity — not as a second independent
+    multiplication of already-normalized next-announcement mass.
     """
-    office = (candidate.get("office") or "").lower()
     status = candidate.get("status") or "monitoring"
     if status in {"officially_announced"}:
         return 1.0
     if status in {"explicitly_declined", "ineligible", "inactive"}:
         return 0.02
 
-    if re.search(r"\bvice president\b", office):
-        prior = 0.45
-    elif re.search(r"\bformer president\b|\bpresident\b", office) and "presidential" not in office:
-        prior = 0.55
-    elif "governor" in office:
-        prior = 0.28
-    elif "senator" in office:
-        prior = 0.22
-    elif "representative" in office or "house" in office:
-        prior = 0.12
-    elif "mayor" in office or "secretary" in office or "cabinet" in office:
-        prior = 0.10
-    elif "presidential" in office or "prior presidential" in office:
-        prior = 0.18
-    else:
-        prior = 0.08
+    cls = office_class(candidate.get("office"))
+    priors = (fit.office_priors.priors if fit.office_priors else DEFAULT_OFFICE_PRIORS)
+    prior = float(priors.get(cls, DEFAULT_OFFICE_PRIORS["other"]))
 
     logit = math.log(prior / (1 - prior))
     features = candidate.get("features") or {}
+    # Fixed-prior feature adjustments (experimental until historically fitted).
     logit += 0.55 * float(features.get("interest_signal", 0))
     logit += 0.70 * float(features.get("staff_signal", 0))
     logit += 0.40 * float(features.get("polling_signal", 0))
     logit += 0.80 * float(features.get("exploratory_signal", 0))
     logit -= 1.40 * float(features.get("decline_signal", 0))
-    # Coverage affects uncertainty elsewhere; mild pull toward prior when sparse.
     coverage = float(features.get("coverage_score", 0.35))
     logit = coverage * logit + (1 - coverage) * math.log(prior / (1 - prior))
     return float(logistic(logit))
+
+
+def _deadline_window_multiplier(features: dict, forecast_date: date) -> float:
+    """Time-varying boost near a stated decision window; decays outside it."""
+    raw = features.get("decision_window_date") or features.get("decisionWindowDate")
+    proximity = float(features.get("deadline_proximity", 0) or 0)
+    if not raw:
+        # Without a dated window, deadline_proximity is a mild constant readiness
+        # signal — not a manufactured spike.
+        return 1.0 + 0.20 * proximity
+    try:
+        target = _parse(str(raw))
+    except ValueError:
+        return 1.0 + 0.20 * proximity
+    delta = (target - forecast_date).days
+    # Smooth bump in the 45 days before the stated window; small after miss.
+    if -7 <= delta <= 45:
+        # Peak at the window date.
+        bump = math.exp(-0.5 * ((delta - 0) / 18.0) ** 2)
+        return 1.0 + 0.85 * proximity * bump
+    if delta < -7:
+        return 1.0 + 0.05 * proximity
+    return 1.0 + 0.10 * proximity
 
 
 def candidate_daily_hazard(
@@ -186,21 +457,30 @@ def candidate_daily_hazard(
     candidate: dict,
     fit: BaselineFit,
     participation: float,
+    *,
+    forecast_date: date | None = None,
 ) -> float:
-    """Conditional hazard of announcing today given not yet announced."""
+    """Conditional daily hazard contribution given not yet announced.
+
+    Uses mixture weight π_i on conditional readiness. Does not claim that
+    integrating these hazards recovers π_i; eventual participation is a
+    separate cure probability.
+    """
     base = float(baseline_daily_hazard(np.asarray([days_before]), fit)[0])
     features = candidate.get("features") or {}
-    # Dynamic multipliers — capped to avoid explosive hazards.
     urgency = 1.0
     urgency += 0.35 * float(features.get("interest_signal", 0))
     urgency += 0.55 * float(features.get("staff_signal", 0))
-    urgency += 0.45 * float(features.get("deadline_proximity", 0))
     urgency += 0.25 * float(features.get("polling_signal", 0))
+    urgency += 0.35 * float(features.get("exploratory_signal", 0))
+    if forecast_date is not None:
+        urgency *= _deadline_window_multiplier(features, forecast_date)
+    else:
+        urgency += 0.20 * float(features.get("deadline_proximity", 0))
     urgency *= max(0.05, 1.0 - 0.85 * float(features.get("decline_signal", 0)))
-    # Condition on eventual participation without double-counting into an
-    # unconditional product incorrectly: scale latent intensity, then logistic.
+    # Mixture-cure style intensity: π scales conditional timing urgency.
     intensity = math.log(base / (1 - base + 1e-12)) + math.log(max(urgency, 1e-6))
-    intensity += 0.35 * math.log(max(participation, 1e-6) / max(1 - participation, 1e-6))
+    intensity += math.log(max(participation, 1e-6))
     return float(np.clip(logistic(intensity), 1e-7, 0.25))
 
 
@@ -268,35 +548,42 @@ def generate_forecast(
     dates = [(as_of_date + timedelta(days=int(i) + 1)).isoformat() for i in days]
     days_before = np.asarray([(election - _parse(d)).days for d in dates], dtype=float)
 
-    # Cycle-level next-announcement hazard from the historical timing baseline.
+    # Cycle-level next-announcement hazard from the historical timing / gap baseline.
     # Candidate features redistribute that hazard; they must not multiply it by
     # pool size under naive independence (which produced absurd near-term mass).
-    base_H = np.clip(baseline_daily_hazard(days_before, fit), 1e-6, 0.05)
-    # After at least one qualifying announcement in the cycle, historical gaps
-    # between successive announcements are often weeks/months — lift the floor.
+    base_H = np.clip(
+        baseline_daily_hazard(days_before, fit, announcement_sequence=announcement_sequence),
+        1e-6,
+        0.05,
+    )
     prior_count = max(0, int(announcement_sequence) - 1)
     if prior_count > 0:
-        cluster = 1.0 + 0.55 * min(prior_count, 5)
-        base_H = np.clip(base_H * cluster + 0.0015 * min(prior_count, 3), 1e-6, 0.06)
+        cluster = 1.0 + 0.35 * min(prior_count, 5)
+        base_H = np.clip(base_H * cluster + 0.0010 * min(prior_count, 3), 1e-6, 0.06)
+
+    # Time-varying candidate intensities (deadline windows shift over the horizon).
     intensities = np.zeros((len(pool), horizon), dtype=float)
     for i, candidate in enumerate(pool):
         part = participation[candidate["id"]]
         features = candidate.get("features") or {}
-        urgency = 1.0
-        urgency += 0.35 * float(features.get("interest_signal", 0))
-        urgency += 0.55 * float(features.get("staff_signal", 0))
-        urgency += 0.45 * float(features.get("deadline_proximity", 0))
-        urgency += 0.25 * float(features.get("polling_signal", 0))
-        urgency *= max(0.05, 1.0 - 0.85 * float(features.get("decline_signal", 0)))
-        intensities[i, :] = max(1e-6, part) * max(1e-6, urgency)
+        for t in range(horizon):
+            fdate = _parse(dates[t])
+            urgency = 1.0
+            urgency += 0.35 * float(features.get("interest_signal", 0))
+            urgency += 0.55 * float(features.get("staff_signal", 0))
+            urgency += 0.25 * float(features.get("polling_signal", 0))
+            urgency += 0.35 * float(features.get("exploratory_signal", 0))
+            urgency *= _deadline_window_multiplier(features, fdate)
+            urgency *= max(0.05, 1.0 - 0.85 * float(features.get("decline_signal", 0)))
+            # Mixture weight π_i on conditional readiness.
+            intensities[i, t] = max(1e-6, part) * max(1e-6, urgency)
 
     intensity_sum = intensities.sum(axis=0)
     intensity_sum = np.where(intensity_sum <= 0, 1.0, intensity_sum)
-    # Mild cycle boost from average readiness, capped.
     mean_urgency = float(np.mean(intensity_sum / max(len(pool), 1)))
     cycle_boost = float(np.clip(0.85 + 0.15 * mean_urgency, 0.7, 1.35))
     H = np.clip(base_H * cycle_boost, 1e-6, 0.08)
-    # Allocate so product_i (1 - h_i) = 1 - H(t)
+    # Unified cross-party hazard: allocate so product_i (1 - h_i) = 1 - H(t)
     shares = intensities / intensity_sum
     hazards = 1.0 - np.power(1.0 - H, shares)
     # Next-announcement density under conditional independence
@@ -557,8 +844,21 @@ def generate_forecast(
         },
         "methodologyFlags": {
             "timingBaselineFitted": True,
+            "nextAnnouncementBaselineFitted": bool(fit.next_announcement and fit.next_announcement.n_gaps > 0),
             "featureCoefficientsFitted": False,
-            "officePriorsFitted": False,
+            "officePriorsFitted": bool(fit.office_priors and fit.office_priors.fitted),
+            "participationFramework": "mixture_cure_weights",
             "dynamicFeaturesActive": feature_nonzero,
+            "timeVaryingHazards": True,
+            "unifiedCrossPartyTarget": True,
+        },
+        "participationFramework": {
+            "type": "mixture_cure_weights",
+            "formula": "S_i(t)=(1-π_i)+π_i S_i,run(t); next-announcement intensities use π_i as mixture weights",
+            "note": (
+                "pEventuallyRuns is the cure probability π_i. It is not recovered by "
+                "integrating next-announcement hazards, which are conditioned on the "
+                "unified next-announcement process across the risk set."
+            ),
         },
     }

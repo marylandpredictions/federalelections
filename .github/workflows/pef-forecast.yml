@@ -3,6 +3,7 @@ name: PEF forecast
 on:
   schedule:
     # Once daily (UTC). Keeps Media Cloud / Actions usage low.
+    # Override via repo variable PEF_CRON if needed (document only; Actions cron is static).
     - cron: "20 12 * * *"
   workflow_dispatch:
 
@@ -11,7 +12,7 @@ permissions:
 
 concurrency:
   group: pef-forecast-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -60,7 +61,7 @@ jobs:
           path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
           PY
 
-      - name: Run PEF pipeline
+      - name: Run PEF autonomous pipeline
         env:
           PYTHONPATH: scripts/pef
           # PEF compute runs here, not on Render. Put keys in GitHub → Settings → Secrets.
@@ -68,24 +69,45 @@ jobs:
           MEDIACLOUD_API_KEY: ${{ secrets.MEDIACLOUD_API_KEY }}
           OPENFEC_API_KEY: ${{ secrets.OPENFEC_API_KEY }}
         run: |
+          set -e
+          CRITICAL=0
+          # 1. Restore durable research checkpoints into runtime
+          python - <<'PY'
+          from pef.research.checkpoints import sync_runtime_cache_from_durable
+          sync_runtime_cache_from_durable()
+          print("research checkpoints restored")
+          PY
+          # 2. Political calendar updates
+          python -m pef ingest-calendar || CRITICAL=1
+          # 3-7. Historical corpus + incremental backfill (national/party/candidate layers)
+          python -m pef build-corpus || true
           set +e
-          python -m pef build-corpus
           python -m pef backfill
           BACKFILL_RC=$?
+          set -e
+          # 8-10. Process announcements after verification gates inside backfill
+          python -m pef process-announcements || true
+          # 11-14. Fit + forecast + archive
           python -m pef fit-baseline
+          set +e
           python -m pef forecast
           FORECAST_RC=$?
+          set -e
+          # 15-17. Resolve / evaluate / challengers (diagnostics may soft-fail)
           python -m pef resolve || true
           python -m pef nlp-eval || true
           python -m pef backtest || true
           python -m pef sensitivity || true
           python -m pef assess-challengers || true
           if [ "$FORECAST_RC" -ne 0 ]; then
-            echo "Forecast step failed; retaining last valid latest.json if present."
+            echo "CRITICAL: forecast failed; retaining last valid latest.json if present."
             exit 1
           fi
           if [ "$BACKFILL_RC" -ne 0 ]; then
-            echo "Backfill reported errors but forecast succeeded; continuing."
+            echo "Backfill reported errors but forecast succeeded; health will reflect limited coverage."
+          fi
+          if [ "$CRITICAL" -ne 0 ]; then
+            echo "Calendar ingest soft-failed; forecast still published with prior calendar state."
           fi
           exit 0
 

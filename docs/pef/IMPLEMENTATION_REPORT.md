@@ -1,181 +1,210 @@
-# PEF Statistical Audit — Implementation Report
+# PEF Rehabilitation — Implementation Report
 
 Date: 2026-12-10  
-Scope: audit of the existing Presidential Entry Forecast, Priority 1–6 improvements, and remaining gaps.
+Model version: `pef-hazard-v2.0`  
+NLP rules: `pef-nlp-rules-v4`  
+Backtest schema: `pef-backtest-v2`
 
-This report uses **actual persisted artifacts** under `data/pef/`. It does not invent events, live grades, or deployment success.
-
----
-
-## 1. Was the original forecasting model genuinely statistically fitted?
-
-**Partially.**
-
-- **Fitted:** timing baseline mean/std from 128 verified historical announcements with empirical-Bayes shrinkage toward the Smart Politics published mean of 523 days (`scripts/pef/pef/model/hazard.py` → `fit_baseline`).
-- **Not fitted:** office-class participation priors and all feature logistic / urgency coefficients (hardcoded).
-- Forecast `methodologyFlags` now publish this distinction.
-
-## 2. Was the original historical backfill actually completed?
-
-**No.** All 16 candidate timelines exist, but each has `eventCount: 0` and failed with `PEF_OFFLINE=1; skipped OpenFEC/GDELT` (or equivalent offline/network skip). Coverage note in `data/pef/backfill/status.json`: **Network research incomplete**.
-
-GDELT, OpenFEC, and Media Cloud integrations are real code paths, not stubs. They have not successfully populated events in the committed artifacts.
-
-## 3. What explains the unusually smooth daily probability distribution?
-
-The historical timing kernel uses std ≈ **161 days**. Early in the cycle, daily next-announcement density changes slowly (mode ≈ 0.37% on 2027-01-22 in the current snapshot). Candidate features are largely zero/seed-like, so redistribution barely reshapes the calendar curve. Smoothness is expected under the current evidence; it was not artificially flattened for display.
-
-## 4. What explains the remaining candidate probability not displayed in the original table?
-
-From `forecasts/latest.json` probability accounting:
-
-| Category | Mass |
-| --- | --- |
-| Top 12 displayed named candidates | ≈ 70.6% |
-| Other tracked candidates (4) | ≈ 11.9% |
-| Emerging / unknown | ≈ 2.0% |
-| No announcement in horizon | ≈ 15.5% |
-| **Sum** | **100%** |
-
-The UI previously showed only the top 12 `pNext` values (~70.6%) without residual categories.
-
-## 5. Was the original headline confusing the median with the mode?
-
-**Yes (copy only).** Backend already stored both:
-
-- `medianDate` = 2027-05-06 (first date with cumulative ≥ 50%)
-- `mostProbableDate` = 2027-01-22
-- `mostProbableWeek` = 2027-01-18
-
-The page said “most likely around May 6,” which describes the mode, not the median. Headline copy now uses the 50%-by formulation when the unconditional median is defined, and includes the year.
-
-## 6. How many candidates are now tracked?
-
-**16** seeded/pool candidates, plus **1** emerging/unknown residual row in the forecast (17 probability rows). No automatic promotion from news discovery yet; `discovery-review-queue.json` is reserved for manual review.
-
-## 7. How much historical research has actually been completed?
-
-- Historical corpus: **128** cited announcement rows (~57% of unpublished Smart Politics 223).
-- Current-cycle timelines: **16/16** files present.
-- Verified political developments stored: **0**.
-- Article-like records stored: **0**.
-
-## 8. How many genuine verified political developments are stored?
-
-**0** in `data/pef/events/verified-developments.json` and all timelines.
-
-## 9. Which NLP event categories are functioning?
-
-Rule categories with fixture coverage under `pef-nlp-rules-v3`:
-
-- formal_presidential_announcement
-- unverified_speculation (negation/speculation guards)
-- endorsement
-- historical_campaign_reference
-- decision_not_to_run
-- expression_of_interest
-- exploratory_committee
-- fec_registration
-- campaign_staff_hire (**staff-v2** requires presidential context; gov reelection alone is rejected)
-- decision_deadline
-
-spaCy NER assist is wired for PERSON alias enrichment when the model is installed; current local eval reported `spacyAvailable: false`. Fixture F1 remains high on a small labeled set and is **not** a production accuracy claim.
-
-## 10. Which scheduled production processes have been verified?
-
-| Process | Verified how |
-| --- | --- |
-| GitHub Actions workflow definition | Present: daily cron + `workflow_dispatch` in `.github/workflows/pef-forecast.yml` |
-| Soft-fail around non-forecast steps | Implemented in workflow |
-| Attempted vs successful timestamps | Written into `data/pef/status.json` on forecast |
-| Render PEF compute | **Not used** — Render serves Node + committed JSON only |
-| Successful Actions network backfill in production | **Not verified in this pass** (local artifacts still offline/empty; `gh` not authenticated here to dispatch) |
-
-## 11. What are the actual historical backtesting results?
-
-From `data/pef/performance/historical-backtest.json` after the revised evaluator (~90 days before actual next announcement):
-
-- Cycles evaluated: **12**
-- Candidates in subset: **128**
-- Median absolute date error: **504 days** (poor absolute timing on this partial setup)
-- Dynamic 30-day Brier: **0.5391**
-- Timing-baseline 30-day Brier: **0.5395**
-- Dynamic outperforms baseline on that narrow metric: **yes (tiny margin)**
-
-This is not evidence of strong predictive skill. Prospective live scores remain unpublished (`collecting`).
-
-## 12. Does the dynamic model outperform the historical baseline?
-
-On the revised partial backtest Brier metric above: **barely yes**. Sensitivity analysis (`performance/sensitivity.json`) shows feature bumps move a target candidate’s `pNext` in the expected directions (e.g. decline down, staff up), but aggregate H30 movement is small when only one candidate is perturbed.
-
-Champion–challenger assessment previously retained `pef-hazard-v1.1`; no promotion was made in this pass.
-
-## 13. What has changed in the statistical methodology?
-
-- Explicit unconditional vs conditional prediction intervals
-- Probability accounting object (displayed / other / emerging / no-announce)
-- `pWithin60` / `pWithin90`, `expectedAnnouncementDate`, `deltaPNext` from prior snapshot
-- Status notes + `methodologyFlags`
-- Consistency test suite (`tests/pef/test_forecast_consistency.py`)
-- Backtest now compares dynamic vs baseline at a realistic pre-announcement as-of
-- Sensitivity command added
-- No hand-tuned candidate odds
-
-## 14. What new public transparency features have been implemented?
-
-- Correct median/mode headline language and year
-- Exhaustive residual odds text + absolute probability bars with shared axis
-- Weekly default chart, dynamic Y scale, median/mode markers
-- Expandable horizons + interval explanation
-- Candidate profile pages + `/api/pef/candidate/:id`
-- Developments section + `/api/pef/events` (empty until backfill succeeds)
-- Forecast evolution via ledger detail history
-- Historical backtest + live performance progress + ops panel
-- Expanded methodology HTML/MD
-
-## 15. Which functions still require manual intervention?
-
-- Confirming GitHub secrets (`MEDIACLOUD_API_KEY`, optional `OPENFEC_API_KEY`) and running a successful Actions backfill
-- Promoting names from `discovery-review-queue.json`
-- Expanding the historical announcement corpus beyond 128 cited rows
-- Any judgment calls on announcement verification
-
-## 16. What are the expected recurring operating costs?
-
-- **AI APIs: $0**
-- GitHub Actions: free-tier minutes for one daily Python job
-- Render: existing FEA web service only
-- Media Cloud: free-tier usage within PEF’s soft weekly budget (500 calls/week cap in config)
-
-No new paid infrastructure was added.
-
-## 17. Which features remain incomplete or experimental?
-
-- Network historical backfill with real events (critical gap)
-- Auto candidate discovery / promotion
-- spaCy-dependent matching in environments without the model
-- Informative absolute date backtesting skill (error still huge)
-- Live performance publication (blocked on real 2028 announcements + thresholds)
-- Prediction-interval overlays on the chart are textual/markers only (full band fill not drawn)
-- Forecast evolution charts beyond snapshot table
-
-## 18. What additional work is required before fully production-ready?
-
-1. Successful non-offline Actions backfill that stores real events and updates features.
-2. Re-forecast after that backfill; confirm UI developments populate.
-3. Broader historical corpus or clearer uncertainty when cycles are thin.
-4. Stronger validation until dynamic model shows material skill vs baseline (or simplify).
-5. Continued accumulation of append-only live forecasts until publication thresholds are met.
-
-Until (1) happens, the public product remains a **historically timed baseline with office/seed priors**, not a fully evidence-driven dynamic research system.
+This report answers the rehabilitation questions with **measured artifacts** under `data/pef/` and tested code paths. It distinguishes implemented code from production-network execution. No production network backfill was run in this rehabilitation pass (`PEF_OFFLINE=1` for local validation).
 
 ---
 
-## Files touched (high level)
+## Direct answers (section 47)
 
-- Model: `scripts/pef/pef/model/hazard.py`, `scripts/pef/pef/cli.py`, `scripts/pef/pef/backfill/initialize.py`, `scripts/pef/pef/nlp/pipeline.py`
-- APIs: `scripts/pef/read-public.mjs`, `server.mjs`
-- UI: `features/presidential-entry-forecast*.html`, `assets/pef.js`, `assets/pef.css`
-- Autonomy: `.github/workflows/pef-forecast.yml`
-- Tests: `tests/pef/test_forecast_consistency.py`, `tests/pef/pef-public.test.mjs`
-- Docs: `docs/pef/methodology.md`, this report
+### 1. What caused the original 504-day median prediction error?
+
+**A configuration bug in historical backtesting**, not irreducible forecasting difficulty.
+
+`cmd_backtest()` previously called `generate_forecast()` with the ordinary `PefConfig` pinned to **election date 2028-11-07**. Historical forecasts for 1972–2024 therefore computed days-to-election relative to 2028.
+
+Measured diagnostic (`data/pef/performance/historical-backtest.json` → `electionDateBugDiagnostic`):
+
+| Cycle | Wrong days-to-election (vs 2028) | Correct days-to-election | Delta |
+| --- | ---: | ---: | ---: |
+| 1972 | 20,854 | 400 | +20,454 |
+| 2016 | 4,782 | 400 | +4,382 |
+| 2020 | 3,326 | 400 | +2,926 |
+| 2024 | 1,863 | 400 | +1,463 |
+
+Under the wrong horizon the timing kernel (centered near ~523 days before election) was evaluated at absurd distances, producing systematically biased medians. The published **504-day MAE is invalid** and must not be cited as model skill. A large share of that error is explained by this defect alone; residual error after correction remains (see Q4).
+
+### 2. Has historical election-date alignment been corrected?
+
+**Yes.** `config_for_cycle()` + `ELECTION_DATES` pin each evaluation cycle. Regression tests in `tests/pef/test_historical_election_dates.py` cover 1972, 2008, 2016, 2020, and 2024. All 6 election-date tests pass.
+
+### 3. Has historical information leakage been eliminated?
+
+**Controls implemented; not claimed perfect.**
+
+Corrected methodology (`scripts/pef/pef/evaluate/backtest.py`):
+
+- Predetermined checkpoints by days-before-election (`CHECKPOINT_DBE = 700,550,400,250,120`), not relative to known future announcement dates.
+- Leave-one-cycle-out and chronological fits with `use_published_mean_prior=False`.
+- Prospective pools without synthetic interest/polling/staff features.
+- Future announcement dates stripped from feature construction.
+
+Remaining limitation: prospective pools remain **announcer-heavy** (120 pool members, only **6** explicit non-runners), so participation evaluation is still weak even though leakage controls are in place.
+
+### 4. What are the corrected historical performance results?
+
+From recomputed `pef-backtest-v2` (offline, simulation_count=1500 in CLI run):
+
+| Mode | Cycles | Median abs date error | Brier (30-day) | Brier (90-day) |
+| --- | ---: | ---: | ---: | ---: |
+| Leave-one-cycle-out | 14 | **106 days** | 0.214 | 0.223 |
+| Chronological | 13 | **42 days** | 0.243 | (see artifact) |
+
+These replace the invalid 504-day figure. They are **not** yet sufficient to call the dynamic model validated production skill: pools are thin, dynamic features were zeroed for leakage control, and calendar-layer predictors were not in the ablation set for this run.
+
+### 5. How many historical announcements are verified?
+
+**128** in `data/pef/historical/announcements-verified.json`.
+
+### 6. How many historical non-running prospective candidates are included?
+
+**6** with `eventuallyAnnounced: false` across reconstructed pools (120 total pool rows; 114 announcers). Non-runner coverage is inadequate for strong participation claims.
+
+### 7. Which historical political calendars were reconstructed?
+
+**Partial basics only** in `data/pef/calendar/historical-basics.json` (retrospective anchors for selected Iowa/NH events in 1972, 2008, 2016, 2020, 2024). Not a full debate/filing reconstruction. Current-cycle store `data/pef/calendar/events.json` currently has **2** stub/FEC-derived rows from offline ingest.
+
+### 8. How many historical primary dates were collected?
+
+**5** basic historical primary/caucus anchors in `historical-basics.json` (not a comprehensive state-by-state corpus).
+
+### 9. How many historical debate dates and qualification deadlines were collected?
+
+**0** verified historical debate schedules / qualification deadlines in persisted artifacts. NLP rules for debate/qualification extraction exist (`pef-nlp-rules-v4`) but have not been populated from network research.
+
+### 10. Which political calendar sources are operational?
+
+| Source | Code | Live success in this pass |
+| --- | --- | --- |
+| FEC election-dates adapter | `pef/calendar/adapters.py` | Offline stub path used (`ok: false` under `PEF_OFFLINE`); writes 2 events |
+| FEC reporting deadlines URL | referenced | not retrieved offline |
+| DNC / RNC / Ballotpedia / Green Papers adapters | not fully implemented | — |
+| Versioned schema + `calendar_as_of()` leakage guard | tested | yes |
+
+### 11–14. Current-cycle national / Democratic / Republican / third-party information collected?
+
+**0 verified developments** in committed artifacts. Query families and layered research state exist (`pef/ingest/queries.py`, `pef/research/checkpoints.py`). No production network backfill was executed in this pass by design.
+
+### 15. How many candidate-specific developments were verified?
+
+**0** in `verified-developments.json`. Backfill completion semantics no longer mark offline/partial runs as complete.
+
+### 16. Which model coefficients are statistically fitted?
+
+- Timing baseline mean/std from historical announcements (with optional published-mean shrink for production; disabled in LOCO).
+- Next-announcement gap baseline: mean gap ≈ **40.4 days**, first-announcement mean DBE ≈ **675 days** (n_gaps=114, n_first=14).
+- Office-class priors: **not treated as fitted** while pools are announcer-heavy; defaults retained with heavy shrink (`officePriorsFitted: false`).
+
+### 17. Which coefficients remain unsupported or experimental?
+
+All dynamic feature logistic/urgency weights (`interest_signal`, `staff_signal`, `exploratory_signal`, `polling_signal`, `decline_signal`, deadline multipliers). Marked `featureCoefficientsFitted: false` in forecast methodology flags. National/party calendar effect coefficients are **not** in the production hazard yet.
+
+### 18–20. Which national / party / candidate predictors improve OOS forecasting?
+
+**Not yet established.** Corrected backtest currently evaluates the historical timing baseline with office priors and leakage-safe pools. Feature ablation across national/party/candidate layers is scaffolded as a priority but not completed with network-filled features. Do not claim improvement from expanded intake until ablation artifacts exist.
+
+### 21. Does the combined model outperform the historical baseline?
+
+**Not demonstrated** on corrected OOS evaluation with validated dynamic features. Production status remains limited-data / historical-baseline-with-priors when features are sparse.
+
+### 22. What is the measured NLP precision and recall?
+
+On the **labeled fixture set** (`data/pef/nlp/labeled-fixtures.json`), current eval reports precision=1.0, recall=1.0, F1=1.0 (tp=11, fp=0, fn=0).
+
+**This is fixture accuracy, not production extraction accuracy.** Fixture coverage was expanded for calendar/staff guards in unit tests; a larger historical labeled set is still required before quoting production NLP performance.
+
+### 23. Does automatic candidate discovery work?
+
+**Partially implemented, not production-verified.** Seed discovery + review queue exist; objective auto-promotion rules and polling/FEC-driven promotion are not yet proven on live data. Ordinary promotion is intended to be automatic; ambiguous cases stay in the review queue.
+
+### 24. Does automatic announcement progression work?
+
+**Yes in unit tests.** `pef/events/announcements.py` records verified announcements, increments unified and party sequences, marks pool status `officially_announced`, and CLI `forecast` auto-loads sequence (`--sequence 0`). Workflow runs `process-announcements` before forecast. Not yet exercised by a real 2028 qualifying announcement in production.
+
+### 25. Do historical research checkpoints persist across workflow runs?
+
+**Yes (implemented).** Durable path: `data/pef/research/checkpoints.json` (committed by Actions) mirrored to `.runtime/pef/checkpoints/`. Workflow restores durable state at job start. Unit test covers round-trip.
+
+### 26. Has actual autonomous production execution been verified?
+
+**No** for a successful network-enabled Actions run in this rehabilitation pass. Workflow YAML was rewritten for the full pipeline order; local offline CLI steps (`ingest-calendar`, `fit-baseline`, `backtest`, tests) were verified. Do not claim production autonomy until a green network Actions run populates events.
+
+### 27. Are live performance evaluation units dependence-aware?
+
+**Yes (code).** `effective_sample_size()` discounts overlapping snapshots; horizon cohorts are scored separately in `summarize_performance(..., by_horizon=...)`. Live performance remains in `collecting` maturity with no publishable grades.
+
+### 28. Which model is currently selected for production?
+
+**Historical timing baseline + mixture-cure participation weights + experimental feature priors** (`pef-hazard-v2.0`). Status labels: `limited_data_baseline` / `historical_baseline_with_priors` when dynamic features are sparse. Not a validated dynamic champion.
+
+### 29. What remains experimental or incomplete?
+
+- Network historical backfill for national/party/candidate layers
+- Comprehensive announcement corpus expansion beyond 128
+- Non-runner pool reconstruction
+- Full calendar adapters (DNC/RNC/Ballotpedia/Green Papers/state SOS)
+- Historical debate/filing reconstruction
+- Fitted dynamic feature coefficients + hierarchical ablation
+- Time-varying calendar effects in production hazard
+- Autonomous discovery promotion at scale
+- Expanded NLP labeled set beyond fixtures
+- Verified production Actions network run
+
+### 30. What initial manual configuration is necessary?
+
+- Optional free API keys as GitHub Actions secrets: `MEDIACLOUD_API_KEY`, `OPENFEC_API_KEY`
+- Do **not** set `PEF_OFFLINE` in production Actions
+- No paid AI services
+
+### 31. What ongoing manual intervention remains necessary?
+
+Intended: none for routine research, calendar maintenance, probability edits, outcome recording, or publication. Remaining manual only for genuinely ambiguous discovery/verification edge cases until auto-promotion is proven.
+
+### 32. What are expected recurring operating costs?
+
+- **AI / LLM: $0** (local Python NLP only)
+- Hosting: existing GitHub Actions + site host (unchanged FEA stack)
+- Media Cloud / OpenFEC: free-tier usage within budget caps (`mediacloud_weekly_budget` default 500)
+- No paid infrastructure auto-enabled
+
+---
+
+## Priority completion status
+
+| Priority | Status |
+| --- | --- |
+| P1 Statistical defects (election dates, leakage, participation/cure, next-announcement baseline) | **Done (tested)** |
+| P2 Research infra (statuses, durable checkpoints, article text retrieval) | **Done (code + tests); network unproven** |
+| P3 Political ecosystem (calendar schema/adapters, query families, layers) | **Partial** |
+| P4 NLP + verification gates | **Partial (rules expanded; fixture-only metrics)** |
+| P5 Fitted coeffs / hierarchical features | **Partial (gaps + office prior discipline; features still experimental)** |
+| P6 Corrected validation | **Partial (v2 backtest recomputed; ablation pending)** |
+| P7 Autonomy (sequence progression, workflow, scoring) | **Partial (implemented; production network not verified)** |
+| P8 Public transparency (calendar UI, ops metrics, report) | **Partial (UI + APIs updated)** |
+
+---
+
+## Key code entry points
+
+- Forecast engine: `scripts/pef/pef/model/hazard.py`
+- Corrected backtest: `scripts/pef/pef/evaluate/backtest.py`
+- Durable research state: `scripts/pef/pef/research/checkpoints.py`
+- Calendar: `scripts/pef/pef/calendar/`
+- Verification + announcements: `scripts/pef/pef/events/`
+- Article text: `scripts/pef/pef/ingest/article_text.py`
+- Workflow: `.github/workflows/pef-forecast.yml`
+- Tests: `tests/pef/test_historical_election_dates.py`, `tests/pef/test_rehab_integrity.py`, `tests/pef/test_forecast_consistency.py`
+
+---
+
+## Non-negotiable compliance notes
+
+- Unified cross-party next-announcement target retained (not separate D/R products averaged).
+- No external LLM APIs introduced.
+- Unsupported coefficients are labeled experimental, not fitted.
+- Prior v1 backtest results are explicitly deprecated (`historical-backtest-v1-invalid.json` note).
+- First production network backfill should proceed only after this validated offline rehab; it was **not** executed here.

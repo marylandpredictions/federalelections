@@ -7,6 +7,66 @@
     "D": 552.4705882352941,
     "R": 542.8333333333334
   },
-  "sourceNote": "Fitted from verified PEF subset with shrinkage toward Smart Politics 1972\u20132024 published mean of 523 days before Election Day.",
-  "modelVersion": "pef-hazard-v1.1"
+  "sourceNote": "Fitted from verified PEF subset with shrinkage toward Smart Politics published mean of 523 days.",
+  "modelVersion": "pef-hazard-v2.0",
+  "officePriorsFitted": false,
+  "nextAnnouncementBaselineFitted": true,
+  "officePriors": {
+    "priors": {
+      "vice_president": 0.45,
+      "president": 0.55,
+      "governor": 0.3602857142857143,
+      "senator": 0.3089090909090909,
+      "representative": 0.2017142857142857,
+      "executive_other": 0.1675,
+      "prior_presidential": 0.18,
+      "other": 0.17155555555555557
+    },
+    "counts": {
+      "vice_president": {
+        "announced": 6,
+        "pool": 7
+      },
+      "president": {
+        "announced": 2,
+        "pool": 2
+      },
+      "governor": {
+        "announced": 32,
+        "pool": 34
+      },
+      "senator": {
+        "announced": 34,
+        "pool": 36
+      },
+      "representative": {
+        "announced": 13,
+        "pool": 13
+      },
+      "executive_other": {
+        "announced": 8,
+        "pool": 8
+      },
+      "prior_presidential": {
+        "announced": 1,
+        "pool": 1
+      },
+      "other": {
+        "announced": 18,
+        "pool": 19
+      }
+    },
+    "nPool": 120,
+    "nAnnounced": 114,
+    "fitted": false,
+    "sourceNote": "Office-class priors remain largely default because reconstructed prospective pools are announcer-heavy (announce rate > 70%). Empirical rates are recorded but heavily shrunk toward defaults until non-runner coverage improves."
+  },
+  "nextAnnouncementBaseline": {
+    "meanGapDays": 40.44736842105263,
+    "stdGapDays": 81.39819007198999,
+    "meanFirstDaysBeforeElection": 675.4285714285714,
+    "nGaps": 114,
+    "nFirst": 14,
+    "sourceNote": "Empirical next-announcement gaps from 14 cycles (114 successive gaps)."
+  }
 }

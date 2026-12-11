@@ -89,6 +89,34 @@ RELATIVE_DATE = re.compile(
 ABSOLUTE_DATE = re.compile(
     r"\b((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})\b"
 )
+PRIMARY_DATE = re.compile(
+    r"\b((?:Democratic|Republican|GOP)?\s*(?:presidential\s+)?(?:primary|caucus)(?:\s+date)?|"
+    r"Super Tuesday|first[- ]in[- ]the[- ]nation)\b",
+    re.I,
+)
+DEBATE_DATE = re.compile(
+    r"\b((?:presidential\s+)?(?:primary\s+)?debate(?:s)?|"
+    r"debate\s+(?:qualification|qualifying)\s+(?:threshold|deadline|rules?))\b",
+    re.I,
+)
+BALLOT_DEADLINE = re.compile(
+    r"\b((?:ballot\s+(?:access|filing)|filing\s+deadline|petition\s+deadline|"
+    r"candidate\s+filing)\b.{0,40}\b(?:primary|presidential|president))\b",
+    re.I,
+)
+FEC_DEADLINE = re.compile(
+    r"\b(FEC|Federal Election Commission).{0,60}\b(deadline|due|report(?:ing)?)\b",
+    re.I,
+)
+PARTY_CALENDAR = re.compile(
+    r"\b((?:DNC|RNC|Democratic National Committee|Republican National Committee).{0,60}"
+    r"(?:primary|caucus|debate|convention|calendar|schedule))\b",
+    re.I,
+)
+PROPOSED_STATUS = re.compile(r"\b(proposed|tentative|considering|may (?:hold|schedule))\b", re.I)
+CONFIRMED_STATUS = re.compile(r"\b(officially scheduled|confirmed|set for|will be held)\b", re.I)
+CANCELLED_STATUS = re.compile(r"\b(cancelled|canceled|called off|postponed indefinitely)\b", re.I)
+RESCHEDULED_STATUS = re.compile(r"\b(rescheduled|moved (?:to|from)|changed (?:to|from))\b", re.I)
 
 MONTHS = {
     "january": 1,
@@ -263,6 +291,22 @@ def extract_events(
         verification = "unverified"
         confidence = "low"
 
+        calendar_status = "unknown"
+        if CANCELLED_STATUS.search(sentence):
+            calendar_status = "cancelled"
+        elif RESCHEDULED_STATUS.search(sentence):
+            calendar_status = "rescheduled"
+        elif CONFIRMED_STATUS.search(sentence):
+            calendar_status = "confirmed"
+        elif PROPOSED_STATUS.search(sentence):
+            calendar_status = "proposed"
+
+        party_hint = None
+        if re.search(r"\b(Democratic|Democrat|DNC)\b", sentence, re.I):
+            party_hint = "D"
+        elif re.search(r"\b(Republican|GOP|RNC)\b", sentence, re.I):
+            party_hint = "R"
+
         if ENDORSE.search(sentence):
             event_type, rule_id = "endorsement", "endorse-not-announce-v1"
             confidence = "medium"
@@ -288,6 +332,32 @@ def extract_events(
                 confidence = "high"
                 verification = "needs_corroboration"
                 reliability = "direct_or_reported"
+        elif DEBATE_DATE.search(sentence) and not ANNOUNCE.search(sentence):
+            if re.search(r"qualification|qualifying|threshold", sentence, re.I):
+                event_type, rule_id = "debate_qualification_rule", "debate-qual-v1"
+            else:
+                event_type, rule_id = "primary_debate_schedule", "debate-date-v1"
+            confidence = "medium" if calendar_status in {"confirmed", "officially_scheduled"} else "low"
+            verification = "calendar_extracted"
+        elif PRIMARY_DATE.search(sentence) and not ANNOUNCE.search(sentence):
+            if re.search(r"\bcaucus\b", sentence, re.I):
+                event_type, rule_id = "presidential_caucus_date", "caucus-date-v1"
+            else:
+                event_type, rule_id = "presidential_primary_date", "primary-date-v1"
+            confidence = "medium" if calendar_status in {"confirmed", "officially_scheduled"} else "low"
+            verification = "calendar_extracted"
+        elif BALLOT_DEADLINE.search(sentence):
+            event_type, rule_id = "ballot_access_deadline", "ballot-deadline-v1"
+            confidence = "medium"
+            verification = "calendar_extracted"
+        elif FEC_DEADLINE.search(sentence):
+            event_type, rule_id = "fec_reporting_deadline", "fec-deadline-v1"
+            confidence = "medium"
+            verification = "calendar_extracted"
+        elif PARTY_CALENDAR.search(sentence):
+            event_type, rule_id = "party_calendar_development", "party-calendar-v1"
+            confidence = "low"
+            verification = "calendar_extracted"
         elif EXPLORATORY.search(sentence) and not negated:
             event_type, rule_id = "exploratory_committee", "exploratory-v1"
             confidence = "medium"
@@ -339,7 +409,27 @@ def extract_events(
                 reliability=reliability,
                 confidence_category=confidence,
                 speculative=speculative or event_type == "unverified_speculation",
-                extras={"source": article.get("source"), "negated": negated, "historical": historical},
+                extras={
+                    "source": article.get("source"),
+                    "negated": negated,
+                    "historical": historical,
+                    "calendar_status": calendar_status,
+                    "party_hint": party_hint,
+                    "layer": (
+                        "calendar"
+                        if event_type
+                        in {
+                            "presidential_primary_date",
+                            "presidential_caucus_date",
+                            "primary_debate_schedule",
+                            "debate_qualification_rule",
+                            "ballot_access_deadline",
+                            "fec_reporting_deadline",
+                            "party_calendar_development",
+                        }
+                        else "candidate"
+                    ),
+                },
             )
         )
     return events

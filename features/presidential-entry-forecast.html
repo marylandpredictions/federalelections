@@ -9,7 +9,7 @@
   <script src="/assets/theme.js?v=20261030-features2"></script>
   <link rel="stylesheet" href="/assets/wiki.css?v=20261206-nav1">
   <link rel="stylesheet" href="/assets/polling-538.css?v=20261206-538e">
-  <link rel="stylesheet" href="/assets/pef.css?v=20261210-pef7">
+  <link rel="stylesheet" href="/assets/pef.css?v=20261210-pef8">
 </head>
 <body class="polling-538 pef-page">
 <header class="site-header">
@@ -94,6 +94,22 @@
     <button type="button" class="pef-text-button" id="pef-odds-expand" hidden>Show full candidate pool</button>
   </section>
 
+  <section class="pef-section" aria-labelledby="pef-calendar-title">
+    <div class="pef-section-heading">
+      <div>
+        <p class="kicker">Calendar</p>
+        <h2 id="pef-calendar-title">Upcoming political calendar</h2>
+      </div>
+    </div>
+    <p class="pef-chart-guide">Confirmed dates are labeled as such. Proposed, tentative, or historically estimated dates are not treated as official.</p>
+    <div class="pef-filters" id="pef-calendar-filters">
+      <label>Party <select id="pef-cal-party"><option value="">All</option><option value="D">Democratic</option><option value="R">Republican</option><option value="O">Independent / third party</option><option value="ALL">National</option></select></label>
+      <label>Category <select id="pef-cal-category"><option value="">All</option><option value="presidential_primary">Primaries</option><option value="presidential_caucus">Caucuses</option><option value="primary_debate">Debates</option><option value="ballot_filing_deadline">Ballot access</option><option value="fec_reporting_deadline">Campaign finance</option><option value="other">Other</option></select></label>
+      <label>Status <select id="pef-cal-status"><option value="">All</option><option value="confirmed">Confirmed</option><option value="officially_scheduled">Officially scheduled</option><option value="tentative">Tentative</option><option value="proposed">Proposed</option><option value="unknown">Unknown / estimated</option></select></label>
+    </div>
+    <div id="pef-calendar" class="pef-events" aria-busy="true">Loading…</div>
+  </section>
+
   <section class="pef-section" aria-labelledby="pef-events-title">
     <div class="pef-section-heading">
       <div>
@@ -102,6 +118,7 @@
       </div>
     </div>
     <div class="pef-filters" id="pef-event-filters">
+      <label>Layer <select id="pef-event-layer"><option value="">All</option><option value="national">National</option><option value="democratic">Democratic</option><option value="republican">Republican</option><option value="third_party">Independent / third party</option><option value="candidate">Candidate-specific</option><option value="calendar">Calendar</option></select></label>
       <label>Candidate <select id="pef-event-candidate"><option value="">All</option></select></label>
       <label>Party <select id="pef-event-party"><option value="">All</option><option value="D">Democratic</option><option value="R">Republican</option><option value="O">Other</option></select></label>
       <label>Category <select id="pef-event-category"><option value="">All</option></select></label>
@@ -152,6 +169,6 @@
   <p class="pef-footer-link"><a href="/presidential-entry-forecast/methodology">Methodology</a></p>
 </main>
 
-<script src="/assets/pef.js?v=20261210-pef7"></script>
+<script src="/assets/pef.js?v=20261210-pef8"></script>
 </body>
 </html>

@@ -15,6 +15,7 @@ import { createGzip, createBrotliCompress } from "node:zlib";
 import { pipeline } from "node:stream/promises";
 import { buildLiveResults, buildRaceResultDetailWithHistory, reloadManualResultConfig, writeLiveResultsSnapshot } from "./scripts/generate-live-results.mjs";
 import {
+  buildPefCalendarBundle,
   buildPefCandidateBundle,
   buildPefEventsBundle,
   buildPefHistoryBundle,
@@ -1460,6 +1461,11 @@ createServer(async (request, response) => {
   if (url.pathname === "/api/pef/events") {
     if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
     sendJson(response, 200, await buildPefEventsBundle(root));
+    return;
+  }
+  if (url.pathname === "/api/pef/calendar") {
+    if (request.method !== "GET") { sendJson(response, 405, { error: "Method not allowed" }); return; }
+    sendJson(response, 200, await buildPefCalendarBundle(root));
     return;
   }
   if (url.pathname === "/api/pef/ops") {

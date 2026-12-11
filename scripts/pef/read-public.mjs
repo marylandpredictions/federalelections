@@ -156,40 +156,88 @@ export async function buildPefHistoryBundle(root, { detail = false } = {}) {
   return payload;
 }
 
+export async function buildPefCalendarBundle(root) {
+  const calendar = await readPefJson(root, "calendar/events.json", { events: [], count: 0 });
+  const events = calendar.events || [];
+  return {
+    ok: true,
+    updatedAt: calendar.updatedAt || null,
+    count: calendar.count ?? events.length,
+    events,
+  };
+}
+
 export async function buildPefOpsBundle(root) {
-  const [status, backfill, events, nlp, performance, index] = await Promise.all([
-    readPefJson(root, "status.json", {}),
-    readPefJson(root, "backfill/status.json", {}),
-    readPefJson(root, "events/verified-developments.json", { count: 0, events: [] }),
-    readPefJson(root, "performance/nlp-evaluation.json", null),
-    readPefJson(root, "performance/latest.json", null),
-    readPefJson(root, "ledger/index.json", { count: 0 }),
-  ]);
+  const [status, backfill, events, allDev, nlp, performance, index, calendar, research, announcements, historical, latestForecast] =
+    await Promise.all([
+      readPefJson(root, "status.json", {}),
+      readPefJson(root, "backfill/status.json", {}),
+      readPefJson(root, "events/verified-developments.json", { count: 0, events: [] }),
+      readPefJson(root, "events/developments-all.json", null),
+      readPefJson(root, "performance/nlp-evaluation.json", null),
+      readPefJson(root, "performance/latest.json", null),
+      readPefJson(root, "ledger/index.json", { count: 0 }),
+      readPefJson(root, "calendar/events.json", { events: [], count: 0 }),
+      readPefJson(root, "research/checkpoints.json", null),
+      readPefJson(root, "historical/announcements-verified.json", { announcements: [] }),
+      readPefJson(root, "historical/prospective-pools.json", { pools: {} }),
+      readPefJson(root, "forecasts/latest.json", {}),
+    ]);
   const summary = backfill?.summary || {};
+  const buckets = allDev?.buckets || summary.bucketCounts || {};
   const eventCount = events?.count ?? (events?.events || []).length;
   const latestEvent = (events?.events || [])[0] || null;
+  const calEvents = calendar.events || [];
+  const confirmedCal = calEvents.filter((e) => ["confirmed", "officially_scheduled"].includes(e.status)).length;
+  const tentativeCal = calEvents.filter((e) => ["proposed", "tentative", "unknown"].includes(e.status)).length;
+  const nonRunners = Object.values(historical.pools || {}).reduce((n, pool) => {
+    const cands = pool.candidates || [];
+    return n + cands.filter((c) => !c.eventuallyAnnounced && !c.actualAnnouncementDate).length;
+  }, 0);
+  const flags = latestForecast?.methodologyFlags || {};
   return {
     ok: true,
     ops: {
       candidateCount: status.candidateCount ?? summary.candidateCount ?? null,
+      historicalAnnouncements: (announcements.announcements || []).length,
+      historicalNonRunningProspects: nonRunners,
       historicalArticlesRetrieved: summary.articleLikeRecords ?? 0,
       contemporaryArticlesRetrieved: summary.articleLikeRecords ?? 0,
       articlesProcessed: summary.articleLikeRecords ?? 0,
+      fullTextArticles: summary.fullTextArticles ?? 0,
+      headlineOnlyRecords: summary.headlineOnlyRecords ?? 0,
       verifiedEvents: summary.verifiedEvents ?? eventCount,
-      unresolvedEvents: 0,
+      unresolvedEvents: buckets.unresolved ?? 0,
+      provisionalEvents: buckets.provisional ?? 0,
+      speculativeEvents: buckets.speculative ?? 0,
       duplicatesRemoved: summary.duplicatesRemoved ?? 0,
-      activeSources: backfill?.status === "complete" ? ["gdelt", "openfec", "mediacloud_optional"] : [],
-      backfillCoverage: summary.coverageNote || backfill?.status || "unknown",
+      politicalCalendarEvents: calendar.count ?? calEvents.length,
+      confirmedCalendarEvents: confirmedCal,
+      tentativeCalendarEvents: tentativeCal,
+      calendarRevisions: calEvents.reduce((n, e) => n + ((e.revisionHistory || []).length), 0),
+      historicalWindowsCompleted: summary.completeTimelines ?? (research?.completedCandidateBackfills || []).length,
+      historicalWindowsPending: summary.partialTimelines ?? (research?.partialCandidateBackfills || []).length,
+      activeSources: backfill?.status === "complete" ? ["gdelt", "openfec", "mediacloud_optional", "fec_calendar"] : ["seed", "fec_calendar_stub"],
+      backfillCoverage: summary.coverageNote || backfill?.status || research?.status || "unknown",
+      researchStatus: research?.status || backfill?.status || "unknown",
+      componentHealth: status.componentHealth || null,
       lastVerifiedDevelopment: latestEvent?.event_date || latestEvent?.eventDate || null,
-      lastNewsIngestion: backfill?.completedAt || null,
-      lastFecIngestion: backfill?.completedAt || null,
+      lastNewsIngestion: backfill?.updatedAt || backfill?.completedAt || null,
+      lastFecIngestion: backfill?.updatedAt || backfill?.completedAt || null,
       lastNlpProcessing: nlp?.nlpRuleVersion ? status.updatedAt || null : null,
       lastForecastAttemptedAt: status.lastForecastAttemptedAt || status.updatedAt || null,
       lastForecastSuccessfulAt: status.lastForecastSuccessfulAt || null,
       lastEvaluation: performance?.updatedAt || null,
       modelVersion: status.modelVersion || null,
       nlpRuleVersion: status.nlpRuleVersion || nlp?.nlpRuleVersion || null,
+      fittedFeatures: {
+        timingBaseline: true,
+        officePriors: Boolean(flags.officePriorsFitted),
+        nextAnnouncementBaseline: Boolean(flags.nextAnnouncementBaselineFitted),
+        featureCoefficients: Boolean(flags.featureCoefficientsFitted),
+      },
       archivedForecasts: index.count || 0,
+      announcementSequence: status.announcementSequence || null,
       health: status.health || (status.lastForecastSuccessfulAt ? "ok" : "unknown"),
       computeHost: status.computeHost || "unknown",
     },

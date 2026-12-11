@@ -347,16 +347,64 @@
     }
   }
 
+  function eventLayer(ev) {
+    const layer = ev.layer || ev.extras?.layer || "";
+    if (layer) return layer;
+    const type = ev.eventType || ev.event_type || "";
+    if (/primary|caucus|debate|ballot|fec_reporting|party_calendar/.test(type)) return "calendar";
+    if (ev.party === "D" && !ev.candidateId) return "democratic";
+    if (ev.party === "R" && !ev.candidateId) return "republican";
+    if (ev.party === "O" && !ev.candidateId) return "third_party";
+    if (ev.candidateId) return "candidate";
+    return "national";
+  }
+
+  function renderCalendar(events) {
+    const host = document.getElementById("pef-calendar");
+    if (!host) return;
+    const party = document.getElementById("pef-cal-party")?.value || "";
+    const category = document.getElementById("pef-cal-category")?.value || "";
+    const status = document.getElementById("pef-cal-status")?.value || "";
+    const filtered = (events || []).filter((ev) => {
+      if (party && (ev.party || "ALL") !== party) return false;
+      if (category && ev.category !== category) return false;
+      if (status && ev.status !== status) return false;
+      return true;
+    });
+    if (!filtered.length) {
+      host.innerHTML = `<p class="pef-chart-guide">No political calendar events are stored yet. Calendar ingestion runs in the autonomous PEF workflow.</p>`;
+      host.setAttribute("aria-busy", "false");
+      return;
+    }
+    host.innerHTML = filtered
+      .slice(0, 40)
+      .map((ev) => {
+        const estimated = ev.estimated || ev.status === "unknown" || ev.status === "proposed" || ev.status === "tentative";
+        const dateLabel = ev.scheduledDate
+          ? fmtDate(ev.scheduledDate, { short: true, withYear: true })
+          : "date unknown";
+        return `<article class="pef-event">
+          <p class="pef-event-meta">${esc(dateLabel)} · ${esc(ev.party || "ALL")} · ${esc((ev.category || "other").replace(/_/g, " "))} · ${esc(ev.status || "unknown")}${estimated ? " · not official" : ""}</p>
+          <p class="pef-event-body">${esc(ev.name || "Untitled event")}</p>
+          <p class="pef-event-meta">${estimated ? "Contextual / estimated — not an official confirmed date." : "Confirmed or officially scheduled."}${ev.sourceUrl ? ` · <a href="${esc(ev.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>` : ""}</p>
+        </article>`;
+      })
+      .join("");
+    host.setAttribute("aria-busy", "false");
+  }
+
   function renderEvents(events) {
     const host = document.getElementById("pef-events");
     if (!host) return;
     const candidate = document.getElementById("pef-event-candidate")?.value || "";
     const party = document.getElementById("pef-event-party")?.value || "";
     const category = document.getElementById("pef-event-category")?.value || "";
+    const layer = document.getElementById("pef-event-layer")?.value || "";
     const filtered = events.filter((ev) => {
-      if (candidate && ev.candidateId !== candidate) return false;
+      if (candidate && (ev.candidateId || ev.candidate_id) !== candidate) return false;
       if (party && ev.party !== party) return false;
-      if (category && ev.eventType !== category) return false;
+      if (category && (ev.eventType || ev.event_type) !== category) return false;
+      if (layer && eventLayer(ev) !== layer) return false;
       return true;
     });
     if (!filtered.length) {
@@ -366,13 +414,15 @@
     }
     host.innerHTML = filtered
       .slice(0, 40)
-      .map(
-        (ev) => `<article class="pef-event">
-          <p class="pef-event-meta">${esc(fmtDate(ev.eventDate, { short: true, withYear: true }) || "undated")} · ${esc(ev.candidateName || ev.candidateId || "Unknown")} · ${esc(ev.eventType || "event")} · ${esc(ev.verificationStatus || "unverified")}</p>
-          <p class="pef-event-body">${esc(ev.summary || ev.text || "")}</p>
-          <p class="pef-event-meta">Retrieved ${esc(fmtDate(ev.retrievedAt, { short: true, withYear: true }) || "n/a")}${ev.sourceUrl ? ` · <a href="${esc(ev.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>` : ""}</p>
-        </article>`,
-      )
+      .map((ev) => {
+        const type = ev.eventType || ev.event_type || "event";
+        const inModel = Boolean(ev.entersModel || ev.extras?.enters_model);
+        return `<article class="pef-event">
+          <p class="pef-event-meta">${esc(fmtDate(ev.eventDate || ev.event_date, { short: true, withYear: true }) || "undated")} · ${esc(ev.candidateName || ev.candidate_name || ev.candidateId || eventLayer(ev))} · ${esc(type)} · ${esc(ev.verificationStatus || ev.verification_bucket || ev.verification_status || "unverified")} · ${esc(eventLayer(ev))}${inModel ? " · model input" : " · contextual"}</p>
+          <p class="pef-event-body">${esc(ev.summary || ev.excerpt || ev.text || "")}</p>
+          <p class="pef-event-meta">Retrieved ${esc(fmtDate(ev.retrievedAt, { short: true, withYear: true }) || "n/a")}${(ev.sourceUrl || ev.source_url) ? ` · <a href="${esc(ev.sourceUrl || ev.source_url)}" target="_blank" rel="noopener noreferrer">Source</a>` : ""}</p>
+        </article>`;
+      })
       .join("");
     host.setAttribute("aria-busy", "false");
   }
@@ -432,18 +482,27 @@
       host.textContent = "No historical backtest artifact published yet.";
       return;
     }
+    if (backtest.schemaVersion === "pef-backtest-v2" || backtest.modes) {
+      const loco = backtest.modes?.leave_one_cycle_out || {};
+      const chrono = backtest.modes?.chronological || {};
+      const bug = backtest.electionDateBugDiagnostic || [];
+      let html =
+        `Corrected leakage-aware backtest (${esc(backtest.schemaVersion || "v2")}). ` +
+        `Leave-one-cycle-out: ${loco.cyclesEvaluated ?? 0} cycles, median abs error ${loco.medianAbsError ?? "n/a"} days, Brier30 ${loco.brier30 ?? "n/a"}. ` +
+        `Chronological: ${chrono.cyclesEvaluated ?? 0} cycles, median abs error ${chrono.medianAbsError ?? "n/a"} days. `;
+      if (bug.length) {
+        html +=
+          "The prior 2028-election-date bug is diagnosed separately and those older results are not treated as valid performance evidence. ";
+      }
+      html += backtest.note || "Prior v1 backtests used the wrong election dates and are invalid.";
+      host.textContent = html;
+      return;
+    }
     const cycles = backtest.cyclesEvaluated ?? backtest.results?.length ?? 0;
     const mae = backtest.medianAbsError;
-    const baseline = backtest.baselineComparison;
-    let html = `${cycles} cycle(s) evaluated. Median absolute date error: ${mae == null ? "n/a" : `${mae} days`}.`;
-    if (baseline) {
-      html += ` Dynamic vs timing-baseline Brier: ${baseline.dynamicBrier ?? "n/a"} vs ${baseline.baselineBrier ?? "n/a"}.`;
-      html += baseline.dynamicOutperformsBaseline
-        ? " Dynamic model beat the timing baseline on this partial subset."
-        : " Dynamic model did not clearly beat the timing baseline on this partial subset.";
-    }
-    html += ` ${backtest.note || ""}`;
-    host.textContent = html;
+    host.textContent =
+      `Legacy backtest artifact (${cycles} cycles, median abs error ${mae == null ? "n/a" : `${mae} days`}). ` +
+      `This schema is superseded by the corrected pef-backtest-v2 evaluation.`;
   }
 
   function renderPerformance(performance, history) {
@@ -481,29 +540,40 @@
       host.textContent = "Operational status unavailable.";
       return;
     }
+    const fitted = ops.fittedFeatures || {};
     const rows = [
       ["Candidates tracked", ops.candidateCount],
-      ["Historical articles retrieved", ops.historicalArticlesRetrieved],
-      ["Contemporary articles retrieved", ops.contemporaryArticlesRetrieved],
+      ["Historical announcements", ops.historicalAnnouncements],
+      ["Historical non-running prospects", ops.historicalNonRunningProspects],
       ["Articles processed", ops.articlesProcessed],
-      ["Verified political events", ops.verifiedEvents],
-      ["Unresolved events", ops.unresolvedEvents],
+      ["Full-text articles", ops.fullTextArticles],
+      ["Headline-only records", ops.headlineOnlyRecords],
+      ["Verified developments", ops.verifiedEvents],
+      ["Provisional developments", ops.provisionalEvents],
+      ["Unresolved developments", ops.unresolvedEvents],
       ["Duplicates removed", ops.duplicatesRemoved],
-      ["Active data sources", ops.activeSources],
+      ["Political calendar events", ops.politicalCalendarEvents],
+      ["Confirmed calendar events", ops.confirmedCalendarEvents],
+      ["Tentative / unknown calendar events", ops.tentativeCalendarEvents],
+      ["Calendar revisions", ops.calendarRevisions],
+      ["Historical windows completed", ops.historicalWindowsCompleted],
+      ["Historical windows pending", ops.historicalWindowsPending],
+      ["Research status", ops.researchStatus],
       ["Backfill coverage", ops.backfillCoverage],
+      ["Timing baseline fitted", fitted.timingBaseline ? "yes" : "no"],
+      ["Office priors fitted", fitted.officePriors ? "yes" : "experimental/default"],
+      ["Next-announcement baseline fitted", fitted.nextAnnouncementBaseline ? "yes" : "no"],
+      ["Feature coefficients fitted", fitted.featureCoefficients ? "yes" : "no (experimental priors)"],
+      ["Announcement sequence", ops.announcementSequence],
       ["Last verified development", ops.lastVerifiedDevelopment],
-      ["Last news ingestion", ops.lastNewsIngestion],
-      ["Last FEC ingestion", ops.lastFecIngestion],
-      ["Last NLP processing", ops.lastNlpProcessing],
       ["Last forecast attempt", ops.lastForecastAttemptedAt],
       ["Last successful forecast", ops.lastForecastSuccessfulAt],
-      ["Last evaluation", ops.lastEvaluation],
       ["Model version", ops.modelVersion],
       ["NLP rule version", ops.nlpRuleVersion],
       ["System health", ops.health],
     ];
     host.innerHTML = rows
-      .map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value ?? "n/a")}</dd></div>`)
+      .map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(Array.isArray(value) ? value.join(", ") : value ?? "n/a")}</dd></div>`)
       .join("");
   }
 
@@ -525,23 +595,40 @@
     if (bundle?.forecast) renderOdds(bundle.forecast);
   });
 
-  ["pef-event-candidate", "pef-event-party", "pef-event-category"].forEach((id) => {
+  ["pef-event-candidate", "pef-event-party", "pef-event-category", "pef-event-layer"].forEach((id) => {
     document.getElementById(id)?.addEventListener("change", () => renderEvents(allEvents));
   });
+  ["pef-cal-party", "pef-cal-category", "pef-cal-status"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("change", () => renderCalendar(allCalendar));
+  });
+
+  let allCalendar = [];
 
   Promise.all([
     fetch("/api/pef/status", { cache: "no-store" }).then((r) => r.json()),
     fetch("/api/pef/events", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ events: [] })),
     fetch("/api/pef/history?detail=1", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ count: 0 })),
     fetch("/api/pef/ops", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+    fetch("/api/pef/calendar", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ events: [] })),
   ])
-    .then(([status, eventsPayload, history, opsPayload]) => {
+    .then(([status, eventsPayload, history, opsPayload, calendarPayload]) => {
       bundle = status;
-      allEvents = eventsPayload.events || [];
+      allEvents = (eventsPayload.events || []).map((ev) => ({
+        ...ev,
+        eventType: ev.eventType || ev.event_type,
+        eventDate: ev.eventDate || ev.event_date,
+        sourceUrl: ev.sourceUrl || ev.source_url,
+        verificationStatus: ev.verificationStatus || ev.verification_status || ev.verification_bucket,
+        summary: ev.summary || ev.excerpt || "",
+        candidateId: ev.candidateId || ev.candidate_id,
+        candidateName: ev.candidateName || ev.candidate_name,
+      }));
+      allCalendar = calendarPayload.events || [];
       renderHero(status.forecast);
       renderChart(status.forecast);
       renderOdds(status.forecast);
       fillEventFilters(allEvents, status.forecast);
+      renderCalendar(allCalendar);
       renderEvents(allEvents);
       renderHistory(history);
       renderBacktest(status.historicalBacktest);

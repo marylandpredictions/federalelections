@@ -1,5 +1,8 @@
 {
   "startedAt": "2026-12-10T23:02:56Z",
+  "updatedAt": "2026-12-11T00:12:34Z",
+  "completedAt": "2026-12-10T23:02:56Z",
+  "status": "complete",
   "completedSteps": [
     "candidate_discovery",
     "candidate_timelines",
@@ -23,8 +26,6 @@
     "chris-murphy",
     "andy-beshear"
   ],
-  "failedSources": [],
-  "status": "complete",
   "completedCandidateBackfills": [
     "jd-vance",
     "gavin-newsom",
@@ -43,15 +44,47 @@
     "chris-murphy",
     "andy-beshear"
   ],
-  "completedAt": "2026-12-10T23:02:56Z",
+  "partialCandidateBackfills": [],
+  "failedCandidateBackfills": [],
+  "rateLimitedCandidates": [],
+  "candidateStatuses": {},
+  "national": {
+    "status": "not_started",
+    "windowsCompleted": [],
+    "windowsPending": []
+  },
+  "party": {
+    "D": {
+      "status": "not_started",
+      "windowsCompleted": [],
+      "windowsPending": []
+    },
+    "R": {
+      "status": "not_started",
+      "windowsCompleted": [],
+      "windowsPending": []
+    },
+    "O": {
+      "status": "not_started",
+      "windowsCompleted": [],
+      "windowsPending": []
+    }
+  },
+  "calendar": {
+    "status": "partial",
+    "sources": {
+      "fec_election_dates": {
+        "ok": false,
+        "error": "offline",
+        "updatedAt": "2026-12-11T00:12:34Z"
+      }
+    }
+  },
+  "failedSources": [],
+  "quota": {},
   "summary": {
     "candidateCount": 16,
     "timelines": 16,
-    "partialTimelines": 16,
-    "verifiedEvents": 0,
-    "articleLikeRecords": 0,
-    "duplicatesRemoved": 0,
-    "offlineTimelines": 16,
-    "coverageNote": "Network research incomplete"
+    "partialTimelines": 16
   }
 }
