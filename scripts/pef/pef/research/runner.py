@@ -10,9 +10,11 @@ from .. import NLP_RULE_VERSION
 from ..config import DATA_DIR, PefConfig, ensure_directories
 from ..events.verification import classify_extraction, dedupe_syndicated, partition_events
 from ..ingest.article_text import fetch_article_text
+from ..ingest import quota_ledger
 from ..ingest.mediacloud import (
     fetch_mediacloud_stories,
     mediacloud_configured,
+    mediacloud_enabled,
     quota_exhausted,
 )
 from ..ingest.rate_limit import (
@@ -22,10 +24,10 @@ from ..ingest.rate_limit import (
     mark_success,
     parse_retry_after,
     throttle_wait,
-    weekly_remaining,
 )
 from ..ingest.sources import fetch_gdelt_docs
 from ..nlp.pipeline import extract_events
+from ..events.store import upsert_events
 from .article_store import (
     article_fingerprint,
     import_timeline_articles,
@@ -36,6 +38,13 @@ from .article_store import (
 from .budget import ExecutionBudget
 from .checkpoints import load_research_state, save_research_state
 from .logging_util import pef_log
+from .manifests import (
+    create_manifest_from_search,
+    load_manifest,
+    manifest_complete_for_task,
+    pending_articles,
+    set_article_status,
+)
 from .queue import (
     import_vance_progress,
     load_queue,
@@ -323,37 +332,50 @@ def _fetch_task_articles(task: dict[str, Any], *, config: PefConfig) -> tuple[li
             return [], {"error": str(error)}
 
     if source == "mediacloud":
+        if not mediacloud_enabled(config):
+            return [], {"disabled": True, "error": "Media Cloud disabled (PEF_MEDIACLOUD_ENABLED)"}
         if not mediacloud_configured():
             return [], {"error": "MEDIACLOUD_API_KEY not set"}
         if quota_exhausted():
             return [], {"quota": True, "error": "mediacloud provider quota cooldown"}
-        remaining = weekly_remaining("mediacloud", int(getattr(config, "mediacloud_weekly_budget", 500) or 500))
-        if remaining <= 0:
-            mark_rate_limited("mediacloud", retry_after=3600, reason="weekly_budget_exhausted")
-            return [], {"quota": True, "error": "weekly budget exhausted"}
         cool = is_cooling_down("mediacloud")
         if cool:
             return [], {"quota": True, "error": f"cooldown until {cool.get('until')}"}
+        rem = quota_ledger.remaining("mediacloud")
+        if not rem.get("allowed"):
+            mark_rate_limited("mediacloud", retry_after=3600, reason="weekly_or_run_budget_exhausted")
+            return [], {"quota": True, "error": "Media Cloud budget exhausted or cooling"}
         try:
-            throttle_wait("mediacloud", min_interval=1.0)
+            throttle_wait("mediacloud", min_interval=2.0)
             mc = fetch_mediacloud_stories(
                 query,
                 start=task.get("windowStart"),
                 end=task.get("windowEnd"),
                 max_pages=1,
-                weekly_budget=int(getattr(config, "mediacloud_weekly_budget", 500) or 500),
-                max_per_run=int(getattr(config, "mediacloud_max_calls_per_run", 40) or 40),
+                weekly_budget=int(getattr(config, "mediacloud_weekly_budget", 50) or 50),
+                max_per_run=int(getattr(config, "mediacloud_max_calls_per_run", 5) or 5),
+                config=config,
             )
+            if mc.get("disabled"):
+                return [], {"disabled": True, "error": mc.get("reason")}
             if mc.get("quota") or mc.get("skipped"):
                 mark_rate_limited("mediacloud", retry_after=3600, reason=str(mc.get("reason") or mc.get("error")))
-                return [], {"quota": True, "error": mc.get("reason") or mc.get("error")}
+                return [], {"quota": True, "error": mc.get("reason") or mc.get("error"), "mc": mc}
             mark_success("mediacloud")
+            task["_searchMeta"] = {
+                "paginationToken": mc.get("paginationToken"),
+                "paginationComplete": mc.get("paginationComplete", True),
+                "callsUsed": mc.get("callsUsed") or 0,
+                "fromCache": mc.get("fromCache") or False,
+            }
             return [
                 {
                     "title": s.get("title") or "",
                     "url": s.get("url"),
                     "published_at": s.get("published_at"),
                     "source": "mediacloud",
+                    "media_name": s.get("media_name"),
+                    "raw_id": s.get("raw_id"),
                 }
                 for s in (mc.get("stories") or [])
             ], None
@@ -364,6 +386,24 @@ def _fetch_task_articles(task: dict[str, Any], *, config: PefConfig) -> tuple[li
     return [], {"error": f"unknown_source:{source}"}
 
 
+def _screen_headline(title: str, cand: dict | None) -> str | None:
+    """Return rejection reason if headline is obviously irrelevant; else None."""
+    blob = (title or "").lower()
+    if not blob:
+        return "missing_title"
+    # Reject clear non-presidential noise early.
+    noise = ("sports", "recipe", "horoscope", "crossword", "box score")
+    if any(n in blob for n in noise) and "presidential" not in blob:
+        return "irrelevant_topic"
+    if cand and cand.get("name"):
+        name = cand["name"].lower()
+        last = name.split()[-1] if name else ""
+        presidential = any(k in blob for k in ("presidential", "president", "2028", "candidacy", "primary", "campaign"))
+        if last and last not in blob and not presidential:
+            return "irrelevant_no_candidate_or_presidential"
+    return None
+
+
 def _process_articles_for_task(
     task: dict[str, Any],
     articles: list[dict],
@@ -371,6 +411,7 @@ def _process_articles_for_task(
     candidates: list[dict],
     queue: dict[str, Any],
     budget: ExecutionBudget,
+    manifest: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     cand_id = task.get("candidateId")
     cand = next((c for c in candidates if c["id"] == cand_id), None)
@@ -380,16 +421,53 @@ def _process_articles_for_task(
     new_events: list[dict] = []
     cached_reused = 0
     retrieved = 0
+    irrelevant = 0
+    duplicates = 0
     already = set(fps)
 
-    for article in articles:
+    # Prefer pending rows from durable manifest (resume without re-search).
+    work_list = pending_articles(manifest) if manifest else articles
+    if manifest and not work_list and manifest.get("searchRequestCompleted"):
+        return {
+            "events": [],
+            "articlesProcessed": processed,
+            "articleFingerprints": list(dict.fromkeys(fps)),
+            "cachedReused": 0,
+            "retrieved": 0,
+            "irrelevant": 0,
+            "duplicates": 0,
+            "manifestComplete": manifest_complete_for_task(manifest),
+        }
+
+    for article in work_list:
         if not budget.can_start_research_task(20):
             break
         url = normalize_url(article.get("url"))
         title = article.get("title") or ""
         fp = article_fingerprint(url, title=title)
+
+        # Stage 2 — metadata relevance screening before body fetch.
+        screen_reason = _screen_headline(title, cand)
+        if screen_reason:
+            irrelevant += 1
+            if manifest:
+                set_article_status(manifest, url=url, fingerprint=fp, status="irrelevant", reason=screen_reason)
+            queue.setdefault("articleProgress", {})[fp] = {
+                "status": "irrelevant",
+                "reason": screen_reason,
+                "candidateId": cand_id,
+                "processedAt": _utc_now(),
+            }
+            already.add(fp)
+            fps.append(fp)
+            processed += 1
+            continue
+
         if fp in already and queue.get("articleProgress", {}).get(fp, {}).get("nlpRuleVersion") == NLP_RULE_VERSION:
+            duplicates += 1
             cached_reused += 1
+            if manifest:
+                set_article_status(manifest, url=url, fingerprint=fp, status="duplicate")
             continue
 
         stored = load_article(fp)
@@ -401,27 +479,47 @@ def _process_articles_for_task(
             fetched = fetch_article_text(url, title_fallback=title, timeout=12)
             body = fetched.get("text") or title
             evidence_level = fetched.get("evidence_level") or "headline_only"
+            if evidence_level in {"unavailable", "inaccessible"} or fetched.get("error"):
+                if manifest:
+                    set_article_status(
+                        manifest,
+                        url=url,
+                        fingerprint=fp,
+                        status="inaccessible",
+                        reason=str(fetched.get("error") or evidence_level),
+                    )
+                processed += 1
+                continue
             retrieved += 1
+            # Public store: metadata + short excerpt only (no full copyrighted body).
             stored = save_article(
                 {
                     "fingerprint": fp,
                     "url": url,
                     "title": title,
-                    "text": body if evidence_level in {"full_text", "excerpt"} else "",
+                    "text": body,
                     "evidence_level": evidence_level,
                     "published_at": article.get("published_at"),
                     "source": article.get("source"),
                     "candidateId": cand_id,
-                }
+                },
+                allow_full_text=False,
             )
+            # NLP may still use in-memory body this run.
+            body = body or title
 
-        # Cheap relevance filter before NLP when focused on one candidate.
+        # Secondary relevance on body snippet.
         if cand and cand.get("name"):
             blob = f"{title} {body[:2000]}".lower()
             name = cand["name"].lower()
             last = name.split()[-1] if name else ""
             if last and last not in blob and "presidential" not in blob and "primary" not in blob:
+                irrelevant += 1
+                if manifest:
+                    set_article_status(manifest, url=url, fingerprint=fp, status="irrelevant", reason="body_screen")
                 already.add(fp)
+                fps.append(fp)
+                processed += 1
                 continue
 
         extracted = extract_events(
@@ -439,12 +537,8 @@ def _process_articles_for_task(
             row = e.to_dict()
             row["evidence_level"] = evidence_level
             row["verification_bucket"] = classify_extraction(row)
-            # Do not stamp focused candidate onto calendar events lacking candidate match.
             if row.get("event_type") in CALENDAR_EVENT_TYPES and not row.get("candidate_id"):
                 row["layer"] = "calendar"
-            elif cand_id and not row.get("candidate_id") and row.get("event_type") not in CALENDAR_EVENT_TYPES:
-                # Only attach if sentence matched somehow; leave unmatched national.
-                pass
             extractions.append(row)
             new_events.append(row)
 
@@ -455,7 +549,8 @@ def _process_articles_for_task(
                 "candidateId": cand_id,
                 "extractions": extractions,
                 "nlpRuleVersion": NLP_RULE_VERSION,
-            }
+            },
+            allow_full_text=False,
         )
         queue.setdefault("articleProgress", {})[fp] = {
             "status": "processed",
@@ -464,16 +559,23 @@ def _process_articles_for_task(
             "candidateId": cand_id,
             "processedAt": _utc_now(),
         }
+        if manifest:
+            set_article_status(manifest, url=url, fingerprint=fp, status="processed")
         already.add(fp)
         fps.append(fp)
         processed += 1
 
+    complete = manifest_complete_for_task(manifest) if manifest else processed >= len(articles)
     return {
         "events": new_events,
         "articlesProcessed": processed,
         "articleFingerprints": list(dict.fromkeys(fps)),
         "cachedReused": cached_reused,
         "retrieved": retrieved,
+        "irrelevant": irrelevant,
+        "duplicates": duplicates,
+        "manifestComplete": complete,
+        "articlesTotal": len((manifest or {}).get("articles") or articles),
     }
 
 
@@ -482,8 +584,11 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
     ensure_directories()
     config = config or PefConfig.load()
     budget = budget or ExecutionBudget.from_env()
+    quota_ledger.reset_run_counters()
     pef_log(f"Historical research budget: {budget.research_seconds / 60:.0f} minutes")
     pef_log("Resuming existing research checkpoints")
+    if not mediacloud_enabled(config):
+        pef_log("Media Cloud ingestion paused (PEF_MEDIACLOUD_ENABLED unset/false)")
 
     migrate_legacy_research()
     # Reprocess Vance once if quarantine file missing.
@@ -504,6 +609,7 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
         backfill_start=config.backfill_start_date,
         as_of=as_of,
         include_historical=True,
+        enable_mediacloud=mediacloud_enabled(config),
     )
     save_queue(queue)
     pef_log(f"Queue ready: +{created} new tasks; pending={queue.get('stats', {}).get('tasksPending')}")
@@ -515,12 +621,17 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
         "cachedArticlesReused": 0,
         "eventsExtracted": 0,
         "rateLimitedSkips": 0,
+        "irrelevantArticles": 0,
+        "duplicateArticles": 0,
+        "mediacloudEnabled": mediacloud_enabled(config),
     }
     all_new_events: list[dict] = []
 
     while budget.can_start_research_task(40):
         state = load_source_state()
         cooling = {s for s, b in (state.get("sources") or {}).items() if is_cooling_down(s, state)}
+        if not mediacloud_enabled(config):
+            cooling.add("mediacloud")
         batch = select_next_tasks(queue, limit=1, cooling_sources=cooling)
         if not batch:
             pef_log("No eligible research tasks remaining (or all sources cooling down)")
@@ -537,46 +648,96 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
             f"(research remaining {budget.remaining_research()/60:.1f}m)"
         )
 
-        articles, err = _fetch_task_articles(task, config=config)
-        if err:
-            if err.get("quota"):
-                stats["rateLimitedSkips"] += 1
-                mark_task(queue, tid, status="rate_limited", lastError=err.get("error"), retries=int(task.get("retries") or 0) + 1)
-                pef_log(f"{task.get('source')} rate limited; switching sources")
-            else:
-                mark_task(queue, tid, status="failed", lastError=err.get("error"), retries=int(task.get("retries") or 0) + 1)
-            save_queue(queue)
-            continue
+        # Resume from durable search manifest when present — do not re-hit the provider.
+        manifest = load_manifest(tid)
+        articles: list[dict] = []
+        if manifest and manifest.get("searchRequestCompleted"):
+            articles = list(manifest.get("articles") or [])
+            pef_log(f"Resuming from search manifest ({len(pending_articles(manifest))} articles pending)")
+        else:
+            articles, err = _fetch_task_articles(task, config=config)
+            if err:
+                if err.get("disabled"):
+                    mark_task(queue, tid, status="pending", lastError=err.get("error"))
+                    pef_log(f"{task.get('source')} disabled; leaving task pending")
+                elif err.get("quota"):
+                    stats["rateLimitedSkips"] += 1
+                    mark_task(
+                        queue,
+                        tid,
+                        status="rate_limited",
+                        lastError=err.get("error"),
+                        retries=int(task.get("retries") or 0) + 1,
+                    )
+                    pef_log(f"{task.get('source')} rate limited; switching sources")
+                else:
+                    mark_task(
+                        queue,
+                        tid,
+                        status="failed",
+                        lastError=err.get("error"),
+                        retries=int(task.get("retries") or 0) + 1,
+                    )
+                save_queue(queue)
+                continue
+            meta = task.get("_searchMeta") or {}
+            manifest = create_manifest_from_search(
+                task,
+                articles=articles,
+                pagination_token=meta.get("paginationToken"),
+                pagination_complete=bool(meta.get("paginationComplete", True)),
+                search_ok=True,
+            )
 
-        result = _process_articles_for_task(task, articles, candidates=candidates, queue=queue, budget=budget)
+        result = _process_articles_for_task(
+            task,
+            articles,
+            candidates=candidates,
+            queue=queue,
+            budget=budget,
+            manifest=manifest,
+        )
         stats["articlesRetrieved"] += result["retrieved"]
         stats["cachedArticlesReused"] += result["cachedReused"]
         stats["eventsExtracted"] += len(result["events"])
+        stats["irrelevantArticles"] += int(result.get("irrelevant") or 0)
+        stats["duplicateArticles"] += int(result.get("duplicates") or 0)
         all_new_events.extend(result["events"])
 
-        # Incomplete article batch → interrupted so remaining articles resume later.
-        if result["articlesProcessed"] < len(articles) and not budget.can_start_research_task(20):
+        total = int(result.get("articlesTotal") or len(articles))
+        # Incomplete article batch → interrupted so remaining articles resume from manifest.
+        if not result.get("manifestComplete") and not budget.can_start_research_task(20):
             mark_task(
                 queue,
                 tid,
                 status="interrupted",
                 articlesProcessed=result["articlesProcessed"],
-                articlesTotal=len(articles),
+                articlesTotal=total,
                 articleFingerprints=result["articleFingerprints"],
             )
-            pef_log("Research budget reached mid-task; saving article progress")
+            pef_log("Research budget reached mid-task; search manifest preserved for resume")
             save_queue(queue)
             break
 
-        mark_task(
-            queue,
-            tid,
-            status="complete",
-            articlesProcessed=result["articlesProcessed"],
-            articlesTotal=len(articles),
-            articleFingerprints=result["articleFingerprints"],
-        )
-        stats["tasksCompleted"] += 1
+        if result.get("manifestComplete"):
+            mark_task(
+                queue,
+                tid,
+                status="complete",
+                articlesProcessed=result["articlesProcessed"],
+                articlesTotal=total,
+                articleFingerprints=result["articleFingerprints"],
+            )
+            stats["tasksCompleted"] += 1
+        else:
+            mark_task(
+                queue,
+                tid,
+                status="interrupted",
+                articlesProcessed=result["articlesProcessed"],
+                articlesTotal=total,
+                articleFingerprints=result["articleFingerprints"],
+            )
         save_queue(queue)
 
         if stats["tasksCompleted"] % 5 == 0:
@@ -591,10 +752,12 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
 
                 from .publish_progress import maybe_commit_research_progress
 
-                maybe_commit_research_progress(
+                pub = maybe_commit_research_progress(
                     Path(__file__).resolve().parents[4],
                     message=f"PEF research checkpoint ({stats['tasksCompleted']} tasks)",
                 )
+                if pub and not pub.get("ok") and pub.get("error"):
+                    pef_log(f"Checkpoint publish incomplete: {pub.get('error')}")
             except Exception:
                 pass
 
@@ -627,69 +790,84 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
 
 
 def _publish_events_and_features(candidates: list[dict], new_events: list[dict]) -> None:
-    # Merge events from all candidate timelines + new events.
-    all_events: list[dict] = list(new_events)
+    """Merge into durable canonical event store; derive timelines and features from it."""
+    incoming: list[dict] = []
+    for event in new_events:
+        row = dict(event)
+        row.setdefault("verification_bucket", classify_extraction(row))
+        incoming.append(row)
+
+    # Also fold current timeline events so nothing accumulated is lost on first migration.
     for cand in candidates:
         path = DATA_DIR / "backfill" / cand["id"] / "timeline.json"
         if not path.exists():
             continue
         timeline = json.loads(path.read_text(encoding="utf-8"))
-        # Skip quarantined.
         for event in timeline.get("events") or []:
             row = dict(event)
             row.setdefault("candidateId", cand["id"])
             row.setdefault("candidateName", cand.get("name"))
-            all_events.append(row)
+            row.setdefault("verification_bucket", classify_extraction(row))
+            incoming.append(row)
 
-    all_events, dupes = dedupe_syndicated(all_events)
+    incoming, dupes = dedupe_syndicated(incoming)
+    index = upsert_events(incoming)
+    pef_log(
+        f"Canonical event store updated: count={index.get('count')} "
+        f"added={index.get('added')} updated={index.get('updated')} dupes={dupes}"
+    )
+
+    from ..events.store import events_for_candidate, load_all_events
+
+    all_events = load_all_events()
     buckets = partition_events(all_events)
     verified = buckets.get("verified") or []
-    events_path = DATA_DIR / "events" / "verified-developments.json"
-    events_path.parent.mkdir(parents=True, exist_ok=True)
-    events_path.write_text(
-        json.dumps(
-            {
-                "updatedAt": _utc_now(),
-                "count": len(verified),
-                "events": verified[:2000],
-                "note": "verification_bucket=verified only",
-            },
-            indent=2,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
-    (DATA_DIR / "events" / "developments-all.json").write_text(
-        json.dumps(
-            {
-                "updatedAt": _utc_now(),
-                "buckets": {k: len(v) for k, v in buckets.items()},
-                "duplicatesRemoved": dupes,
-                "events": {k: v[:500] for k, v in buckets.items()},
-            },
-            indent=2,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
 
-    # Update pool features from verified+provisional only.
+    # Derived candidate timelines from canonical store (verified + provisional for audit).
+    for cand in candidates:
+        cid = cand["id"]
+        cand_events = events_for_candidate(cid)
+        # Include events matched by candidate_id snake_case.
+        for event in all_events:
+            if (event.get("candidate_id") == cid or event.get("candidateId") == cid) and event not in cand_events:
+                cand_events.append(event)
+        cand_buckets = partition_events(cand_events)
+        features = _recompute_features(cand_buckets.get("verified") or [], cand)
+        tpath = DATA_DIR / "backfill" / cid / "timeline.json"
+        tpath.parent.mkdir(parents=True, exist_ok=True)
+        prior = {}
+        if tpath.exists():
+            try:
+                prior = json.loads(tpath.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                prior = {}
+        timeline_out = {
+            **prior,
+            "candidateId": cid,
+            "name": cand.get("name"),
+            "party": cand.get("party"),
+            "updatedAt": _utc_now(),
+            "status": prior.get("status") or "partial",
+            "nlpRuleVersion": NLP_RULE_VERSION,
+            "eventCount": len(cand_buckets.get("verified") or []) + len(cand_buckets.get("provisional") or []),
+            "events": (cand_buckets.get("verified") or []) + (cand_buckets.get("provisional") or []),
+            "features": features,
+            "note": "Timeline is a derived view of the canonical event store. Features use verified events only.",
+        }
+        # Do not let stale reprocessedAt features override freshly computed store features.
+        timeline_out.pop("reprocessedAt", None)
+        tpath.write_text(json.dumps(timeline_out, indent=2) + "\n", encoding="utf-8")
+
     pool_path = DATA_DIR / "candidates" / "2028-pool.json"
     if pool_path.exists():
         pool = json.loads(pool_path.read_text(encoding="utf-8"))
         by_cand: dict[str, list] = {}
-        for event in buckets.get("verified") or []:
+        for event in verified:
             cid = event.get("candidateId") or event.get("candidate_id")
             if cid:
                 by_cand.setdefault(cid, []).append(event)
         for row in pool.get("candidates") or []:
-            # Prefer timeline features recomputed after NLP reprocess (verified-only).
-            tpath = DATA_DIR / "backfill" / row["id"] / "timeline.json"
-            if tpath.exists():
-                t = json.loads(tpath.read_text(encoding="utf-8"))
-                if t.get("features") is not None and t.get("reprocessedAt"):
-                    row["features"] = t["features"]
-                    continue
+            # Always recompute from current verified set — never prefer stale reprocessed features.
             row["features"] = _recompute_features(by_cand.get(row["id"]) or [], row)
         pool["updatedAt"] = _utc_now()
         pool_path.write_text(json.dumps(pool, indent=2) + "\n", encoding="utf-8")

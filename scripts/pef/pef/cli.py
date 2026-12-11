@@ -434,6 +434,28 @@ def cmd_assess_challengers(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_redact_articles(args: argparse.Namespace) -> int:
+    from pef.research.article_store import redact_all_stored_articles
+
+    result = redact_all_stored_articles(dry_run=bool(args.dry_run))
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def cmd_weekday_effects(_: argparse.Namespace) -> int:
+    from pef.evaluate.weekday_effects import write_weekday_report
+
+    print(json.dumps(write_weekday_report(), indent=2))
+    return 0
+
+
+def cmd_bootstrap_events(_: argparse.Namespace) -> int:
+    from pef.events.store import bootstrap_from_timelines_and_developments
+
+    print(json.dumps(bootstrap_from_timelines_and_developments(), indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pef", description="Presidential Entry Forecast CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -472,6 +494,10 @@ def main(argv: list[str] | None = None) -> int:
     p_extract.add_argument("--title")
     p_extract.add_argument("--url")
     p_extract.add_argument("--published")
+    p_redact = sub.add_parser("redact-articles")
+    p_redact.add_argument("--dry-run", action="store_true")
+    sub.add_parser("weekday-effects")
+    sub.add_parser("bootstrap-events")
 
     args = parser.parse_args(argv)
     commands = {
@@ -489,6 +515,9 @@ def main(argv: list[str] | None = None) -> int:
         "ingest-calendar": cmd_ingest_calendar,
         "process-announcements": cmd_process_announcements,
         "extract": cmd_extract,
+        "redact-articles": cmd_redact_articles,
+        "weekday-effects": cmd_weekday_effects,
+        "bootstrap-events": cmd_bootstrap_events,
     }
     return commands[args.command](args)
 

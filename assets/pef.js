@@ -1,10 +1,15 @@
 (() => {
+  const PUBLIC_TZ = "America/New_York";
+  const MONTHS_SHORT = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
+  const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
   const esc = (value) =>
     String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const pct = (value, digits = 1) => {
     if (value == null || !Number.isFinite(Number(value))) return "n/a";
     const n = 100 * Number(value);
+    if (n === 0) return "0%";
     if (n > 0 && n < 0.05) return "<0.1%";
     if (n < 1) return `${n.toFixed(Math.max(digits, 2))}%`;
     return `${n.toFixed(digits)}%`;
@@ -13,26 +18,84 @@
   const signedPct = (value) => {
     if (value == null || !Number.isFinite(Number(value))) return "";
     const n = 100 * Number(value);
-    const body = Math.abs(n) < 0.05 ? "<0.1" : Math.abs(n).toFixed(n < 1 ? 2 : 1);
+    // Hide exact / near-zero changes — do not imply "+<0.1 pp" when the delta is ~0.
+    if (Math.abs(n) < 0.05) return "";
+    const body = Math.abs(n).toFixed(n < 1 ? 2 : 1);
     return `${n >= 0 ? "+" : "−"}${body} pp`;
   };
 
-  const fmtDate = (value, { short = false, week = false, withYear = true } = {}) => {
+  const parseDateOnly = (value) => {
     if (!value) return null;
-    const date = new Date(`${String(value).slice(0, 10)}T12:00:00`);
-    if (!Number.isFinite(date.getTime())) return String(value);
-    if (week) {
-      return `week of ${date.toLocaleDateString("en-US", {
-        month: short ? "short" : "long",
-        day: "numeric",
-        year: withYear ? "numeric" : undefined,
-      })}`;
+    const raw = String(value).slice(0, 10);
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    if (!m) {
+      const d = new Date(value);
+      return Number.isFinite(d.getTime()) ? d : null;
     }
-    return date.toLocaleDateString("en-US", {
-      month: short ? "short" : "long",
-      day: "numeric",
-      year: withYear ? "numeric" : undefined,
-    });
+    // Noon UTC avoids DST edge flips when formatting calendar dates.
+    return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0));
+  };
+
+  const ymd = (date) => {
+    if (!date || !Number.isFinite(date.getTime())) return "";
+    const y = date.getUTCFullYear();
+    const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+    const d = String(date.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  };
+
+  const addDays = (date, days) => {
+    const next = new Date(date.getTime());
+    next.setUTCDate(next.getUTCDate() + days);
+    return next;
+  };
+
+  const monthLabel = (date, { withYear = false } = {}) => {
+    const label = MONTHS_SHORT[date.getUTCMonth()];
+    return withYear ? `${label} ${date.getUTCFullYear()}` : label;
+  };
+
+  const fmtDate = (value, { short = false, withYear = true, weekday = false } = {}) => {
+    const date = parseDateOnly(value);
+    if (!date) return value ? String(value) : null;
+    const day = date.getUTCDate();
+    const mon = short ? MONTHS_SHORT[date.getUTCMonth()] : date.toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+    const year = date.getUTCFullYear();
+    const core = withYear ? `${mon} ${day}, ${year}` : `${mon} ${day}`;
+    if (!weekday) return core;
+    return `${WEEKDAYS[date.getUTCDay()]}, ${core}`;
+  };
+
+  /** Weekly labels like "Dec. 14–20" or "Dec. 28–Jan. 3". */
+  const fmtWeekRange = (weekStart, { withYear = false } = {}) => {
+    const start = parseDateOnly(weekStart);
+    if (!start) return weekStart ? String(weekStart) : "";
+    const end = addDays(start, 6);
+    const sameMonth = start.getUTCMonth() === end.getUTCMonth();
+    const sameYear = start.getUTCFullYear() === end.getUTCFullYear();
+    if (!sameYear) {
+      return `${monthLabel(start)} ${start.getUTCDate()}, ${start.getUTCFullYear()}–${monthLabel(end)} ${end.getUTCDate()}, ${end.getUTCFullYear()}`;
+    }
+    const left = `${monthLabel(start)} ${start.getUTCDate()}`;
+    const right = sameMonth
+      ? `${end.getUTCDate()}`
+      : `${monthLabel(end)} ${end.getUTCDate()}`;
+    return withYear ? `${left}–${right}, ${start.getUTCFullYear()}` : `${left}–${right}`;
+  };
+
+  const fmtUpdated = (iso, asOf) => {
+    if (iso) {
+      const d = new Date(iso);
+      if (Number.isFinite(d.getTime())) {
+        return d.toLocaleString("en-US", {
+          timeZone: PUBLIC_TZ,
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+      }
+    }
+    if (asOf) return fmtDate(asOf, { short: true, withYear: true }) || asOf;
+    return "n/a";
   };
 
   const partyClass = (value) => {
@@ -58,21 +121,90 @@
     return nice * base;
   };
 
+  const isPreliminary = (forecast) => {
+    if (!forecast) return false;
+    const status = String(forecast.status || "").toLowerCase();
+    if (status.includes("prelim") || status.includes("experimental") || status.includes("baseline")) return true;
+    if (forecast.methodologyFlags?.preliminary === true) return true;
+    if (forecast.publicationStage === "preliminary") return true;
+    return false;
+  };
+
+  const RANGE_DAYS = { "3mo": 92, "6mo": 183, "1y": 366, full: null };
+
   let bundle = null;
   let view = "weekly";
+  let rangeKey = "6mo";
   let chartRows = [];
   let showAllCandidates = false;
   let allEvents = [];
+  let allCalendar = [];
 
   function setText(id, text) {
     const node = document.getElementById(id);
     if (node) node.textContent = text;
   }
 
+  function forecastAnchor(forecast) {
+    return parseDateOnly(forecast?.asOf) || parseDateOnly(String(forecast?.generatedAt || "").slice(0, 10)) || new Date();
+  }
+
+  function rangeEndDate(forecast) {
+    const days = RANGE_DAYS[rangeKey];
+    if (days == null) return null;
+    return addDays(forecastAnchor(forecast), days);
+  }
+
+  function seriesForView(forecast) {
+    const end = rangeEndDate(forecast);
+    const endYmd = end ? ymd(end) : null;
+
+    if (view === "cumulative") {
+      return (forecast.cumulative || [])
+        .filter((row) => !endYmd || row.date <= endYmd)
+        .map((row) => ({ label: row.date, value: row.pByDate, kind: "by", sortKey: row.date }));
+    }
+    if (view === "weekly") {
+      return (forecast.weekly || [])
+        .filter((row) => !endYmd || row.weekStart <= endYmd)
+        .map((row) => ({ label: row.weekStart, value: row.p, kind: "on", sortKey: row.weekStart }));
+    }
+    if (view === "monthly") {
+      const endMonth = endYmd ? endYmd.slice(0, 7) : null;
+      return (forecast.monthly || [])
+        .filter((row) => !endMonth || row.month <= endMonth)
+        .map((row) => ({ label: row.month, value: row.p, kind: "on", sortKey: `${row.month}-01` }));
+    }
+    return (forecast.daily || [])
+      .filter((row) => !endYmd || row.date <= endYmd)
+      .map((row) => ({ label: row.date, value: row.pOnDate, kind: "on", sortKey: row.date }));
+  }
+
+  function remainingOutsideWindow(forecast, rows) {
+    if (rangeKey === "full" || !rows.length) return 0;
+    if (view === "cumulative") {
+      const last = rows[rows.length - 1];
+      const pIn = Number(last?.value) || 0;
+      const pAnn = Number(forecast.pAnnouncementInHorizon);
+      if (Number.isFinite(pAnn)) return Math.max(0, pAnn - pIn);
+      return 0;
+    }
+    const shown = rows.reduce((sum, row) => sum + (Number(row.value) || 0), 0);
+    const pAnn = Number(forecast.pAnnouncementInHorizon);
+    if (Number.isFinite(pAnn)) return Math.max(0, pAnn - shown);
+    // Fall back: sum of truncated series vs full series for this view.
+    let full = 0;
+    if (view === "weekly") full = (forecast.weekly || []).reduce((s, r) => s + (Number(r.p) || 0), 0);
+    else if (view === "monthly") full = (forecast.monthly || []).reduce((s, r) => s + (Number(r.p) || 0), 0);
+    else full = (forecast.daily || []).reduce((s, r) => s + (Number(r.pOnDate) || 0), 0);
+    return Math.max(0, full - shown);
+  }
+
   function renderHero(forecast) {
     const headline = document.getElementById("pef-headline");
     const dek = document.getElementById("pef-dek");
     const note = document.getElementById("pef-status-note");
+    const prelim = document.getElementById("pef-prelim");
 
     if (!forecast) {
       if (headline) headline.textContent = "When will the next presidential candidate announce?";
@@ -80,18 +212,21 @@
       setText("pef-updated", "Not updated");
       ["pef-stat-30", "pef-stat-90", "pef-stat-median", "pef-stat-mode-week"].forEach((id) => setText(id, "n/a"));
       if (note) note.hidden = true;
+      if (prelim) prelim.hidden = true;
       return;
     }
 
     const h = forecast.horizons || {};
     const medianLabel = fmtDate(forecast.medianDate, { withYear: true });
-    const modeWeek = fmtDate(forecast.mostProbableWeek, { week: true, short: true, withYear: true });
+    const modeWeek = forecast.mostProbableWeek
+      ? fmtWeekRange(forecast.mostProbableWeek, { withYear: true })
+      : null;
 
     if (headline) {
       if (forecast.medianDate && Number(forecast.pAnnouncementInHorizon) >= 0.5) {
         headline.textContent = `50% chance of the next announcement by ${medianLabel}`;
       } else if (modeWeek) {
-        headline.textContent = `Most probable week for the next announcement: ${modeWeek}`;
+        headline.textContent = `Most likely week for the next announcement: ${modeWeek}`;
       } else {
         headline.textContent = `A ${pct(h.h30, 0)} chance of an announcement in the next 30 days`;
       }
@@ -103,13 +238,20 @@
         : "Odds for the next serious 2028 campaign announcement.";
     }
     if (note) {
-      note.hidden = !forecast.statusNote;
-      note.textContent = forecast.statusNote || "";
+      // Keep technical status notes out of the primary dek; show a short plain note if present.
+      const raw = forecast.statusNote || "";
+      const plain =
+        raw && !/hazard|MLE|logistic|coefficient|Monte Carlo/i.test(raw)
+          ? raw
+          : "";
+      note.hidden = !plain;
+      note.textContent = plain;
     }
-    const when = forecast.generatedAt
-      ? new Date(forecast.generatedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })
-      : "n/a";
-    setText("pef-updated", `Updated ${when}`);
+    if (prelim) {
+      prelim.hidden = !isPreliminary(forecast);
+    }
+
+    setText("pef-updated", `Updated ${fmtUpdated(forecast.generatedAt, forecast.asOf)} ET`);
 
     setText("pef-stat-30", pct(h.h30, 0));
     setText("pef-stat-90", pct(h.h90, 0));
@@ -119,7 +261,17 @@
     setText("pef-stat-7", pct(h.h7, 1));
     setText("pef-stat-14", pct(h.h14, 1));
     setText("pef-stat-60", pct(h.h60, 0));
-    setText("pef-stat-mode-month", forecast.mostProbableMonth || "n/a");
+    setText(
+      "pef-stat-mode-month",
+      forecast.mostProbableMonth
+        ? (() => {
+            const d = parseDateOnly(`${forecast.mostProbableMonth}-01`);
+            return d
+              ? d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })
+              : forecast.mostProbableMonth;
+          })()
+        : "n/a",
+    );
     setText("pef-stat-mode-day", fmtDate(forecast.mostProbableDate, { withYear: true }) || "n/a");
 
     const intervals = forecast.predictionIntervals || {};
@@ -131,29 +283,28 @@
     };
     setText(
       "pef-intervals-text",
-      `Unconditional 50% interval: ${fmtPair(intervals.p50)}. ` +
-        `Unconditional 80% upper bound may be undefined when no-announcement chance is high ` +
-        `(now ${pct(forecast.pNoAnnouncementInHorizon, 0)}). ` +
-        `Conditional-on-announcement 50% interval: ${fmtPair(cond.p50)}.`,
+      `Central half of outcomes: ${fmtPair(intervals.p50)}. ` +
+        `If someone does announce in the modeled window, that central half is ${fmtPair(cond.p50)}. ` +
+        `Chance of no qualifying announcement in the window: ${pct(forecast.pNoAnnouncementInHorizon, 0)}.`,
     );
-  }
-
-  function seriesForView(forecast) {
-    if (view === "cumulative") {
-      return (forecast.cumulative || []).map((row) => ({ label: row.date, value: row.pByDate, kind: "by" }));
-    }
-    if (view === "weekly") {
-      return (forecast.weekly || []).map((row) => ({ label: row.weekStart, value: row.p, kind: "on" }));
-    }
-    if (view === "monthly") {
-      return (forecast.monthly || []).map((row) => ({ label: row.month, value: row.p, kind: "on" }));
-    }
-    return (forecast.daily || []).slice(0, 180).map((row) => ({ label: row.date, value: row.pOnDate, kind: "on" }));
   }
 
   function hideTooltip() {
     const tip = document.getElementById("pef-tooltip");
     if (tip) tip.hidden = true;
+  }
+
+  function tooltipLabel(row) {
+    if (view === "monthly") {
+      const d = parseDateOnly(`${row.label}-01`);
+      return d
+        ? d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })
+        : row.label;
+    }
+    if (view === "weekly") {
+      return fmtWeekRange(row.label, { withYear: true });
+    }
+    return fmtDate(row.label, { short: true, withYear: true, weekday: true });
   }
 
   function showTooltip(event, row) {
@@ -162,13 +313,7 @@
     const valueNode = document.getElementById("pef-tooltip-value");
     const shell = document.querySelector(".pef-chart-shell");
     if (!tip || !labelNode || !valueNode || !shell) return;
-    const label =
-      view === "monthly"
-        ? row.label
-        : view === "weekly"
-          ? fmtDate(row.label, { week: true, short: true, withYear: true })
-          : fmtDate(row.label, { short: true, withYear: true });
-    labelNode.textContent = label || "";
+    labelNode.textContent = tooltipLabel(row) || "";
     valueNode.textContent = pct(row.value, row.value < 0.01 ? 2 : 1);
     tip.hidden = false;
     const shellBox = shell.getBoundingClientRect();
@@ -189,7 +334,8 @@
     if (!host || !forecast) return;
     chartRows = seriesForView(forecast);
     if (!chartRows.length) {
-      host.textContent = "Chart unavailable.";
+      host.textContent = "Chart unavailable for this timeframe.";
+      if (footnote) footnote.textContent = "";
       return;
     }
 
@@ -201,14 +347,14 @@
             ? "Chance the next announcement falls in each week."
             : view === "monthly"
               ? "Chance the next announcement falls in each month."
-              : "Hover for each day. Daily odds are usually tiny.";
+              : "Chance the next announcement falls on each day. Daily odds are usually tiny.";
     }
 
     const dataMax = Math.max(...chartRows.map((row) => row.value), 0);
     const yMax = view === "cumulative" ? 1 : niceCeil(Math.max(dataMax * 1.15, dataMax > 0 ? dataMax : 0.01));
-    const width = Math.max(720, chartRows.length * (view === "daily" ? 3.2 : 14));
-    const height = 340;
-    const pad = { top: 28, right: 16, bottom: 52, left: 50 };
+    const width = Math.max(640, chartRows.length * (view === "daily" ? 3.2 : view === "monthly" ? 22 : 14));
+    const height = 250;
+    const pad = { top: 22, right: 14, bottom: 42, left: 46 };
     const innerW = width - pad.left - pad.right;
     const innerH = height - pad.top - pad.bottom;
     const barSlot = innerW / chartRows.length;
@@ -218,22 +364,26 @@
       if (!dateValue || (view !== "daily" && view !== "weekly" && view !== "cumulative")) return "";
       let idx = -1;
       if (view === "weekly") {
-        idx = chartRows.findIndex((row) => row.label === dateValue || (dateValue >= row.label && dateValue < String(new Date(`${row.label}T12:00:00`).getTime() + 7 * 86400000)));
-        if (idx < 0) idx = chartRows.findIndex((row) => row.label === forecast.mostProbableWeek);
+        const target = String(dateValue).slice(0, 10);
+        idx = chartRows.findIndex((row) => {
+          const start = row.label;
+          const end = ymd(addDays(parseDateOnly(start), 7));
+          return target >= start && target < end;
+        });
       } else {
         idx = chartRows.findIndex((row) => row.label === dateValue);
       }
       if (idx < 0) return "";
       const x = pad.left + idx * barSlot + barSlot / 2;
       return `<line x1="${x}" x2="${x}" y1="${pad.top}" y2="${pad.top + innerH}" stroke="${color}" stroke-dasharray="4 3" stroke-width="1.5" />
-        <text x="${x + 4}" y="${pad.top + 12}" fill="${color}" font-size="10" font-weight="700">${esc(label)}</text>`;
+        <text x="${x + 4}" y="${pad.top + 11}" fill="${color}" font-size="10" font-weight="700">${esc(label)}</text>`;
     };
 
     const markers =
       marker(forecast.medianDate, "var(--gold, #f4a629)", "50% by") +
       (view === "weekly"
-        ? marker(forecast.mostProbableWeek, "var(--dem, #1683ff)", "peak week")
-        : marker(forecast.mostProbableDate, "var(--dem, #1683ff)", "peak day"));
+        ? marker(forecast.mostProbableWeek, "var(--dem, #1683ff)", "peak")
+        : marker(forecast.mostProbableDate, "var(--dem, #1683ff)", "peak"));
 
     const grid = [0, 0.25, 0.5, 0.75, 1]
       .map((f) => {
@@ -245,14 +395,25 @@
       })
       .join("");
 
-    const labelStep = Math.max(1, Math.ceil(chartRows.length / 8));
+    const labelStep = Math.max(1, Math.ceil(chartRows.length / 7));
     const xLabels = chartRows
       .map((row, index) => {
         if (index % labelStep !== 0 && index !== chartRows.length - 1) return "";
         const x = pad.left + index * barSlot + barSlot / 2;
-        const text =
-          view === "monthly" ? row.label : fmtDate(row.label, { short: true, withYear: index === 0 || index === chartRows.length - 1 });
-        return `<text x="${x.toFixed(1)}" y="${height - 14}" text-anchor="middle" fill="currentColor" fill-opacity="0.55" font-size="10">${esc(text || "")}</text>`;
+        let text = "";
+        if (view === "monthly") {
+          text = row.label;
+        } else if (view === "weekly") {
+          text = fmtWeekRange(row.label, {
+            withYear: index === 0 || index === chartRows.length - 1,
+          });
+        } else {
+          text = fmtDate(row.label, {
+            short: true,
+            withYear: index === 0 || index === chartRows.length - 1,
+          });
+        }
+        return `<text x="${x.toFixed(1)}" y="${height - 12}" text-anchor="middle" fill="currentColor" fill-opacity="0.55" font-size="10">${esc(text || "")}</text>`;
       })
       .join("");
 
@@ -261,7 +422,8 @@
         const h = (row.value / yMax) * innerH;
         const x = pad.left + index * barSlot + (barSlot - barW) / 2;
         const y = pad.top + innerH - h;
-        return `<rect class="pef-chart-bar" data-idx="${index}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${barW.toFixed(2)}" height="${Math.max(h, 0.75).toFixed(2)}"></rect>`;
+        const barH = row.value > 0 ? Math.max(h, 0.75) : 0;
+        return `<rect class="pef-chart-bar" data-idx="${index}" x="${x.toFixed(2)}" y="${(pad.top + innerH - barH).toFixed(2)}" width="${barW.toFixed(2)}" height="${barH.toFixed(2)}"></rect>`;
       })
       .join("");
 
@@ -274,11 +436,19 @@
     </svg>`;
     host.setAttribute("aria-busy", "false");
 
+    const outside = remainingOutsideWindow(forecast, chartRows);
     if (footnote) {
-      footnote.textContent =
+      const scaleNote =
         view === "cumulative"
           ? "Scale runs from 0% to 100%."
           : `Scale runs from 0% to ${pct(yMax, yMax < 0.05 ? 2 : 1)}. Highest bar here: ${pct(dataMax, dataMax < 0.01 ? 2 : 1)}.`;
+      const outsideNote =
+        rangeKey !== "full" && outside > 0.0005
+          ? ` About ${pct(outside, outside < 0.01 ? 2 : 1)} of announcement probability sits after this timeframe.`
+          : rangeKey !== "full"
+            ? " Nearly all announcement probability in the model falls inside this timeframe."
+            : "";
+      footnote.textContent = scaleNote + outsideNote;
     }
 
     host.querySelectorAll(".pef-chart-bar").forEach((bar) => {
@@ -308,38 +478,52 @@
     const named = (forecast.candidates || []).filter((row) => row.id !== "emerging-unknown");
     const emerging = (forecast.candidates || []).find((row) => row.id === "emerging-unknown");
     const display = showAllCandidates ? named : named.slice(0, 12);
+    const hiddenNamed = showAllCandidates ? [] : named.slice(12);
     const axisMax = niceCeil(Math.max(...named.map((row) => Number(row.pNext) || 0), 0.05));
 
     if (axis) {
-      axis.innerHTML = [0, 0.25, 0.5, 0.75, 1]
-        .map((f) => `<span style="left:${(f * 100).toFixed(0)}%">${esc(pct(axisMax * f, axisMax < 0.1 ? 1 : 0))}</span>`)
-        .join("");
+      axis.innerHTML =
+        `<div class="pef-odds-axis-spacer"></div>` +
+        `<div class="pef-odds-axis-track">${[0, 0.25, 0.5, 0.75, 1]
+          .map((f) => `<span style="left:${(f * 100).toFixed(0)}%">${esc(pct(axisMax * f, axisMax < 0.1 ? 1 : 0))}</span>`)
+          .join("")}</div>`;
     }
 
     host.innerHTML = display
       .map((row) => {
         const party = partyClass(row.party);
-        const width = Math.max(0.5, (100 * (Number(row.pNext) || 0)) / axisMax);
+        const p = Number(row.pNext) || 0;
+        const width = (100 * p) / axisMax;
         const delta = signedPct(row.deltaPNext);
+        const zeroClass = p <= 0 ? " is-zero" : "";
         return `<a class="pef-odds-row" href="/presidential-entry-forecast/candidate/${esc(row.id)}">
-          <div class="pef-odds-name is-${esc(party)}"><span class="pef-party-tag">${esc(partyLabel(row.party))}</span> ${esc(row.name)}</div>
+          <div class="pef-odds-name is-${esc(party)}"><span class="pef-party-tag" aria-label="${esc(party === "dem" ? "Democrat" : party === "rep" ? "Republican" : "Other")}">${esc(partyLabel(row.party))}</span> ${esc(row.name)}</div>
           <div class="pef-odds-pct is-${esc(party)}">${esc(pct(row.pNext))}${delta ? ` <small>${esc(delta)}</small>` : ""}</div>
-          <div class="pef-odds-track" aria-hidden="true"><span class="pef-odds-fill is-${esc(party)}" style="width:${width.toFixed(1)}%"></span></div>
+          <div class="pef-odds-track" aria-hidden="true"><span class="pef-odds-fill is-${esc(party)}${zeroClass}" style="width:${width.toFixed(2)}%"></span></div>
         </a>`;
       })
       .join("");
     host.setAttribute("aria-busy", "false");
 
     const acc = forecast.probabilityAccounting || {};
-    const other = Number(acc.otherTrackedCandidates) || 0;
     const emerg = Number(acc.emergingUnknown ?? emerging?.pNext) || 0;
     const none = Number(acc.noAnnouncementInHorizon ?? forecast.pNoAnnouncementInHorizon) || 0;
+    // When expanded, do not double-count listed candidates as "other tracked".
+    const other = showAllCandidates
+      ? 0
+      : Number(acc.otherTrackedCandidates) ||
+        hiddenNamed.reduce((sum, row) => sum + (Number(row.pNext) || 0), 0);
+
     if (residual) {
+      const parts = [];
+      if (!showAllCandidates && other > 0) {
+        parts.push(`Other tracked candidates not shown: ${pct(other)}`);
+      }
+      parts.push(`Someone not yet on the radar: ${pct(emerg)}`);
+      parts.push(`Nobody announces in the forecast window: ${pct(none)}`);
       residual.textContent =
-        `Other tracked candidates: ${pct(other)}. ` +
-        `Unknown or emerging: ${pct(emerg)}. ` +
-        `No qualifying announcement in the forecast horizon: ${pct(none)}. ` +
-        `These categories plus the listed candidates sum to 100%.`;
+        parts.join(". ") +
+        ". These categories plus the listed candidates sum to 100%.";
     }
     if (expand) {
       expand.hidden = named.length <= 12;
@@ -359,6 +543,12 @@
     return "national";
   }
 
+  function isVerifiedEvent(ev) {
+    const status = String(ev.verificationStatus || ev.verification_bucket || ev.verification_status || "").toLowerCase();
+    if (!status) return true; // verified feed may omit status
+    return status === "verified" || status === "confirmed" || status.includes("verif");
+  }
+
   function renderCalendar(events) {
     const host = document.getElementById("pef-calendar");
     if (!host) return;
@@ -372,7 +562,7 @@
       return true;
     });
     if (!filtered.length) {
-      host.innerHTML = `<p class="pef-chart-guide">No political calendar events are stored yet. Calendar ingestion runs in the autonomous PEF workflow.</p>`;
+      host.innerHTML = `<p class="pef-empty">No upcoming political calendar events match these filters yet. When primaries, debates, or filing deadlines are confirmed, they will appear here.</p>`;
       host.setAttribute("aria-busy", "false");
       return;
     }
@@ -383,10 +573,11 @@
         const dateLabel = ev.scheduledDate
           ? fmtDate(ev.scheduledDate, { short: true, withYear: true })
           : "date unknown";
+        const statusLabel = (ev.status || "unknown").replace(/_/g, " ");
         return `<article class="pef-event">
-          <p class="pef-event-meta">${esc(dateLabel)} · ${esc(ev.party || "ALL")} · ${esc((ev.category || "other").replace(/_/g, " "))} · ${esc(ev.status || "unknown")}${estimated ? " · not official" : ""}</p>
+          <p class="pef-event-meta">${esc(dateLabel)} · ${esc(ev.party || "ALL")} · ${esc((ev.category || "other").replace(/_/g, " "))} · ${esc(statusLabel)}${estimated ? " · not official" : ""}</p>
           <p class="pef-event-body">${esc(ev.name || "Untitled event")}</p>
-          <p class="pef-event-meta">${estimated ? "Contextual / estimated — not an official confirmed date." : "Confirmed or officially scheduled."}${ev.sourceUrl ? ` · <a href="${esc(ev.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>` : ""}</p>
+          <p class="pef-event-meta">${estimated ? "Contextual or estimated — not an official confirmed date." : "Confirmed or officially scheduled."}${ev.sourceUrl ? ` · <a href="${esc(ev.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>` : ""}</p>
         </article>`;
       })
       .join("");
@@ -400,7 +591,8 @@
     const party = document.getElementById("pef-event-party")?.value || "";
     const category = document.getElementById("pef-event-category")?.value || "";
     const layer = document.getElementById("pef-event-layer")?.value || "";
-    const filtered = events.filter((ev) => {
+    const verified = events.filter(isVerifiedEvent);
+    const filtered = verified.filter((ev) => {
       if (candidate && (ev.candidateId || ev.candidate_id) !== candidate) return false;
       if (party && ev.party !== party) return false;
       if (category && (ev.eventType || ev.event_type) !== category) return false;
@@ -408,19 +600,20 @@
       return true;
     });
     if (!filtered.length) {
-      host.innerHTML = `<p class="pef-chart-guide">No verified political developments are stored yet. Empty timelines mean research has not completed a successful network backfill.</p>`;
+      host.innerHTML = `<p class="pef-empty">No verified developments to show yet. Research is still collecting and checking sources — nothing unverified is listed here.</p>`;
       host.setAttribute("aria-busy", "false");
       return;
     }
     host.innerHTML = filtered
       .slice(0, 40)
       .map((ev) => {
-        const type = ev.eventType || ev.event_type || "event";
-        const inModel = Boolean(ev.entersModel || ev.extras?.enters_model);
+        const type = (ev.eventType || ev.event_type || "event").replace(/_/g, " ");
+        const who = ev.candidateName || ev.candidate_name || "";
+        const focus = who || eventLayer(ev).replace(/_/g, " ");
         return `<article class="pef-event">
-          <p class="pef-event-meta">${esc(fmtDate(ev.eventDate || ev.event_date, { short: true, withYear: true }) || "undated")} · ${esc(ev.candidateName || ev.candidate_name || ev.candidateId || eventLayer(ev))} · ${esc(type)} · ${esc(ev.verificationStatus || ev.verification_bucket || ev.verification_status || "unverified")} · ${esc(eventLayer(ev))}${inModel ? " · model input" : " · contextual"}</p>
+          <p class="pef-event-meta">${esc(fmtDate(ev.eventDate || ev.event_date, { short: true, withYear: true }) || "undated")} · ${esc(focus)} · ${esc(type)}</p>
           <p class="pef-event-body">${esc(ev.summary || ev.excerpt || ev.text || "")}</p>
-          <p class="pef-event-meta">Retrieved ${esc(fmtDate(ev.retrievedAt, { short: true, withYear: true }) || "n/a")}${(ev.sourceUrl || ev.source_url) ? ` · <a href="${esc(ev.sourceUrl || ev.source_url)}" target="_blank" rel="noopener noreferrer">Source</a>` : ""}</p>
+          <p class="pef-event-meta">${(ev.sourceUrl || ev.source_url) ? `<a href="${esc(ev.sourceUrl || ev.source_url)}" target="_blank" rel="noopener noreferrer">Source</a>` : "Verified"}</p>
         </article>`;
       })
       .join("");
@@ -455,16 +648,16 @@
     if (!host) return;
     const count = history?.count || 0;
     if (!count) {
-      host.textContent = "No archived production forecasts yet.";
+      host.innerHTML = `<p class="pef-empty">No archived forecasts yet. As new production runs publish, earlier snapshots will appear here so you can see how the outlook moved.</p>`;
       return;
     }
     const rows = history.snapshots || [];
     if (!rows.length) {
-      host.textContent = `${count} archived forecast(s). Snapshot chart will fill as more production runs accumulate. Latest id: ${history.latestForecastId || "n/a"}.`;
+      host.innerHTML = `<p>${count} archived forecast${count === 1 ? "" : "s"} on file. A compact history table will fill in as more production runs accumulate.</p>`;
       return;
     }
     host.innerHTML =
-      `<p>${count} archived production forecast(s). Values below are original published snapshots, not reconstructed history.</p>` +
+      `<p>${count} archived production forecast${count === 1 ? "" : "s"}. Values below are original published snapshots.</p>` +
       `<div class="pef-mini-table">${rows
         .map(
           (row) =>
@@ -479,30 +672,32 @@
     const host = document.getElementById("pef-backtest");
     if (!host) return;
     if (!backtest) {
-      host.textContent = "No historical backtest artifact published yet.";
+      host.innerHTML = `<p>No historical accuracy checks on past cycles have been published yet.</p>`;
       return;
     }
     if (backtest.schemaVersion === "pef-backtest-v2" || backtest.modes) {
       const loco = backtest.modes?.leave_one_cycle_out || {};
       const chrono = backtest.modes?.chronological || {};
-      const bug = backtest.electionDateBugDiagnostic || [];
+      const maeLoco = loco.medianAbsError;
+      const maeChrono = chrono.medianAbsError;
       let html =
-        `Corrected leakage-aware backtest (${esc(backtest.schemaVersion || "v2")}). ` +
-        `Leave-one-cycle-out: ${loco.cyclesEvaluated ?? 0} cycles, median abs error ${loco.medianAbsError ?? "n/a"} days, Brier30 ${loco.brier30 ?? "n/a"}. ` +
-        `Chronological: ${chrono.cyclesEvaluated ?? 0} cycles, median abs error ${chrono.medianAbsError ?? "n/a"} days. `;
-      if (bug.length) {
-        html +=
-          "The prior 2028-election-date bug is diagnosed separately and those older results are not treated as valid performance evidence. ";
+        `<p>Checks on past election cycles (hold-one-cycle-out): ${loco.cyclesEvaluated ?? 0} cycles, ` +
+        `typical timing miss ${maeLoco == null ? "n/a" : `${maeLoco} days`}. ` +
+        `Chronological checks: ${chrono.cyclesEvaluated ?? 0} cycles, ` +
+        `typical timing miss ${maeChrono == null ? "n/a" : `${maeChrono} days`}.</p>`;
+      if (loco.brier30 != null) {
+        html += `<p>Near-term probability accuracy (30-day window score): ${Number(loco.brier30).toFixed(3)} — lower is better. Full scoring details are on the methodology page.</p>`;
       }
-      html += backtest.note || "Prior v1 backtests used the wrong election dates and are invalid.";
-      host.textContent = html;
+      if (backtest.note) {
+        html += `<p>${esc(backtest.note)}</p>`;
+      }
+      host.innerHTML = html;
       return;
     }
     const cycles = backtest.cyclesEvaluated ?? backtest.results?.length ?? 0;
     const mae = backtest.medianAbsError;
-    host.textContent =
-      `Legacy backtest artifact (${cycles} cycles, median abs error ${mae == null ? "n/a" : `${mae} days`}). ` +
-      `This schema is superseded by the corrected pef-backtest-v2 evaluation.`;
+    host.innerHTML =
+      `<p>An older historical check (${cycles} cycles, typical miss ${mae == null ? "n/a" : `${mae} days`}) has been superseded by a corrected evaluation. Treat this as archival only.</p>`;
   }
 
   function renderPerformance(performance, history) {
@@ -511,65 +706,51 @@
     const maturity = performance?.maturity || "collecting";
     const archived = history?.count ?? performance?.archivedForecasts ?? 0;
     const resolved = performance?.resolvedWindows ?? performance?.resolvedForecastWindows ?? 0;
-    const unresolved = performance?.unresolvedWindows ?? performance?.pendingWindows ?? 0;
     const announcements = performance?.distinctAnnouncements ?? 0;
-    const units = performance?.eligibleBinaryUnits ?? performance?.binaryUnits ?? 0;
     const thresholds = performance?.thresholds || {};
     const needAnn = thresholds.preliminary_announcements ?? 10;
     const needUnits = thresholds.preliminary_binary_units ?? 20;
+    const units = performance?.eligibleBinaryUnits ?? performance?.binaryUnits ?? 0;
 
     let html =
-      `Archived forecasts: ${archived}. Resolved forecast windows: ${resolved}. ` +
-      `Unresolved windows: ${unresolved}. Distinct verified announcements: ${announcements}. ` +
-      `Eligible evaluation units: ${units}. ` +
-      `Publication needs about ${needAnn} announcements and ${needUnits} binary units. ` +
-      `Repeated forecasts about the same announcement are not independent observations.`;
+      `<p>Live scoring is still collecting evidence: ${archived} archived forecast${archived === 1 ? "" : "s"}, ` +
+      `${resolved} resolved window${resolved === 1 ? "" : "s"}, ` +
+      `${announcements} verified announcement${announcements === 1 ? "" : "s"} so far.</p>` +
+      `<p>Public live grades unlock after roughly ${needAnn} announcements and ${needUnits} scored forecasts ` +
+      `(currently ${units} eligible). Repeated forecasts about the same announcement are not treated as independent wins.</p>`;
 
     if (maturity !== "collecting" && performance?.publishable && performance.brierScore != null) {
-      html += ` Live Brier score: ${performance.brierScore.toFixed(3)} (lower is better).`;
+      html += `<p>Live probability accuracy score: ${performance.brierScore.toFixed(3)} (lower is better).</p>`;
     } else {
-      html += " Public live grades stay hidden until those thresholds are met.";
+      html += `<p>No public live grade yet — the sample is still too small to be meaningful.</p>`;
     }
-    host.textContent = html;
+    host.innerHTML = html;
   }
 
   function renderOps(ops) {
     const host = document.getElementById("pef-ops");
     if (!host) return;
     if (!ops) {
-      host.textContent = "Operational status unavailable.";
+      host.innerHTML = `<div><dt>Status</dt><dd>Unavailable</dd></div>`;
       return;
     }
     const fitted = ops.fittedFeatures || {};
     const rows = [
       ["Candidates tracked", ops.candidateCount],
       ["Historical announcements", ops.historicalAnnouncements],
-      ["Historical non-running prospects", ops.historicalNonRunningProspects],
       ["Articles processed", ops.articlesProcessed],
       ["Full-text articles", ops.fullTextArticles],
-      ["Headline-only records", ops.headlineOnlyRecords],
       ["Verified developments", ops.verifiedEvents],
       ["Provisional developments", ops.provisionalEvents],
-      ["Unresolved developments", ops.unresolvedEvents],
-      ["Duplicates removed", ops.duplicatesRemoved],
       ["Political calendar events", ops.politicalCalendarEvents],
       ["Confirmed calendar events", ops.confirmedCalendarEvents],
-      ["Tentative / unknown calendar events", ops.tentativeCalendarEvents],
-      ["Calendar revisions", ops.calendarRevisions],
-      ["Historical windows completed", ops.historicalWindowsCompleted],
-      ["Historical windows pending", ops.historicalWindowsPending],
       ["Research status", ops.researchStatus],
       ["Backfill coverage", ops.backfillCoverage],
       ["Timing baseline fitted", fitted.timingBaseline ? "yes" : "no"],
-      ["Office priors fitted", fitted.officePriors ? "yes" : "experimental/default"],
       ["Next-announcement baseline fitted", fitted.nextAnnouncementBaseline ? "yes" : "no"],
-      ["Feature coefficients fitted", fitted.featureCoefficients ? "yes" : "no (experimental priors)"],
-      ["Announcement sequence", ops.announcementSequence],
       ["Last verified development", ops.lastVerifiedDevelopment],
-      ["Last forecast attempt", ops.lastForecastAttemptedAt],
       ["Last successful forecast", ops.lastForecastSuccessfulAt],
       ["Model version", ops.modelVersion],
-      ["NLP rule version", ops.nlpRuleVersion],
       ["System health", ops.health],
     ];
     host.innerHTML = rows
@@ -590,6 +771,19 @@
     });
   });
 
+  document.querySelectorAll("[data-pef-range]").forEach((button) => {
+    button.addEventListener("click", () => {
+      rangeKey = button.getAttribute("data-pef-range") || "6mo";
+      document.querySelectorAll("[data-pef-range]").forEach((node) => {
+        const active = node === button;
+        node.classList.toggle("is-active", active);
+        node.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      hideTooltip();
+      if (bundle?.forecast) renderChart(bundle.forecast);
+    });
+  });
+
   document.getElementById("pef-odds-expand")?.addEventListener("click", () => {
     showAllCandidates = !showAllCandidates;
     if (bundle?.forecast) renderOdds(bundle.forecast);
@@ -601,8 +795,6 @@
   ["pef-cal-party", "pef-cal-category", "pef-cal-status"].forEach((id) => {
     document.getElementById(id)?.addEventListener("change", () => renderCalendar(allCalendar));
   });
-
-  let allCalendar = [];
 
   Promise.all([
     fetch("/api/pef/status", { cache: "no-store" }).then((r) => r.json()),

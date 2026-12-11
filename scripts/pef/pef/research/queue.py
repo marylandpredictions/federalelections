@@ -8,7 +8,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from ..config import DATA_DIR, ensure_directories
+from .. import config as pef_config
+from ..config import ensure_directories
 from .article_store import atomic_write_json
 
 
@@ -28,7 +29,7 @@ def _utc_now() -> str:
 
 def queue_path() -> Path:
     ensure_directories()
-    path = DATA_DIR / "research" / "task-queue.json"
+    path = pef_config.DATA_DIR / "research" / "task-queue.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -172,6 +173,7 @@ def reset_interrupted(queue: dict[str, Any]) -> int:
 
 
 def date_windows(start: str, end: str, days_per_window: int = 180) -> list[tuple[str, str]]:
+    """Legacy rolling windows (prefer stable_month_windows for historical tasks)."""
     cursor = date.fromisoformat(start[:10])
     end_d = date.fromisoformat(end[:10])
     out = []
@@ -179,6 +181,33 @@ def date_windows(start: str, end: str, days_per_window: int = 180) -> list[tuple
         win_end = min(cursor + timedelta(days=days_per_window - 1), end_d)
         out.append((cursor.isoformat(), win_end.isoformat()))
         cursor = win_end + timedelta(days=1)
+    return out
+
+
+def stable_month_windows(start: str, end: str, *, months_per_window: int = 3) -> list[tuple[str, str]]:
+    """Fixed calendar partitions anchored to month starts (stable across forecast days).
+
+    Window ids do not shift when `end` advances by one day — only new trailing
+    months are appended. Small intentional overlap is handled by article dedupe.
+    """
+    start_d = date.fromisoformat(start[:10]).replace(day=1)
+    end_d = date.fromisoformat(end[:10])
+    out: list[tuple[str, str]] = []
+    cursor = start_d
+    months_per_window = max(1, int(months_per_window))
+    while cursor <= end_d:
+        # Advance months_per_window months, then back one day for inclusive end.
+        year = cursor.year
+        month = cursor.month + months_per_window
+        while month > 12:
+            month -= 12
+            year += 1
+        next_start = date(year, month, 1)
+        win_end = min(next_start - timedelta(days=1), end_d)
+        out.append((cursor.isoformat(), win_end.isoformat()))
+        cursor = next_start
+        if win_end >= end_d:
+            break
     return out
 
 

@@ -8,7 +8,7 @@
   <script src="/assets/theme.js?v=20261030-features2"></script>
   <link rel="stylesheet" href="/assets/wiki.css?v=20261206-nav1">
   <link rel="stylesheet" href="/assets/polling-538.css?v=20261206-538e">
-  <link rel="stylesheet" href="/assets/pef.css?v=20261210-pef7">
+  <link rel="stylesheet" href="/assets/pef.css?v=20261210-pef9">
 </head>
 <body class="polling-538 pef-page">
 <header class="site-header">
@@ -30,7 +30,7 @@
     <p class="pef-chart-guide" id="pef-cand-attr"></p>
   </section>
   <section class="pef-section">
-    <div class="pef-section-heading"><div><p class="kicker">Research</p><h2>Verified developments</h2></div></div>
+    <div class="pef-section-heading"><div><p class="kicker">Developments</p><h2>What's happening</h2></div></div>
     <div id="pef-cand-events" class="pef-events"></div>
   </section>
   <p class="pef-footer-link"><a href="/presidential-entry-forecast">Back to the forecast</a></p>
@@ -38,37 +38,46 @@
 <script>
 (() => {
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const pct = (v) => v == null || !Number.isFinite(Number(v)) ? "n/a" : `${(100 * Number(v)).toFixed(Number(v) < 0.01 ? 2 : 1)}%`;
+  const pct = (v) => {
+    if (v == null || !Number.isFinite(Number(v))) return "n/a";
+    const n = 100 * Number(v);
+    if (n === 0) return "0%";
+    return `${n.toFixed(Number(v) < 0.01 ? 2 : 1)}%`;
+  };
   const id = decodeURIComponent(location.pathname.split("/").filter(Boolean).pop());
   fetch(`/api/pef/candidate/${encodeURIComponent(id)}`, { cache: "no-store" })
     .then((r) => r.json())
     .then((payload) => {
       const pool = payload.pool || {};
       const forecast = payload.forecast || {};
+      const party = pool.party || forecast.party || "?";
       document.getElementById("pef-cand-name").textContent = forecast.name || pool.name || id;
       document.getElementById("pef-cand-dek").textContent =
-        `${pool.party || forecast.party || "?"} · ${pool.office || forecast.office || "office n/a"} · status: ${forecast.status || pool.status || "n/a"}`;
+        `${party} · ${pool.office || forecast.office || "office n/a"} · ${forecast.status || pool.status || "monitoring"}`;
       document.getElementById("pef-cand-stats").innerHTML = [
-        ["Next to announce", pct(forecast.pNext)],
+        ["Chance of announcing next", pct(forecast.pNext)],
         ["Within 30 days", pct(forecast.pWithin30)],
         ["Within 60 days", pct(forecast.pWithin60)],
         ["Within 90 days", pct(forecast.pWithin90)],
         ["Eventually runs", pct(forecast.pEventuallyRuns)],
-        ["Delta since prior forecast", forecast.deltaPNext == null ? "n/a" : pct(forecast.deltaPNext)],
+        ["Change since last forecast", forecast.deltaPNext == null ? "n/a" : pct(forecast.deltaPNext)],
       ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
       const attr = (payload.attribution || [])
-        .map((row) => `${row.feature}=${Number(row.value).toFixed(2)} (${row.direction})`)
-        .join("; ");
+        .map((row) => `${String(row.feature).replace(/_/g, " ")}`)
+        .join(", ");
       document.getElementById("pef-cand-attr").textContent =
-        (attr ? `Supporting features: ${attr}. ` : "") + (payload.attributionNote || "");
+        (attr ? `Signals currently elevating this profile: ${attr}. ` : "") +
+        (payload.attributionNote && !/MLE|coefficient/i.test(payload.attributionNote)
+          ? payload.attributionNote
+          : "");
       const events = payload.timeline?.events || [];
       const host = document.getElementById("pef-cand-events");
       if (!events.length) {
-        host.innerHTML = `<p class="pef-chart-guide">No stored developments for this candidate yet. Research coverage: ${esc(payload.timeline?.status || "missing")}.</p>`;
+        host.innerHTML = `<p class="pef-empty">No verified developments stored for this candidate yet. Research coverage: ${esc(payload.timeline?.status || "not started")}.</p>`;
         return;
       }
       host.innerHTML = events.slice(0, 30).map((ev) =>
-        `<article class="pef-event"><p class="pef-event-meta">${esc(ev.event_date || ev.publication_date || "undated")} · ${esc(ev.event_type || "")} · ${esc(ev.verification_status || "")}</p><p class="pef-event-body">${esc(ev.excerpt || "")}</p></article>`
+        `<article class="pef-event"><p class="pef-event-meta">${esc(ev.event_date || ev.publication_date || "undated")} · ${esc((ev.event_type || "").replace(/_/g, " "))} · ${esc(ev.verification_status || "")}</p><p class="pef-event-body">${esc(ev.excerpt || "")}</p></article>`
       ).join("");
     })
     .catch((error) => {

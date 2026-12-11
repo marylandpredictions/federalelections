@@ -44,11 +44,15 @@ class PefConfig:
     enable_spacy: bool = True
     timezone_public: str = "America/New_York"
     offline_mode: bool = False
-    # Media Cloud free default ≈ 4000 hits/week. PEF caps itself far below that.
-    mediacloud_weekly_budget: int = 500
-    mediacloud_max_calls_per_run: int = 40
+    # Media Cloud is DISABLED by default until quota accounting is reconciled.
+    # Re-enable with PEF_MEDIACLOUD_ENABLED=1 and conservative budgets below.
+    mediacloud_enabled: bool = False
+    mediacloud_weekly_budget: int = 50
+    mediacloud_max_calls_per_run: int = 5
     mediacloud_windows_per_candidate: int = 1
     mediacloud_pages_per_window: int = 1
+    max_article_retrievals_per_run: int = 120
+    public_timezone: str = "America/New_York"
 
     @classmethod
     def load(cls, path: Path | None = None) -> "PefConfig":
@@ -61,6 +65,14 @@ class PefConfig:
             cfg = cls()
         if os.environ.get("PEF_OFFLINE", "").lower() in {"1", "true", "yes"}:
             cfg.offline_mode = True
+        # Env overrides for operability without code edits.
+        mc = os.environ.get("PEF_MEDIACLOUD_ENABLED")
+        if mc is not None:
+            cfg.mediacloud_enabled = mc.lower() in {"1", "true", "yes", "on"}
+        if os.environ.get("PEF_MEDIACLOUD_WEEKLY_BUDGET"):
+            cfg.mediacloud_weekly_budget = int(os.environ["PEF_MEDIACLOUD_WEEKLY_BUDGET"])
+        if os.environ.get("PEF_MEDIACLOUD_PER_RUN_BUDGET"):
+            cfg.mediacloud_max_calls_per_run = int(os.environ["PEF_MEDIACLOUD_PER_RUN_BUDGET"])
         return cfg
 
     def save(self, path: Path | None = None) -> None:

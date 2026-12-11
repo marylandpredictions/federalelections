@@ -9,7 +9,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse, urlunparse
 
-from ..config import DATA_DIR, ensure_directories
+from .. import config as pef_config
+from ..config import ensure_directories
 
 
 def _utc_now() -> str:
@@ -37,7 +38,7 @@ def article_fingerprint(url: str | None, *, title: str = "") -> str:
 
 def articles_dir() -> Path:
     ensure_directories()
-    path = DATA_DIR / "articles" / "store"
+    path = pef_config.DATA_DIR / "articles" / "store"
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -63,17 +64,58 @@ def atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
     tmp.replace(path)
 
 
-def save_article(record: dict[str, Any]) -> dict[str, Any]:
+# Public git must not store copyrighted full article bodies.
+MAX_PUBLIC_EXCERPT_CHARS = 480
+PUBLIC_SAFE_EVIDENCE = {"unavailable", "headline_only", "excerpt", "metadata_only"}
+
+
+def public_safe_record(record: dict[str, Any]) -> dict[str, Any]:
+    """Strip full-text bodies for public repository storage; keep metadata + short excerpts."""
+    out = dict(record)
+    text = out.get("text") or ""
+    level = out.get("evidence_level") or "headline_only"
+    # Always compute content hash when text present (even if we discard body).
+    if text and not out.get("contentHash"):
+        out["contentHash"] = hashlib.sha256(text.encode("utf-8")).hexdigest()[:32]
+    if level == "full_text" or len(text) > MAX_PUBLIC_EXCERPT_CHARS:
+        excerpt = text[:MAX_PUBLIC_EXCERPT_CHARS].rsplit(" ", 1)[0] if text else ""
+        out["text"] = excerpt
+        out["evidence_level"] = "excerpt" if excerpt else "headline_only"
+        out["fullTextRedacted"] = True
+        out["fullTextRedactedAt"] = _utc_now()
+        out["note"] = (
+            (out.get("note") or "")
+            + " Full article body omitted from public store (copyright); metadata and short excerpt retained."
+        ).strip()
+    # Never persist secrets-looking query params in stored URLs beyond normalization.
+    if out.get("url"):
+        out["url"] = normalize_url(out["url"])
+    return out
+
+
+def save_article(record: dict[str, Any], *, allow_full_text: bool = False) -> dict[str, Any]:
+    """Persist article metadata. Full text is redacted unless allow_full_text=True (nonpublic only)."""
     fp = record.get("fingerprint") or article_fingerprint(record.get("url"), title=record.get("title") or "")
     existing = load_article(fp) or {}
-    merged = {**existing, **record, "fingerprint": fp, "updatedAt": _utc_now()}
-    # Never discard previously retrieved full text for a weaker evidence level.
+    incoming = dict(record)
+    if not allow_full_text:
+        incoming = public_safe_record(incoming)
+    merged = {**existing, **incoming, "fingerprint": fp, "updatedAt": _utc_now()}
+    # Prefer richer *public-safe* evidence; never re-expand to full_text in public store.
     prev_level = existing.get("evidence_level") or ""
-    new_level = record.get("evidence_level") or ""
-    rank = {"unavailable": 0, "headline_only": 1, "excerpt": 2, "full_text": 3}
-    if rank.get(prev_level, 0) > rank.get(new_level, 0) and existing.get("text"):
-        merged["text"] = existing["text"]
-        merged["evidence_level"] = prev_level
+    new_level = incoming.get("evidence_level") or ""
+    rank = {"unavailable": 0, "headline_only": 1, "metadata_only": 1, "excerpt": 2, "full_text": 3}
+    if not allow_full_text:
+        # Downgrade any legacy full_text already on disk.
+        if merged.get("evidence_level") == "full_text" or (merged.get("text") and len(merged.get("text") or "") > MAX_PUBLIC_EXCERPT_CHARS):
+            merged = public_safe_record(merged)
+        elif rank.get(prev_level, 0) > rank.get(new_level, 0) and existing.get("text") and prev_level != "full_text":
+            merged["text"] = existing["text"][:MAX_PUBLIC_EXCERPT_CHARS]
+            merged["evidence_level"] = prev_level if prev_level in PUBLIC_SAFE_EVIDENCE else "excerpt"
+    else:
+        if rank.get(prev_level, 0) > rank.get(new_level, 0) and existing.get("text"):
+            merged["text"] = existing["text"]
+            merged["evidence_level"] = prev_level
     # Merge candidate associations.
     cands = set(existing.get("candidateIds") or [])
     cands.update(record.get("candidateIds") or [])
@@ -89,8 +131,28 @@ def save_article(record: dict[str, Any]) -> dict[str, Any]:
     merged["extractions"] = list(by_id.values())
     if not merged.get("retrievedAt"):
         merged["retrievedAt"] = existing.get("retrievedAt") or _utc_now()
-    atomic_write_json(article_path(fp), merged)
+    atomic_write_json(article_path(fp), public_safe_record(merged) if not allow_full_text else merged)
     return merged
+
+
+def redact_all_stored_articles(*, dry_run: bool = False) -> dict[str, Any]:
+    """One-shot cleanup: strip full bodies from data/pef/articles/store/*.json."""
+    store = articles_dir()
+    scanned = redacted = already = 0
+    for path in store.glob("*.json"):
+        scanned += 1
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        text = payload.get("text") or ""
+        if payload.get("evidence_level") == "full_text" or len(text) > MAX_PUBLIC_EXCERPT_CHARS:
+            if not dry_run:
+                atomic_write_json(path, public_safe_record(payload))
+            redacted += 1
+        else:
+            already += 1
+    return {"scanned": scanned, "redacted": redacted, "alreadySafe": already, "dryRun": dry_run}
 
 
 def import_timeline_articles(timeline: dict[str, Any]) -> dict[str, Any]:

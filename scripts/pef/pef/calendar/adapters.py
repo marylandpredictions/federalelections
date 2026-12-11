@@ -43,10 +43,9 @@ def fetch_url(url: str, *, timeout: int = 30, max_bytes: int = 2_000_000) -> dic
 
 
 def seed_2028_calendar_stubs() -> list[dict[str, Any]]:
-    """Known/official-ish stub calendar rows for 2028 (marked by confirmation status).
+    """Minimal confirmed current-cycle stubs only (no placeholder example deadlines).
 
-    These are scaffolding records so the calendar layer exists before adapters
-    successfully scrape live sources. Statuses are conservative.
+    Upcoming primary/debate dates remain absent until official sources publish them.
     """
     retrieved = _utc_now()
     rows = [
@@ -62,24 +61,28 @@ def seed_2028_calendar_stubs() -> list[dict[str, Any]]:
             "sourceUrl": "https://www.fec.gov/introduction-campaign-finance/how-to-research-public-records/election-dates/",
             "sourceReliability": "official",
             "layer": "national",
-        },
-        {
-            "eventId": _eid("2028", "fec-q1-2027"),
-            "electionCycle": 2028,
-            "category": "fec_reporting_deadline",
-            "name": "FEC quarterly report deadline (example window — verify live)",
-            "party": "ALL",
-            "scheduledDate": None,
-            "status": "unknown",
-            "sourceUrl": "https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/",
-            "sourceReliability": "official",
-            "estimated": True,
-            "layer": "national",
+            "dataset": "current_cycle_confirmed",
         },
     ]
     for row in rows:
         row["retrievedAt"] = retrieved
     return [normalize_calendar_event(r) for r in rows]
+
+
+def upcoming_only(events: list[dict[str, Any]], *, as_of: str | None = None) -> list[dict[str, Any]]:
+    """Filter to current-cycle upcoming (or undated unknown) events for public display."""
+    today = (as_of or _utc_now()[:10])[:10]
+    out = []
+    for event in events:
+        if event.get("estimated") and event.get("status") == "unknown":
+            continue  # never show placeholder examples
+        if event.get("dataset") == "historical_training":
+            continue
+        scheduled = event.get("scheduledDate")
+        if scheduled and str(scheduled)[:10] < today:
+            continue
+        out.append(event)
+    return out
 
 
 def parse_fec_election_dates_html(html: str, *, cycle: int = 2028) -> list[dict[str, Any]]:

@@ -10,7 +10,8 @@ from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError
 
-from ..config import DATA_DIR, ensure_directories
+from .. import config as pef_config
+from ..config import ensure_directories
 
 
 def _utc_now() -> datetime:
@@ -23,7 +24,7 @@ def _iso(dt: datetime) -> str:
 
 def durable_quota_path() -> Path:
     ensure_directories()
-    path = DATA_DIR / "research" / "source-quotas.json"
+    path = pef_config.DATA_DIR / "research" / "source-quotas.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
 

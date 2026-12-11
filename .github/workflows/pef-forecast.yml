@@ -70,15 +70,21 @@ jobs:
           PEF_JOB_BUDGET_MINUTES: "42"
           PEF_RESEARCH_BUDGET_MINUTES: "28"
           PEF_MIDRUN_COMMITS: "1"
+          # Media Cloud remains OFF unless explicitly enabled after quota reconciliation.
+          # PEF_MEDIACLOUD_ENABLED: "1"
           MEDIACLOUD_API_KEY: ${{ secrets.MEDIACLOUD_API_KEY }}
           OPENFEC_API_KEY: ${{ secrets.OPENFEC_API_KEY }}
         run: |
           set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           python - <<'PY'
           from pef.research.checkpoints import sync_runtime_cache_from_durable
           from pef.research.logging_util import pef_log
           sync_runtime_cache_from_durable()
           pef_log("Resuming existing research checkpoints")
+          pef_log("Media Cloud default: disabled (set PEF_MEDIACLOUD_ENABLED=1 to reenable)")
           PY
 
           # Calendar (fast)
@@ -90,15 +96,21 @@ jobs:
           RESEARCH_RC=$?
           set -e
 
-          # Mid-run research artifacts (also committed by runner when enabled)
+          # Mid-run research artifacts — only report success after push verifies.
           git add data/pef || true
           if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "PEF research checkpoint" || true
-            git pull --rebase --autostash origin "$GITHUB_REF_NAME" || true
-            git push origin "HEAD:$GITHUB_REF_NAME" || true
-            echo "[PEF] Research checkpoints successfully published"
+            if git commit -m "PEF research checkpoint"; then
+              git pull --rebase --autostash origin "$GITHUB_REF_NAME" || true
+              if git push origin "HEAD:$GITHUB_REF_NAME"; then
+                echo "[PEF] Research checkpoints successfully published"
+              else
+                echo "[PEF] ERROR: research checkpoint commit exists locally but push failed"
+              fi
+            else
+              echo "[PEF] ERROR: research checkpoint commit failed"
+            fi
+          else
+            echo "[PEF] No research checkpoint changes to publish"
           fi
 
           # Announcement progression + forecast must still run

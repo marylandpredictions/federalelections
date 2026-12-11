@@ -81,6 +81,55 @@ DEADLINE = re.compile(
     r"spring|summer|fall|winter|month|year)\b",
     re.I,
 )
+# Court / legislative / administrative decisions are not candidate run deadlines.
+COURT_OR_ADMIN_DECISION = re.compile(
+    r"\b("
+    r"Supreme Court|court(?:'s)?\s+decision|judicial|ruling|opinion\s+of\s+the\s+court|"
+    r"term\s+ends|before\s+(?:its|the)\s+term|legislative\s+decision|"
+    r"administrative\s+deadline|agency\s+deadline|regulatory\s+deadline|"
+    r"Congress\s+(?:must|will)\s+decide|committee\s+vote"
+    r")\b",
+    re.I,
+)
+RUN_FOR_PRESIDENT_CUE = re.compile(
+    r"\b("
+    r"run(?:ning)?\s+for\s+president|presidential\s+(?:bid|campaign|candidacy|race)|"
+    r"enter(?:ing)?\s+the\s+(?:presidential\s+)?race|seek(?:ing)?\s+the\s+(?:presidency|nomination)|"
+    r"whether\s+to\s+run|decision\s+on\s+(?:a\s+)?(?:presidential\s+)?(?:run|bid|campaign)"
+    r")\b",
+    re.I,
+)
+PRIMARY_POLLING_NOT_DATE = re.compile(
+    r"\b("
+    r"primary\s+poll(?:ing|s)?|poll(?:ing)?\s+(?:in|of|for)\s+(?:the\s+)?(?:presidential\s+)?primary|"
+    r"poll\s+numbers| favorability|approval\s+rating|horse\s+race\s+poll"
+    r")\b",
+    re.I,
+)
+PRIMARY_SCHEDULE_CUE = re.compile(
+    r"\b("
+    r"schedul(?:e|ed|ing)|set\s+for|will\s+be\s+held|calendar|date\s+(?:is|was|of)|"
+    r"moved\s+to|reschedul|on\s+(?:January|February|March|April|May|June|July|August|"
+    r"September|October|November|December)\s+\d{1,2}"
+    r")\b",
+    re.I,
+)
+CONGRESSIONAL_OR_DOWNBALLOT_ENDORSE = re.compile(
+    r"\b("
+    r"senator[- ]elect|congress(?:man|woman|person)?[- ]elect|representative[- ]elect|"
+    r"endorse(?:d|s|ment)?\s+(?:for\s+)?(?:Senate|House|governor|mayoral|attorney\s+general)|"
+    r"(?:Senate|House|gubernatorial|congressional)\s+(?:race|campaign|candidate)|"
+    r"endorse(?:d|s)?\s+(?:the\s+)?(?:bill|legislation|proposal|plan|administration|policy)"
+    r")\b",
+    re.I,
+)
+PRESIDENTIAL_ENDORSE_CUE = re.compile(
+    r"\b("
+    r"endorse(?:d|s|ing|ment)?\s+.{0,40}\b(?:for\s+president|presidential\s+(?:bid|campaign|candidacy))|"
+    r"presidential\s+(?:endorsement|campaign)|nomination\s+endorsement"
+    r")\b",
+    re.I,
+)
 RELATIVE_DATE = re.compile(
     r"\b(next month|next week|early next year|later this year|this spring|this fall|"
     r"within \d+ days|in \d+ months?)\b",
@@ -350,7 +399,12 @@ def extract_events(
             party_hint = "R"
 
         if ENDORSE.search(sentence):
-            event_type, rule_id = "endorsement", "endorse-not-announce-v1"
+            # Only retain presidential-campaign endorsements as forecasting inputs.
+            if CONGRESSIONAL_OR_DOWNBALLOT_ENDORSE.search(sentence) and not PRESIDENTIAL_ENDORSE_CUE.search(sentence):
+                continue
+            if not PRESIDENTIAL_ENDORSE_CUE.search(sentence) and not PRESIDENTIAL_CONTEXT.search(sentence):
+                continue
+            event_type, rule_id = "endorsement", "endorse-presidential-v2"
             confidence = "medium"
         elif HISTORICAL_REF.search(sentence) and not ANNOUNCE.search(sentence):
             event_type, rule_id = "historical_campaign_reference", "historical-ref-v1"
@@ -392,12 +446,17 @@ def extract_events(
         elif PRIMARY_DATE.search(sentence) and not ANNOUNCE.search(sentence):
             if PRIMARY_SCHOOL_OR_OTHER.search(sentence) or FOREIGN_POLITICS.search(sentence):
                 continue
+            if PRIMARY_POLLING_NOT_DATE.search(sentence) and not PRIMARY_SCHEDULE_CUE.search(sentence):
+                continue
             if not US_NOMINATION_CONTEXT.search(sentence):
                 continue
+            if not PRIMARY_SCHEDULE_CUE.search(sentence) and calendar_status not in {"confirmed", "rescheduled"}:
+                # Mentions of primaries without a scheduling statement are not date events.
+                continue
             if re.search(r"\bcaucus\b", sentence, re.I):
-                event_type, rule_id = "presidential_caucus_date", "caucus-date-v2"
+                event_type, rule_id = "presidential_caucus_date", "caucus-date-v3"
             else:
-                event_type, rule_id = "presidential_primary_date", "primary-date-v2"
+                event_type, rule_id = "presidential_primary_date", "primary-date-v3"
             confidence = "medium" if calendar_status in {"confirmed", "officially_scheduled"} else "low"
             verification = "calendar_extracted"
         elif BALLOT_DEADLINE.search(sentence):
@@ -432,7 +491,14 @@ def extract_events(
             event_type, rule_id = "campaign_staff_hire", "staff-v2"
             confidence = "medium"
         elif DEADLINE.search(sentence):
-            event_type, rule_id = "decision_deadline", "deadline-v1"
+            # Court / admin decisions and unrelated deadlines are false positives.
+            if COURT_OR_ADMIN_DECISION.search(sentence):
+                continue
+            if not RUN_FOR_PRESIDENT_CUE.search(sentence) and not PRESIDENTIAL_CONTEXT.search(sentence):
+                continue
+            if not cand_id and not RUN_FOR_PRESIDENT_CUE.search(sentence):
+                continue
+            event_type, rule_id = "decision_deadline", "deadline-v2"
             confidence = "medium"
         elif INTEREST.search(sentence) and not negated:
             event_type, rule_id = "expression_of_interest", "interest-v1"

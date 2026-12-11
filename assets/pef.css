@@ -1,147 +1,168 @@
-/* PEF uses the same polling-538 shell as Trump approval:
-   flat ruled sections, bold hed/dek, uppercase kickers, text toggles.
-   Color is functional: dem/rep for party, gold for timing accents. */
+/* PEF: compact editorial research product.
+   Shares FEA polling-538 shell (ruled sections, kickers, text toggles).
+   Color is functional: dem/rep for party, gold for timing accents.
+   Avoid purple gradients, oversized heroes, and giant KPI cards. */
 
 body.pef-page.polling-538 {
   --pef-chart: var(--dem, #1683ff);
   --pef-accent: var(--gold, #f4a629);
+  --pef-name-col: minmax(9rem, 11.5rem);
+  --pef-pct-col: 4.25rem;
+  --pef-row-gap: 10px;
+  --pef-body: 0.9375rem; /* 15px */
+  --pef-label: 0.8125rem; /* 13px */
+  --pef-section: clamp(1.125rem, 1.8vw, 1.3125rem); /* 18–21px */
 }
 
 body.pef-page.polling-538 .pef-page-inner {
-  max-width: 1020px;
+  max-width: 980px;
   margin: 0 auto;
-  padding: 40px clamp(16px, 4vw, 28px) 72px;
+  padding: 28px clamp(14px, 3.5vw, 24px) 56px;
+  font-size: var(--pef-body);
+  line-height: 1.5;
 }
 
+/* —— A. Hero / headline —— */
 body.pef-page.polling-538 .pef-hero {
-  margin-bottom: 8px;
-  padding-bottom: 22px;
-  border-bottom: 3px solid var(--pef-accent);
+  margin-bottom: 4px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--pef-accent);
 }
 
 body.pef-page.polling-538 .pef-hero .kicker {
   margin: 0;
-  color: var(--pef-accent);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-body.pef-page.polling-538 .pef-hero h1 {
-  margin: 10px 0 0;
-  color: var(--ink);
-  background: none;
-  -webkit-text-fill-color: var(--ink);
-  font-size: clamp(2rem, 4.4vw, 3rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: 0;
-  max-width: 22ch;
-}
-
-body.pef-page.polling-538 .pef-dek {
-  max-width: 680px;
-  margin: 12px 0 0;
   color: var(--muted);
-  font-size: 1.08rem;
-  line-height: 1.5;
-}
-
-body.pef-page.polling-538 .pef-asof {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
+body.pef-page.polling-538 .pef-prelim {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 2px 0;
+  color: var(--pef-accent);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body.pef-page.polling-538 .pef-hero h1 {
+  margin: 8px 0 0;
+  color: var(--ink);
+  background: none;
+  -webkit-text-fill-color: var(--ink);
+  font-size: clamp(1.5rem, 3.2vw, 2.125rem); /* 24–34px */
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: 0;
+  max-width: 28ch;
+}
+
+body.pef-page.polling-538 .pef-dek {
+  max-width: 40rem;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: var(--pef-body);
+  line-height: 1.45;
+}
+
+body.pef-page.polling-538 .pef-asof {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body.pef-page.polling-538 .pef-status-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  max-width: 42rem;
+}
+
+/* —— Sections —— */
 body.pef-page.polling-538 .pef-section {
-  margin-top: 34px;
-  padding: 14px 0 0;
-  border-top: 2px solid var(--rule, var(--ink));
+  margin-top: 26px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--rule, var(--ink));
 }
 
-body.pef-page.polling-538 .pef-section:nth-of-type(1) {
+body.pef-page.polling-538 .pef-glance {
   border-top-color: var(--pef-chart);
-}
-
-body.pef-page.polling-538 .pef-section:nth-of-type(2) {
-  border-top-color: var(--pef-accent);
-}
-
-body.pef-page.polling-538 .pef-section:nth-of-type(3) {
-  border-top-color: color-mix(in srgb, var(--dem) 55%, var(--rep));
+  border-top-width: 2px;
 }
 
 body.pef-page.polling-538 .pef-section-heading {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px 20px;
+  gap: 10px 16px;
   align-items: end;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 body.pef-page.polling-538 .pef-section-heading .kicker {
-  margin: 0 0 6px;
-  color: var(--pef-chart);
-  font-size: 0.7rem;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
-body.pef-page.polling-538 .pef-section:nth-of-type(2) .pef-section-heading .kicker {
-  color: var(--pef-accent);
-}
-
-body.pef-page.polling-538 .pef-section:nth-of-type(3) .pef-section-heading .kicker {
-  color: color-mix(in srgb, var(--dem) 45%, var(--rep));
-}
-
-body.pef-page.polling-538 .pef-section:nth-of-type(4) .pef-section-heading .kicker {
-  color: var(--approve, #009f29);
-}
-
 body.pef-page.polling-538 .pef-section-heading h2 {
   margin: 0;
   color: var(--ink);
-  font-size: 1.2rem;
+  font-size: var(--pef-section);
   font-weight: 800;
   letter-spacing: 0;
+  line-height: 1.2;
 }
 
+body.pef-page.polling-538 .pef-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+/* —— B. At a glance (compact inline stats, not KPI cards) —— */
 body.pef-page.polling-538 .pef-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 40px;
-  padding: 16px 0 4px;
+  gap: 10px 28px;
+  padding: 8px 0 2px;
   margin: 0;
 }
 
 body.pef-page.polling-538 .pef-stats > div {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 6.5rem;
 }
 
 body.pef-page.polling-538 .pef-stats dt {
   margin: 0;
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 body.pef-page.polling-538 .pef-stats dd {
   margin: 0;
   color: var(--ink);
-  font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 
@@ -154,27 +175,44 @@ body.pef-page.polling-538 .pef-stats dd#pef-stat-median {
   color: var(--pef-accent);
 }
 
-body.pef-page.polling-538 .pef-stats dd#pef-stat-next.is-dem {
-  color: var(--dem);
+body.pef-page.polling-538 .pef-stats-secondary {
+  padding-top: 6px;
 }
 
-body.pef-page.polling-538 .pef-stats dd#pef-stat-next.is-rep {
-  color: var(--rep);
+body.pef-page.polling-538 .pef-stats-secondary dd {
+  font-size: 1.05rem;
 }
 
+/* —— Chart guides / prose —— */
 body.pef-page.polling-538 .pef-chart-guide,
 body.pef-page.polling-538 .pef-chart-foot,
-body.pef-page.polling-538 #pef-performance {
-  margin: 0 0 10px;
+body.pef-page.polling-538 .pef-prose {
+  margin: 0 0 8px;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   line-height: 1.45;
-  max-width: 46rem;
+  max-width: 44rem;
 }
 
+body.pef-page.polling-538 .pef-prose p {
+  margin: 0 0 0.6em;
+}
+
+body.pef-page.polling-538 .pef-empty {
+  margin: 4px 0 0;
+  padding: 14px 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  border-top: 1px solid var(--rule-light, color-mix(in srgb, var(--ink) 16%, transparent));
+  border-bottom: 1px solid var(--rule-light, color-mix(in srgb, var(--ink) 16%, transparent));
+}
+
+/* —— View / range toggles —— */
 body.pef-page.polling-538 .pef-view-toggle {
   display: inline-flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 12px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -185,13 +223,13 @@ body.pef-page.polling-538 .pef-view-toggle button {
   border-bottom: 2px solid transparent;
   border-radius: 0;
   margin: 0;
-  padding: 4px 0;
+  padding: 3px 0;
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 0.74rem;
+  font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
 }
@@ -202,27 +240,27 @@ body.pef-page.polling-538 .pef-view-toggle button.is-active {
   border-bottom-color: var(--pef-chart);
 }
 
+body.pef-page.polling-538 .pef-range-toggle button.is-active {
+  color: var(--pef-accent);
+  border-bottom-color: var(--pef-accent);
+}
+
+/* —— C. Chart —— */
 body.pef-page.polling-538 .pef-chart-shell {
   position: relative;
-  padding: 8px 0 4px;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--pef-chart) 10%, transparent) 0%,
-      transparent 48%
-    );
+  padding: 4px 0 2px;
 }
 
 body.pef-page.polling-538 .pef-chart {
-  min-height: 340px;
+  min-height: 250px;
   overflow-x: auto;
 }
 
 body.pef-page.polling-538 .pef-chart svg {
   display: block;
   width: 100%;
-  min-width: 640px;
-  height: 340px;
+  min-width: 560px;
+  height: 250px;
 }
 
 body.pef-page.polling-538 .pef-chart-bar {
@@ -240,36 +278,83 @@ body.pef-page.polling-538 .pef-chart-bar:hover {
 body.pef-page.polling-538 .pef-tooltip {
   position: absolute;
   z-index: 6;
-  min-width: 140px;
+  min-width: 132px;
   max-width: 220px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--pef-chart) 45%, transparent);
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--pef-chart) 40%, transparent);
   border-left: 3px solid var(--pef-chart);
   border-radius: 0;
   background: var(--paper);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
   color: var(--ink);
   pointer-events: none;
-  font-size: 0.88rem;
+  font-size: 0.8125rem;
   line-height: 1.35;
 }
 
 body.pef-page.polling-538 .pef-tooltip strong {
   display: block;
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 body.pef-page.polling-538 .pef-tooltip p {
   margin: 0;
   color: var(--pef-chart);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+}
+
+/* —— D. Candidate odds (shared grid for axis + rows) —— */
+body.pef-page.polling-538 .pef-odds-frame {
+  margin-top: 4px;
+}
+
+body.pef-page.polling-538 .pef-odds-axis,
+body.pef-page.polling-538 .pef-odds-row {
+  display: grid;
+  grid-template-columns: var(--pef-name-col) var(--pef-pct-col) minmax(0, 1fr);
+  gap: var(--pef-row-gap);
+  align-items: center;
+}
+
+body.pef-page.polling-538 .pef-odds-axis {
+  position: relative;
+  height: 16px;
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+body.pef-page.polling-538 .pef-odds-axis-spacer {
+  grid-column: 1 / 3;
+}
+
+body.pef-page.polling-538 .pef-odds-axis-track {
+  position: relative;
+  height: 100%;
+}
+
+body.pef-page.polling-538 .pef-odds-axis-track span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+body.pef-page.polling-538 .pef-odds-axis-track span:first-child {
+  transform: translateX(0);
+}
+
+body.pef-page.polling-538 .pef-odds-axis-track span:last-child {
+  transform: translateX(-100%);
 }
 
 body.pef-page.polling-538 .pef-odds-list {
@@ -277,21 +362,24 @@ body.pef-page.polling-538 .pef-odds-list {
 }
 
 body.pef-page.polling-538 .pef-odds-row {
-  display: grid;
-  grid-template-columns: minmax(8rem, 0.85fr) 4.2rem minmax(0, 1.7fr);
-  gap: 12px;
-  align-items: center;
-  padding: 11px 0;
+  min-height: 38px;
+  padding: 6px 0;
   border-bottom: 1px solid var(--rule-light, color-mix(in srgb, var(--ink) 16%, transparent));
 }
 
+body.pef-page.polling-538 a.pef-odds-row {
+  color: inherit;
+  text-decoration: none;
+}
+
 body.pef-page.polling-538 .pef-odds-row:hover {
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 body.pef-page.polling-538 .pef-odds-name {
   position: relative;
-  padding-left: 12px;
+  padding-left: 10px;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -309,17 +397,39 @@ body.pef-page.polling-538 .pef-odds-name::before {
 body.pef-page.polling-538 .pef-odds-name.is-dem::before { background: var(--dem); }
 body.pef-page.polling-538 .pef-odds-name.is-rep::before { background: var(--rep); }
 
+body.pef-page.polling-538 .pef-party-tag {
+  display: inline-block;
+  min-width: 1rem;
+  margin-right: 3px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+body.pef-page.polling-538 .pef-odds-name.is-dem .pef-party-tag { color: var(--dem); }
+body.pef-page.polling-538 .pef-odds-name.is-rep .pef-party-tag { color: var(--rep); }
+
 body.pef-page.polling-538 .pef-odds-pct {
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   text-align: right;
+  line-height: 1.2;
 }
 
 body.pef-page.polling-538 .pef-odds-pct.is-dem { color: var(--dem); }
 body.pef-page.polling-538 .pef-odds-pct.is-rep { color: var(--rep); }
 
+body.pef-page.polling-538 .pef-odds-pct small {
+  display: block;
+  font-size: 0.625rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
 body.pef-page.polling-538 .pef-odds-track {
-  height: 8px;
+  height: 7px;
   border-radius: 0;
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
@@ -327,17 +437,131 @@ body.pef-page.polling-538 .pef-odds-track {
 body.pef-page.polling-538 .pef-odds-fill {
   display: block;
   height: 100%;
+  min-width: 0;
   background: var(--pef-chart);
+}
+
+body.pef-page.polling-538 .pef-odds-fill.is-zero {
+  width: 0 !important;
+  min-width: 0;
+  background: transparent;
 }
 
 body.pef-page.polling-538 .pef-odds-fill.is-dem { background: var(--dem); }
 body.pef-page.polling-538 .pef-odds-fill.is-rep { background: var(--rep); }
 
+/* —— Filters / events —— */
+body.pef-page.polling-538 .pef-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+body.pef-page.polling-538 .pef-filters select {
+  margin-left: 5px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule-light, color-mix(in srgb, var(--ink) 16%, transparent));
+  font-size: 0.8125rem;
+}
+
+body.pef-page.polling-538 .pef-event {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule-light, color-mix(in srgb, var(--ink) 16%, transparent));
+}
+
+body.pef-page.polling-538 .pef-event-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+body.pef-page.polling-538 .pef-event-body {
+  margin: 4px 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+/* —— Expand / buttons / ops —— */
+body.pef-page.polling-538 .pef-expand {
+  margin-top: 10px;
+}
+
+body.pef-page.polling-538 .pef-expand summary {
+  cursor: pointer;
+  color: var(--pef-chart);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+body.pef-page.polling-538 .pef-text-button {
+  margin-top: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--pef-chart);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+body.pef-page.polling-538 .pef-ops {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 6px 18px;
+  margin: 10px 0 0;
+}
+
+body.pef-page.polling-538 .pef-ops > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule-light, color-mix(in srgb, var(--ink) 16%, transparent));
+}
+
+body.pef-page.polling-538 .pef-ops dt {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+body.pef-page.polling-538 .pef-ops dd {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+body.pef-page.polling-538 .pef-mini-table {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+body.pef-page.polling-538 .pef-mini-table > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule-light, color-mix(in srgb, var(--ink) 16%, transparent));
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
 body.pef-page.polling-538 .pef-footer-link {
-  margin: 36px 0 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--rule-light, color-mix(in srgb, var(--ink) 16%, transparent));
-  font-size: 0.92rem;
+  margin: 8px 0 0;
+  font-size: 0.875rem;
 }
 
 body.pef-page.polling-538 .pef-footer-link a {
@@ -349,177 +573,47 @@ body.pef-page.polling-538 .pef-footer-link a:hover {
   color: var(--pef-accent);
 }
 
-body.pef-page.polling-538 .pef-status-note {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 0.82rem;
-  line-height: 1.45;
-  max-width: 46rem;
-}
-
-body.pef-page.polling-538 .pef-expand {
-  margin-top: 12px;
-}
-
-body.pef-page.polling-538 .pef-expand summary {
-  cursor: pointer;
-  color: var(--pef-chart);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-body.pef-page.polling-538 .pef-stats-secondary {
-  padding-top: 8px;
-}
-
-body.pef-page.polling-538 .pef-odds-axis {
-  position: relative;
-  height: 18px;
-  margin: 0 0 4px;
-  margin-left: calc(0.85fr + 4.2rem); /* ignored; visual only via padding */
-  padding-left: clamp(8rem, 28%, 14rem);
-  color: var(--muted);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-body.pef-page.polling-538 .pef-odds-axis span {
-  position: absolute;
-  transform: translateX(-50%);
-}
-
-body.pef-page.polling-538 a.pef-odds-row {
-  color: inherit;
-  text-decoration: none;
-}
-
-body.pef-page.polling-538 .pef-party-tag {
-  display: inline-block;
-  min-width: 1.1rem;
-  margin-right: 4px;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-
-body.pef-page.polling-538 .pef-odds-name.is-dem .pef-party-tag { color: var(--dem); }
-body.pef-page.polling-538 .pef-odds-name.is-rep .pef-party-tag { color: var(--rep); }
-
-body.pef-page.polling-538 .pef-odds-pct small {
-  display: block;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-body.pef-page.polling-538 .pef-text-button {
-  margin-top: 10px;
-  border: 0;
-  background: transparent;
-  color: var(--pef-chart);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-body.pef-page.polling-538 .pef-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 18px;
-  margin-bottom: 12px;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-body.pef-page.polling-538 .pef-filters select {
-  margin-left: 6px;
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--rule-light, color-mix(in srgb, var(--ink) 16%, transparent));
-}
-
-body.pef-page.polling-538 .pef-event {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--rule-light, color-mix(in srgb, var(--ink) 16%, transparent));
-}
-
-body.pef-page.polling-538 .pef-event-meta {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-body.pef-page.polling-538 .pef-event-body {
-  margin: 6px 0;
-  font-size: 0.95rem;
-  line-height: 1.45;
-}
-
-body.pef-page.polling-538 .pef-ops {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 10px 24px;
-  margin: 0;
-}
-
-body.pef-page.polling-538 .pef-ops > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--rule-light, color-mix(in srgb, var(--ink) 16%, transparent));
-}
-
-body.pef-page.polling-538 .pef-ops dt {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.78rem;
-}
-
-body.pef-page.polling-538 .pef-ops dd {
-  margin: 0;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-body.pef-page.polling-538 .pef-mini-table {
-  display: grid;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-body.pef-page.polling-538 .pef-mini-table > div {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--rule-light, color-mix(in srgb, var(--ink) 16%, transparent));
-  font-size: 0.85rem;
-}
-
 @media (max-width: 720px) {
-  body.pef-page.polling-538 .pef-hero h1 { max-width: none; }
-  body.pef-page.polling-538 .pef-view-toggle {
-    gap: 12px;
-    width: 100%;
-    flex-wrap: wrap;
+  body.pef-page.polling-538 .pef-hero h1 {
+    max-width: none;
+    font-size: clamp(1.5rem, 6.5vw, 1.75rem); /* 24–28px */
   }
+
+  body.pef-page.polling-538 .pef-controls {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  body.pef-page.polling-538 .pef-view-toggle {
+    gap: 10px;
+    width: 100%;
+  }
+
+  body.pef-page.polling-538 .pef-odds-axis {
+    display: none;
+  }
+
   body.pef-page.polling-538 .pef-odds-row {
     grid-template-columns: minmax(0, 1fr) 3.5rem;
     grid-template-areas:
       "name pct"
       "bar bar";
+    min-height: 36px;
   }
+
   body.pef-page.polling-538 .pef-odds-name { grid-area: name; }
   body.pef-page.polling-538 .pef-odds-pct { grid-area: pct; }
   body.pef-page.polling-538 .pef-odds-track { grid-area: bar; }
+
+  body.pef-page.polling-538 .pef-mini-table > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.pef-page.polling-538 .pef-chart svg {
+    height: 230px;
+  }
+
+  body.pef-page.polling-538 .pef-chart {
+    min-height: 230px;
+  }
 }

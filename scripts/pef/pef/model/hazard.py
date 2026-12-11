@@ -505,6 +505,17 @@ def _expected_announcement_date(density: np.ndarray, dates: list[str]) -> str | 
     return date.fromordinal(int(round(mean_ord))).isoformat()
 
 
+def public_as_of_date(tz_name: str = "America/New_York") -> date:
+    """Forecast effective date in the configured public timezone (not raw UTC date)."""
+    try:
+        from zoneinfo import ZoneInfo
+
+        return datetime.now(ZoneInfo(tz_name)).date()
+    except Exception:
+        # Windows without tzdata / fallback: approximate via UTC-5 (EST) floor.
+        return (datetime.now(timezone.utc) - timedelta(hours=5)).date()
+
+
 def generate_forecast(
     candidates: list[dict],
     *,
@@ -516,7 +527,8 @@ def generate_forecast(
 ) -> dict[str, Any]:
     config = config or PefConfig.load()
     fit = fit or fit_baseline()
-    as_of_date = _parse(as_of or date.today().isoformat())
+    tz_name = getattr(config, "public_timezone", None) or getattr(config, "timezone_public", None) or "America/New_York"
+    as_of_date = _parse(as_of) if as_of else public_as_of_date(tz_name)
     election = _parse(config.election_date)
     horizon = min(config.forecast_horizon_days, max(1, (election - as_of_date).days))
     rng = np.random.default_rng(config.random_seed + announcement_sequence)
@@ -755,33 +767,64 @@ def generate_forecast(
     emerging_mass = float(emerging_row["pNext"]) if emerging_row else 0.0
 
     limited = announce_mass < 0.5
-    feature_nonzero = any(
-        any(
-            float((c.get("features") or {}).get(k, 0) or 0) > 0
-            for k in ("staff_signal", "exploratory_signal", "decline_signal", "deadline_proximity", "interest_signal")
-        )
-        for c in active
-    )
-    if limited or fit.n < 30:
+    # Seed / prior features must NOT trigger a validated dynamic forecast label.
+    verified_feature_signal = False
+    for c in active:
+        init = (c.get("initialization") or "").lower()
+        if init in {"seed", "prior", "seed_list", ""}:
+            # Ignore default seed interest/polling placeholders.
+            continue
+        feats = c.get("features") or {}
+        if any(
+            float(feats.get(k, 0) or 0) > 0
+            for k in ("staff_signal", "exploratory_signal", "decline_signal", "deadline_proximity")
+        ):
+            verified_feature_signal = True
+            break
+
+    feature_coeffs_fitted = bool((fit.to_dict().get("methodologyFlags") or {}).get("featureCoefficientsFitted"))
+    # Operational + statistical maturity (internal). Public labels are derived separately.
+    if fit.n < 30 or limited:
+        maturity = "limited_data_forecast"
         status = "limited_data_baseline"
+        public_label = "Preliminary forecast"
         status_note = (
-            "Median and unconditional intervals undefined until cumulative next-announcement "
+            "We're still gathering information. Median timing is undefined until cumulative "
             "probability reaches 50% within the modeled horizon."
             if median is None
-            else "Limited-data forecast: timing baseline dominates."
+            else "Preliminary forecast: limited historical coverage; timing baseline dominates."
         )
-    elif not feature_nonzero:
+    elif not verified_feature_signal:
+        maturity = "historical_baseline"
         status = "historical_baseline_with_priors"
+        public_label = "Preliminary forecast"
         status_note = (
-            "Timing baseline is historically fitted; candidate feature coefficients are "
-            "fixed priors. Dynamic news features are sparse or zero in this run."
+            "Timing baseline is historically fitted. Candidate readiness uses priors and seed "
+            "assumptions — not newly verified campaign developments."
+        )
+    elif not feature_coeffs_fitted:
+        maturity = "experimental_dynamic_forecast"
+        status = "experimental_dynamic_forecast"
+        public_label = "Preliminary forecast"
+        status_note = (
+            "Uses verified candidate signals with historically fitted timing, but feature "
+            "coefficients remain fixed priors (not yet statistically fitted)."
         )
     else:
-        status = "model_forecast"
+        maturity = "validated_dynamic_forecast"
+        status = "validated_dynamic_forecast"
+        public_label = "Updated using newly verified political developments"
         status_note = (
-            "Discrete-time hazard forecast: historically fitted timing baseline plus "
-            "candidate features. Feature logistic coefficients remain fixed priors, not MLE fits."
+            "Discrete-time hazard forecast with fitted timing and validated dynamic features."
         )
+
+    generated_at = datetime.now(timezone.utc).replace(microsecond=0)
+    try:
+        from zoneinfo import ZoneInfo
+
+        published_local = generated_at.astimezone(ZoneInfo(tz_name)).isoformat()
+    except Exception:
+        published_local = generated_at.isoformat().replace("+00:00", "Z")
 
     return {
         "schemaVersion": "pef-data-v1",
@@ -789,8 +832,12 @@ def generate_forecast(
         "electionCycle": config.election_cycle,
         "announcementSequence": announcement_sequence,
         "asOf": as_of_date.isoformat(),
-        "generatedAt": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+        "asOfTimezone": tz_name,
+        "generatedAt": generated_at.isoformat().replace("+00:00", "Z"),
+        "publishedAtLocal": published_local,
         "status": status,
+        "maturity": maturity,
+        "publicLabel": public_label,
         "statusNote": status_note,
         "baseline": fit.to_dict(),
         "horizons": {
@@ -831,8 +878,8 @@ def generate_forecast(
         },
         "partyNext": party_next,
         "candidates": sorted_candidates,
-        "daily": daily[:366],  # publish first year densely; full available in ledger
-        "cumulative": cumulative[:366],
+        "daily": daily,  # full horizon; frontend timeframe controls truncate for display
+        "cumulative": cumulative,
         "definitions": {
             "pOnDate": "Probability the next qualifying announcement occurs on that date.",
             "pByDate": "Probability the next qualifying announcement occurs on or before that date.",
@@ -848,7 +895,9 @@ def generate_forecast(
             "featureCoefficientsFitted": False,
             "officePriorsFitted": bool(fit.office_priors and fit.office_priors.fitted),
             "participationFramework": "mixture_cure_weights",
-            "dynamicFeaturesActive": feature_nonzero,
+            "dynamicFeaturesActive": verified_feature_signal,
+            "maturity": maturity,
+            "weekdayEffectsInProduction": False,
             "timeVaryingHazards": True,
             "unifiedCrossPartyTarget": True,
         },

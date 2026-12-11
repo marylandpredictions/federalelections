@@ -26,10 +26,10 @@ class ResumableResearchTests(unittest.TestCase):
 
     def test_queue_resumes_article_batch(self):
         with tempfile.TemporaryDirectory() as tmp:
-            import pef.research.queue as qmod
+            import pef.config as cfg
 
-            old = qmod.DATA_DIR
-            qmod.DATA_DIR = Path(tmp)
+            old = cfg.DATA_DIR
+            cfg.DATA_DIR = Path(tmp)
             try:
                 queue = {"tasks": {}, "articleProgress": {}, "stats": {}}
                 tid = "cand:test:gdelt:abc:p1"
@@ -55,41 +55,69 @@ class ResumableResearchTests(unittest.TestCase):
                 upsert_task(queue, {"taskId": tid, "status": "pending", "source": "gdelt", "query": "test"})
                 self.assertEqual(queue["tasks"][tid]["status"], "complete")
             finally:
-                qmod.DATA_DIR = old
+                cfg.DATA_DIR = old
 
     def test_durable_rate_limit_does_not_block_other_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
-            import pef.ingest.rate_limit as rl
+            import os
+            import pef.config as cfg
 
-            old = rl.DATA_DIR
-            rl.DATA_DIR = Path(tmp)
+            old = cfg.DATA_DIR
+            cfg.DATA_DIR = Path(tmp)
             try:
                 mark_rate_limited("gdelt", retry_after=600, reason="429")
                 state = load_source_state()
                 self.assertIsNotNone(state["sources"]["gdelt"].get("cooldownUntil"))
-                # Unrelated source remains usable.
-                self.assertNotIn("cooldownUntil", state["sources"].get("mediacloud") or {})
                 cooling = {"gdelt"}
+                # Media Cloud is disabled by default; use a free alternate source.
                 queue = {
                     "tasks": {
                         "a": {"taskId": "a", "status": "pending", "source": "gdelt", "priority": 10, "retries": 0},
-                        "b": {"taskId": "b", "status": "pending", "source": "mediacloud", "priority": 20, "retries": 0, "candidateId": "x"},
+                        "b": {
+                            "taskId": "b",
+                            "status": "pending",
+                            "source": "rss",
+                            "priority": 20,
+                            "retries": 0,
+                            "candidateId": "x",
+                        },
                     }
                 }
                 selected = select_next_tasks(queue, limit=2, cooling_sources=cooling)
                 self.assertTrue(all(t["source"] != "gdelt" for t in selected))
-                self.assertTrue(any(t["source"] == "mediacloud" for t in selected))
+                self.assertTrue(any(t["source"] == "rss" for t in selected))
+                # When explicitly enabled, Media Cloud remains selectable while GDELT cools.
+                os.environ["PEF_MEDIACLOUD_ENABLED"] = "1"
+                try:
+                    queue_mc = {
+                        "tasks": {
+                            "a": {"taskId": "a", "status": "pending", "source": "gdelt", "priority": 10, "retries": 0},
+                            "b": {
+                                "taskId": "b",
+                                "status": "pending",
+                                "source": "mediacloud",
+                                "priority": 20,
+                                "retries": 0,
+                                "candidateId": "x",
+                            },
+                        }
+                    }
+                    selected_mc = select_next_tasks(queue_mc, limit=2, cooling_sources=cooling)
+                    self.assertTrue(any(t["source"] == "mediacloud" for t in selected_mc))
+                finally:
+                    os.environ.pop("PEF_MEDIACLOUD_ENABLED", None)
             finally:
-                rl.DATA_DIR = old
+                cfg.DATA_DIR = old
 
     def test_article_reuse_across_candidates(self):
         with tempfile.TemporaryDirectory() as tmp:
-            import pef.research.article_store as store
+            import pef.config as cfg
 
-            old = store.DATA_DIR
-            store.DATA_DIR = Path(tmp)
+            old = cfg.DATA_DIR
+            cfg.DATA_DIR = Path(tmp)
             try:
                 fp = article_fingerprint("https://example.com/a", title="Hello")
+                # Public store redacts full bodies; metadata + short excerpt retained.
                 save_article(
                     {
                         "fingerprint": fp,
@@ -110,13 +138,13 @@ class ResumableResearchTests(unittest.TestCase):
                         "candidateId": "cand-b",
                     }
                 )
-                self.assertEqual(again["evidence_level"], "full_text")
+                self.assertIn(again["evidence_level"], {"excerpt", "headline_only"})
                 self.assertIn("cand-a", again["candidateIds"])
                 self.assertIn("cand-b", again["candidateIds"])
                 loaded = load_article(fp)
-                self.assertTrue(len(loaded["text"]) > 100)
+                self.assertTrue(loaded.get("fullTextRedacted") or len(loaded.get("text") or "") <= 480)
             finally:
-                store.DATA_DIR = old
+                cfg.DATA_DIR = old
 
     def test_false_presidential_debate_matches_rejected(self):
         false_positives = [
@@ -188,17 +216,27 @@ class ResumableResearchTests(unittest.TestCase):
             }
         ]
         forecast = generate_forecast(candidates, as_of="2026-12-10", fit=fit, announcement_sequence=1)
-        self.assertIn(forecast["status"], {"limited_data_baseline", "historical_baseline_with_priors", "model_forecast"})
+        self.assertIn(
+            forecast["status"],
+            {
+                "limited_data_baseline",
+                "historical_baseline_with_priors",
+                "experimental_dynamic_forecast",
+                "validated_dynamic_forecast",
+                "model_forecast",
+            },
+        )
         self.assertAlmostEqual(forecast["probabilityAccounting"]["sum"], 1.0, places=2)
 
     def test_vance_import_preserves_windows(self):
         with tempfile.TemporaryDirectory() as tmp:
+            import pef.config as cfg
             import pef.research.queue as qmod
-            import pef.research.article_store as store
 
-            old_q, old_s = qmod.DATA_DIR, store.DATA_DIR
-            qmod.DATA_DIR = Path(tmp)
-            store.DATA_DIR = Path(tmp)
+            old = cfg.DATA_DIR
+            cfg.DATA_DIR = Path(tmp)
+            if hasattr(qmod, "DATA_DIR"):
+                qmod.DATA_DIR = Path(tmp)
             try:
                 timeline = {
                     "candidateId": "jd-vance",
@@ -225,8 +263,9 @@ class ResumableResearchTests(unittest.TestCase):
                 self.assertEqual(loaded.get("text"), "")
                 self.assertTrue(loaded.get("legacyImport"))
             finally:
-                qmod.DATA_DIR = old_q
-                store.DATA_DIR = old_s
+                cfg.DATA_DIR = old
+                if hasattr(qmod, "DATA_DIR"):
+                    qmod.DATA_DIR = old
 
     def test_live_updates_not_blocked_by_complete_historical(self):
         queue = {

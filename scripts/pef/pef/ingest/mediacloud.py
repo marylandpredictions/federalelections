@@ -1,11 +1,15 @@
 """Media Cloud historical news adapter.
 
-Free tier default: ~4,000 story_list pages per week (Mon–Sun).
-PEF enforces a conservative software budget well below that so daily runs
-never burn the weekly quota even if the candidate pool grows.
+Media Cloud is DISABLED by default (PEF_MEDIACLOUD_ENABLED unset/false) until
+quota accounting is reconciled with the provider dashboard.
 
-Without a key — or after quota/budget exhaustion — callers get a structured
-skip. GDELT / OpenFEC / priors keep the forecast publishing.
+Free tier default: ~4,000 story_list pages per week (Mon–Sun).
+Each story_list() page is assumed to consume one provider quota unit.
+The Python client may issue additional HTTP traffic; we count pages
+conservatively and mark accounting as uncertain.
+
+When disabled or budget-exhausted, callers get a structured skip. GDELT /
+OpenFEC / priors keep the forecast publishing.
 """
 
 from __future__ import annotations
@@ -18,15 +22,13 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from ..config import DATA_DIR, RUNTIME_DIR, ensure_directories
+from ..config import DATA_DIR, RUNTIME_DIR, PefConfig, ensure_directories
+from . import quota_ledger
 from .sources import _cache_get, _cache_set, slug_id
 
 US_NATIONAL_COLLECTION = 34412234
 
-# Media Cloud’s documented free default is 4000 hits/week. We reserve headroom.
 DEFAULT_PROVIDER_WEEKLY_LIMIT = 4000
-DEFAULT_PEF_WEEKLY_BUDGET = 500  # ≤12.5% of free quota
-DEFAULT_MAX_CALLS_PER_RUN = 40
 QUOTA_COOLDOWN_HOURS = 24 * 7
 
 _QUOTA_PATTERNS = re.compile(
@@ -39,14 +41,21 @@ def mediacloud_configured() -> bool:
     return bool(os.environ.get("MEDIACLOUD_API_KEY"))
 
 
+def mediacloud_enabled(config: PefConfig | None = None) -> bool:
+    """Explicit opt-in. Default OFF pending quota reconciliation."""
+    if not quota_ledger.source_enabled("mediacloud"):
+        return False
+    if config is not None and not getattr(config, "mediacloud_enabled", False):
+        return False
+    return True
+
+
 def _week_monday(day: date | None = None) -> date:
-    """Media Cloud weeks are keyed to Monday of the current week."""
     day = day or datetime.now(timezone.utc).date()
     return day - timedelta(days=day.weekday())
 
 
 def _quota_path() -> Path:
-    """Prefer durable data/pef path so quotas survive separate Actions runners."""
     ensure_directories()
     durable = DATA_DIR / "research" / "mediacloud-quota.json"
     durable.parent.mkdir(parents=True, exist_ok=True)
@@ -62,17 +71,10 @@ def _quota_path() -> Path:
 
 
 def _budget_path() -> Path:
+    """Legacy path kept for backwards-compatible status reads; ledger is authoritative."""
     ensure_directories()
     durable = DATA_DIR / "research" / "mediacloud-budget.json"
     durable.parent.mkdir(parents=True, exist_ok=True)
-    runtime = RUNTIME_DIR / "cache" / "mediacloud-budget.json"
-    if durable.exists():
-        return durable
-    if runtime.exists() and not durable.exists():
-        try:
-            durable.write_text(runtime.read_text(encoding="utf-8"), encoding="utf-8")
-        except Exception:
-            return runtime
     return durable
 
 
@@ -114,6 +116,7 @@ def mark_quota_exhausted(reason: str) -> dict[str, Any]:
         ),
     }
     _quota_path().write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    quota_ledger.mark_cooldown("mediacloud", QUOTA_COOLDOWN_HOURS * 3600, reason)
     return payload
 
 
@@ -121,73 +124,72 @@ def looks_like_quota_error(message: str) -> bool:
     return bool(_QUOTA_PATTERNS.search(message or ""))
 
 
-def _load_budget(weekly_budget: int) -> dict[str, Any]:
-    week = _week_monday().isoformat()
-    path = _budget_path()
-    if path.exists():
-        try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
-            if payload.get("week") == week:
-                payload["weeklyBudget"] = weekly_budget
-                return payload
-        except Exception:
-            pass
-    return {
-        "week": week,
-        "weeklyBudget": weekly_budget,
+def budget_status(*, weekly_budget: int | None = None) -> dict[str, Any]:
+    """Unified status from quota ledger (+ legacy mirror for ops UI)."""
+    rem = quota_ledger.remaining("mediacloud")
+    bucket = rem.get("bucket") or {}
+    weekly = weekly_budget if weekly_budget is not None else int(bucket.get("weeklyBudget") or 50)
+    used = int(bucket.get("attempted") or 0)
+    mirror = {
+        "week": bucket.get("week") or _week_monday().isoformat(),
+        "weeklyBudget": weekly,
         "providerWeeklyLimit": DEFAULT_PROVIDER_WEEKLY_LIMIT,
-        "used": 0,
-        "runs": [],
+        "used": used,
+        "remaining": max(0, weekly - used),
+        "exhausted": not rem.get("allowed"),
+        "enabled": rem.get("enabled"),
+        "runAttempted": int(bucket.get("runAttempted") or 0),
+        "perRunBudget": int(bucket.get("perRunBudget") or 5),
+        "succeeded": int(bucket.get("succeeded") or 0),
+        "failed": int(bucket.get("failed") or 0),
+        "retried": int(bucket.get("retried") or 0),
+        "cached": int(bucket.get("cached") or 0),
+        "uncertainty": True,
+        "accounting": "quota-ledger-v1",
+        "note": (
+            "Local counters may under- or over-state provider dashboard usage. "
+            "Treat as conservative operational budget, not a billable invoice."
+        ),
     }
+    _budget_path().write_text(json.dumps(mirror, indent=2) + "\n", encoding="utf-8")
+    return mirror
 
 
-def _save_budget(payload: dict[str, Any]) -> None:
-    _budget_path().write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-
-
-def budget_status(*, weekly_budget: int = DEFAULT_PEF_WEEKLY_BUDGET) -> dict[str, Any]:
-    payload = _load_budget(weekly_budget)
-    used = int(payload.get("used") or 0)
-    remaining = max(0, weekly_budget - used)
-    return {
-        **payload,
-        "remaining": remaining,
-        "exhausted": remaining <= 0,
-    }
-
-
+# Back-compat aliases used by older callers / tests.
 def reserve_budget(
     requested: int,
     *,
-    weekly_budget: int = DEFAULT_PEF_WEEKLY_BUDGET,
-    max_per_run: int = DEFAULT_MAX_CALLS_PER_RUN,
+    weekly_budget: int = 50,
+    max_per_run: int = 5,
 ) -> dict[str, Any]:
-    """Reserve up to requested calls for this run without exceeding weekly budget."""
-    requested = max(0, int(requested))
-    status = budget_status(weekly_budget=weekly_budget)
-    if status["exhausted"]:
+    if not mediacloud_enabled():
         return {
             "allowed": 0,
-            "reason": f"PEF Media Cloud weekly budget exhausted ({weekly_budget} calls for week {status['week']})",
-            "status": status,
+            "reason": "Media Cloud disabled (set PEF_MEDIACLOUD_ENABLED=1 to reenable)",
+            "status": budget_status(weekly_budget=weekly_budget),
         }
-    allowed = min(requested, max_per_run, int(status["remaining"]))
-    return {"allowed": allowed, "reason": None, "status": status}
+    reserved = quota_ledger.reserve("mediacloud", requested)
+    allowed = int(reserved.get("reserved") or 0)
+    # Cap against legacy args if tighter than ledger env.
+    status = budget_status(weekly_budget=weekly_budget)
+    allowed = min(allowed, max_per_run, max(0, weekly_budget - int(status.get("used") or 0)))
+    if allowed <= 0 and reserved.get("ok"):
+        # Refund open reservation if legacy cap zeros it.
+        quota_ledger.commit_attempt("mediacloud", reserved=int(reserved.get("reserved") or 0), success=False, cached=True)
+        return {"allowed": 0, "reason": "legacy_cap", "status": status}
+    return {
+        "allowed": allowed if reserved.get("ok") else 0,
+        "reason": None if reserved.get("ok") and allowed else reserved.get("reason"),
+        "status": status,
+        "ledgerReserved": int(reserved.get("reserved") or 0),
+    }
 
 
-def record_budget_use(count: int, *, weekly_budget: int = DEFAULT_PEF_WEEKLY_BUDGET) -> dict[str, Any]:
+def record_budget_use(count: int, *, weekly_budget: int = 50, success: bool = True) -> dict[str, Any]:
+    """Commit previously reserved units (or record unreserved use conservatively)."""
     count = max(0, int(count))
-    payload = _load_budget(weekly_budget)
-    payload["used"] = int(payload.get("used") or 0) + count
-    runs = list(payload.get("runs") or [])
-    runs.append(
-        {
-            "at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
-            "calls": count,
-        }
-    )
-    payload["runs"] = runs[-60:]
-    _save_budget(payload)
+    if count:
+        quota_ledger.commit_attempt("mediacloud", reserved=count, success=success)
     return budget_status(weekly_budget=weekly_budget)
 
 
@@ -198,14 +200,28 @@ def fetch_mediacloud_stories(
     end: str,
     max_pages: int = 1,
     collection_ids: list[int] | None = None,
-    weekly_budget: int = DEFAULT_PEF_WEEKLY_BUDGET,
-    max_per_run: int = DEFAULT_MAX_CALLS_PER_RUN,
+    weekly_budget: int = 50,
+    max_per_run: int = 5,
     _budget_reserved: bool = False,
+    config: PefConfig | None = None,
 ) -> dict[str, Any]:
     """Page through Media Cloud Search API story_list for a date window.
 
-    Each page costs 1 quota hit. PEF defaults to 1 page and tracks a weekly budget.
+    Each page costs 1 assumed quota hit. Default max_pages=1.
+    Media Cloud must be explicitly enabled.
     """
+    if not mediacloud_enabled(config):
+        return {
+            "ok": False,
+            "skipped": True,
+            "quota": False,
+            "disabled": True,
+            "reason": "Media Cloud disabled by default (PEF_MEDIACLOUD_ENABLED not set)",
+            "stories": [],
+            "callsUsed": 0,
+            "budget": budget_status(weekly_budget=weekly_budget),
+        }
+
     api_key = os.environ.get("MEDIACLOUD_API_KEY")
     if not api_key:
         return {
@@ -233,6 +249,7 @@ def fetch_mediacloud_stories(
             "cooldown": cooled,
         }
 
+    ledger_reserved = 0
     if not _budget_reserved:
         reservation = reserve_budget(max_pages, weekly_budget=weekly_budget, max_per_run=max_per_run)
         if reservation["allowed"] <= 0:
@@ -240,17 +257,19 @@ def fetch_mediacloud_stories(
                 "ok": False,
                 "skipped": True,
                 "quota": True,
-                "reason": reservation["reason"],
+                "reason": reservation.get("reason") or "budget_exhausted",
                 "stories": [],
                 "callsUsed": 0,
-                "budget": reservation["status"],
+                "budget": reservation.get("status"),
             }
         max_pages = reservation["allowed"]
+        ledger_reserved = int(reservation.get("ledgerReserved") or max_pages)
 
     cache_key = "mc_" + slug_id(f"{query}_{start}_{end}_p{max_pages}")[:60]
     cached = _cache_get(cache_key, max_age_seconds=24 * 3600)
     if cached is not None:
-        # Cache hits do not consume weekly budget.
+        if ledger_reserved:
+            quota_ledger.commit_attempt("mediacloud", reserved=ledger_reserved, success=True, cached=True)
         cached = dict(cached)
         cached["callsUsed"] = 0
         cached["fromCache"] = True
@@ -259,6 +278,9 @@ def fetch_mediacloud_stories(
     try:
         import mediacloud.api  # type: ignore
     except Exception as error:
+        if ledger_reserved:
+            # Package missing — no HTTP issued; safe to release as cached/no-op.
+            quota_ledger.commit_attempt("mediacloud", reserved=ledger_reserved, success=False, cached=True)
         return {
             "ok": False,
             "skipped": True,
@@ -305,8 +327,10 @@ def fetch_mediacloud_stories(
             time.sleep(0.35)
     except Exception as error:
         message = str(error)
-        if pages:
-            record_budget_use(pages, weekly_budget=weekly_budget)
+        # Failed pages still count — provider may have consumed quota.
+        used = pages if pages else 1
+        commit_n = ledger_reserved if ledger_reserved else used
+        quota_ledger.commit_attempt("mediacloud", reserved=commit_n, success=False)
         if looks_like_quota_error(message):
             cooldown = mark_quota_exhausted(message)
             payload = {
@@ -316,8 +340,9 @@ def fetch_mediacloud_stories(
                 "reason": message,
                 "stories": stories,
                 "pages": pages,
-                "callsUsed": pages,
+                "callsUsed": used,
                 "cooldown": cooldown,
+                "budget": budget_status(weekly_budget=weekly_budget),
             }
             _cache_set(cache_key, payload)
             return payload
@@ -328,13 +353,24 @@ def fetch_mediacloud_stories(
             "error": message,
             "stories": stories,
             "pages": pages,
-            "callsUsed": pages,
+            "callsUsed": used,
+            "budget": budget_status(weekly_budget=weekly_budget),
         }
         _cache_set(cache_key, payload)
         return payload
 
-    if pages:
-        record_budget_use(pages, weekly_budget=weekly_budget)
+    if pages or ledger_reserved:
+        commit_n = ledger_reserved if ledger_reserved else pages
+        # If we reserved more than pages used, still commit reserved amount (conservative).
+        # Unused reserved units beyond actual pages: release excess as cached no-op only when
+        # zero pages were attempted (shouldn't happen on success path).
+        if pages:
+            quota_ledger.commit_attempt("mediacloud", reserved=min(commit_n, pages), success=True)
+            excess = max(0, commit_n - pages)
+            if excess:
+                quota_ledger.commit_attempt("mediacloud", reserved=excess, success=False, cached=True)
+        else:
+            quota_ledger.commit_attempt("mediacloud", reserved=commit_n, success=False, cached=True)
 
     payload = {
         "ok": True,
@@ -346,6 +382,8 @@ def fetch_mediacloud_stories(
         "query": query,
         "start": start,
         "end": end,
+        "paginationToken": token,
+        "paginationComplete": not bool(token),
         "budget": budget_status(weekly_budget=weekly_budget),
     }
     _cache_set(cache_key, payload)

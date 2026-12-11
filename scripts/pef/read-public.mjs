@@ -102,21 +102,25 @@ export async function buildPefCandidateBundle(root, candidateId) {
 }
 
 export async function buildPefEventsBundle(root) {
+  // Verified events only. An empty file is a valid result — never fall back to
+  // unverified timeline extractions under a "verified developments" label.
   const eventsFile = await readPefJson(root, "events/verified-developments.json", null);
-  if (eventsFile?.events?.length) {
-    return { ok: true, count: eventsFile.count || eventsFile.events.length, events: eventsFile.events };
-  }
-  // Fallback: scan known timeline files from pool ids.
-  const pool = await readPefJson(root, "candidates/2028-pool.json", null);
-  const seed = await readPefJson(root, "candidates/2028-seed.json", { candidates: [] });
-  const ids = (pool?.candidates || seed.candidates || []).map((row) => row.id);
-  const timelines = [];
-  for (const id of ids) {
-    const timeline = await readPefJson(root, `backfill/${id}/timeline.json`, null);
-    if (timeline) timelines.push(timeline);
-  }
-  const events = flattenTimelineEvents(timelines);
-  return { ok: true, count: events.length, events };
+  const events = Array.isArray(eventsFile?.events) ? eventsFile.events : [];
+  const verified = events.filter((event) => {
+    const bucket = event.verification_bucket || event.verificationBucket || event.verification_status;
+    if (bucket && !["verified", "confirmed"].includes(String(bucket))) return false;
+    return true;
+  });
+  return {
+    ok: true,
+    count: verified.length,
+    events: verified,
+    empty: verified.length === 0,
+    note:
+      verified.length === 0
+        ? "No verified developments yet. Empty is a valid result; unverified timeline events are not substituted."
+        : undefined,
+  };
 }
 
 export async function buildPefHistoryBundle(root, { detail = false } = {}) {
@@ -158,12 +162,26 @@ export async function buildPefHistoryBundle(root, { detail = false } = {}) {
 
 export async function buildPefCalendarBundle(root) {
   const calendar = await readPefJson(root, "calendar/events.json", { events: [], count: 0 });
-  const events = calendar.events || [];
+  const today = new Date().toISOString().slice(0, 10);
+  const events = (calendar.events || []).filter((event) => {
+    if (event.estimated && (event.status === "unknown" || !event.scheduledDate)) return false;
+    if (event.dataset === "historical_training") return false;
+    const name = String(event.name || "");
+    if (/example window/i.test(name)) return false;
+    const scheduled = event.scheduledDate ? String(event.scheduledDate).slice(0, 10) : null;
+    if (scheduled && scheduled < today) return false;
+    return true;
+  });
   return {
     ok: true,
     updatedAt: calendar.updatedAt || null,
-    count: calendar.count ?? events.length,
+    count: events.length,
     events,
+    empty: events.length === 0,
+    note:
+      events.length === 0
+        ? "No confirmed upcoming primary or debate dates have been announced yet."
+        : "Upcoming current-cycle events only; historical training dates are excluded.",
   };
 }
 

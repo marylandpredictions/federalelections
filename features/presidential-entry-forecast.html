@@ -9,7 +9,7 @@
   <script src="/assets/theme.js?v=20261030-features2"></script>
   <link rel="stylesheet" href="/assets/wiki.css?v=20261206-nav1">
   <link rel="stylesheet" href="/assets/polling-538.css?v=20261206-538e">
-  <link rel="stylesheet" href="/assets/pef.css?v=20261210-pef8">
+  <link rel="stylesheet" href="/assets/pef.css?v=20261210-pef9">
 </head>
 <body class="polling-538 pef-page">
 <header class="site-header">
@@ -21,55 +21,67 @@
 </header>
 
 <main class="pef-page-inner">
+  <!-- A. Main forecast headline -->
   <header class="pef-hero">
-    <p class="kicker">2028 forecast</p>
+    <p class="kicker">Presidential Entry Forecast · 2028</p>
+    <p class="pef-prelim" id="pef-prelim" hidden>Preliminary forecast</p>
     <h1 id="pef-headline">When will the next presidential candidate announce?</h1>
     <p class="pef-dek" id="pef-dek">Odds for the next serious 2028 campaign announcement.</p>
     <p class="pef-status-note" id="pef-status-note" hidden></p>
+    <p class="pef-asof" id="pef-updated" role="status">Updating…</p>
   </header>
 
-  <section class="pef-section" aria-labelledby="pef-now-title">
+  <!-- B. At a glance -->
+  <section class="pef-section pef-glance" aria-labelledby="pef-glance-title">
     <div class="pef-section-heading">
       <div>
-        <p class="kicker">Right now</p>
-        <h2 id="pef-now-title">Top-line odds</h2>
+        <p class="kicker">Summary</p>
+        <h2 id="pef-glance-title">At a glance</h2>
       </div>
-      <p class="pef-asof" id="pef-updated" role="status">Updating…</p>
     </div>
     <dl class="pef-stats" id="pef-stats">
-      <div><dt>Next 30 days</dt><dd id="pef-stat-30">n/a</dd></div>
-      <div><dt>Next 90 days</dt><dd id="pef-stat-90">n/a</dd></div>
-      <div><dt>50% by</dt><dd id="pef-stat-median">n/a</dd></div>
-      <div><dt>Most probable week</dt><dd id="pef-stat-mode-week">n/a</dd></div>
+      <div><dt>Chance in next 30 days</dt><dd id="pef-stat-30">n/a</dd></div>
+      <div><dt>Chance in next 90 days</dt><dd id="pef-stat-90">n/a</dd></div>
+      <div><dt>50% chance by</dt><dd id="pef-stat-median">n/a</dd></div>
+      <div><dt>Most likely week</dt><dd id="pef-stat-mode-week">n/a</dd></div>
     </dl>
     <details class="pef-expand">
-      <summary>More horizons and intervals</summary>
+      <summary>More timing details</summary>
       <dl class="pef-stats pef-stats-secondary" id="pef-stats-more">
         <div><dt>Next 24 hours</dt><dd id="pef-stat-24">n/a</dd></div>
         <div><dt>Next 7 days</dt><dd id="pef-stat-7">n/a</dd></div>
         <div><dt>Next 14 days</dt><dd id="pef-stat-14">n/a</dd></div>
         <div><dt>Next 60 days</dt><dd id="pef-stat-60">n/a</dd></div>
-        <div><dt>Most probable month</dt><dd id="pef-stat-mode-month">n/a</dd></div>
-        <div><dt>Most probable day</dt><dd id="pef-stat-mode-day">n/a</dd></div>
+        <div><dt>Most likely month</dt><dd id="pef-stat-mode-month">n/a</dd></div>
+        <div><dt>Most likely day</dt><dd id="pef-stat-mode-day">n/a</dd></div>
       </dl>
       <p class="pef-chart-guide" id="pef-intervals-text"></p>
     </details>
   </section>
 
+  <!-- C. When could it happen? -->
   <section class="pef-section" aria-labelledby="pef-dist-title">
     <div class="pef-section-heading">
       <div>
         <p class="kicker">Timing</p>
-        <h2 id="pef-dist-title">Chance by date</h2>
+        <h2 id="pef-dist-title">When could it happen?</h2>
       </div>
-      <div class="pef-view-toggle" role="group" aria-label="Chart view">
-        <button type="button" data-pef-view="weekly" class="is-active" aria-pressed="true">Weekly</button>
-        <button type="button" data-pef-view="daily" aria-pressed="false">Daily</button>
-        <button type="button" data-pef-view="monthly" aria-pressed="false">Monthly</button>
-        <button type="button" data-pef-view="cumulative" aria-pressed="false">By this date</button>
+      <div class="pef-controls">
+        <div class="pef-view-toggle" role="group" aria-label="Chart grouping">
+          <button type="button" data-pef-view="weekly" class="is-active" aria-pressed="true">Weekly</button>
+          <button type="button" data-pef-view="daily" aria-pressed="false">Daily</button>
+          <button type="button" data-pef-view="monthly" aria-pressed="false">Monthly</button>
+          <button type="button" data-pef-view="cumulative" aria-pressed="false">By this date</button>
+        </div>
+        <div class="pef-view-toggle pef-range-toggle" role="group" aria-label="Chart timeframe">
+          <button type="button" data-pef-range="3mo" aria-pressed="false">3 mo</button>
+          <button type="button" data-pef-range="6mo" class="is-active" aria-pressed="true">6 mo</button>
+          <button type="button" data-pef-range="1y" aria-pressed="false">1 yr</button>
+          <button type="button" data-pef-range="full" aria-pressed="false">Full</button>
+        </div>
       </div>
     </div>
-    <p class="pef-chart-guide" id="pef-chart-key">Hover for each week.</p>
+    <p class="pef-chart-guide" id="pef-chart-key">Chance the next announcement falls in each week.</p>
     <div class="pef-chart-shell">
       <div id="pef-chart" class="pef-chart" aria-busy="true">Loading chart…</div>
       <aside id="pef-tooltip" class="pef-tooltip" role="tooltip" hidden>
@@ -80,28 +92,50 @@
     <p class="pef-chart-foot" id="pef-chart-footnote"></p>
   </section>
 
+  <!-- D. Who might announce next? -->
   <section class="pef-section" aria-labelledby="pef-field-title">
     <div class="pef-section-heading">
       <div>
-        <p class="kicker">The field</p>
-        <h2 id="pef-field-title">Who is most likely next?</h2>
+        <p class="kicker">Candidates</p>
+        <h2 id="pef-field-title">Who might announce next?</h2>
       </div>
     </div>
-    <p class="pef-chart-guide">Bars use a shared probability scale. Lengths are absolute, not relative to the leader.</p>
-    <div class="pef-odds-axis" id="pef-odds-axis" aria-hidden="true"></div>
-    <div id="pef-odds-list" class="pef-odds-list" aria-busy="true">Loading field…</div>
+    <p class="pef-chart-guide">Chance each person is the next to announce. Bars share one absolute scale — length is not relative to the leader.</p>
+    <div class="pef-odds-frame">
+      <div class="pef-odds-axis" id="pef-odds-axis" aria-hidden="true"></div>
+      <div id="pef-odds-list" class="pef-odds-list" aria-busy="true">Loading field…</div>
+    </div>
     <p class="pef-chart-guide" id="pef-odds-residual"></p>
     <button type="button" class="pef-text-button" id="pef-odds-expand" hidden>Show full candidate pool</button>
   </section>
 
+  <!-- E. What's happening -->
+  <section class="pef-section" aria-labelledby="pef-events-title">
+    <div class="pef-section-heading">
+      <div>
+        <p class="kicker">Developments</p>
+        <h2 id="pef-events-title">What's happening</h2>
+      </div>
+    </div>
+    <p class="pef-chart-guide">Verified political developments only. Provisional or unverified items are not shown here.</p>
+    <div class="pef-filters" id="pef-event-filters">
+      <label>Focus <select id="pef-event-layer"><option value="">All</option><option value="national">National</option><option value="democratic">Democratic</option><option value="republican">Republican</option><option value="third_party">Independent / third party</option><option value="candidate">Candidate-specific</option><option value="calendar">Calendar</option></select></label>
+      <label>Candidate <select id="pef-event-candidate"><option value="">All</option></select></label>
+      <label>Party <select id="pef-event-party"><option value="">All</option><option value="D">Democratic</option><option value="R">Republican</option><option value="O">Other</option></select></label>
+      <label>Type <select id="pef-event-category"><option value="">All</option></select></label>
+    </div>
+    <div id="pef-events" class="pef-events" aria-busy="true">Loading…</div>
+  </section>
+
+  <!-- F. Upcoming political events -->
   <section class="pef-section" aria-labelledby="pef-calendar-title">
     <div class="pef-section-heading">
       <div>
         <p class="kicker">Calendar</p>
-        <h2 id="pef-calendar-title">Upcoming political calendar</h2>
+        <h2 id="pef-calendar-title">Upcoming political events</h2>
       </div>
     </div>
-    <p class="pef-chart-guide">Confirmed dates are labeled as such. Proposed, tentative, or historically estimated dates are not treated as official.</p>
+    <p class="pef-chart-guide">Confirmed dates are labeled as such. Tentative, proposed, or historically estimated dates are marked and not treated as official.</p>
     <div class="pef-filters" id="pef-calendar-filters">
       <label>Party <select id="pef-cal-party"><option value="">All</option><option value="D">Democratic</option><option value="R">Republican</option><option value="O">Independent / third party</option><option value="ALL">National</option></select></label>
       <label>Category <select id="pef-cal-category"><option value="">All</option><option value="presidential_primary">Primaries</option><option value="presidential_caucus">Caucuses</option><option value="primary_debate">Debates</option><option value="ballot_filing_deadline">Ballot access</option><option value="fec_reporting_deadline">Campaign finance</option><option value="other">Other</option></select></label>
@@ -110,65 +144,49 @@
     <div id="pef-calendar" class="pef-events" aria-busy="true">Loading…</div>
   </section>
 
-  <section class="pef-section" aria-labelledby="pef-events-title">
-    <div class="pef-section-heading">
-      <div>
-        <p class="kicker">Research</p>
-        <h2 id="pef-events-title">Recent verified developments</h2>
-      </div>
-    </div>
-    <div class="pef-filters" id="pef-event-filters">
-      <label>Layer <select id="pef-event-layer"><option value="">All</option><option value="national">National</option><option value="democratic">Democratic</option><option value="republican">Republican</option><option value="third_party">Independent / third party</option><option value="candidate">Candidate-specific</option><option value="calendar">Calendar</option></select></label>
-      <label>Candidate <select id="pef-event-candidate"><option value="">All</option></select></label>
-      <label>Party <select id="pef-event-party"><option value="">All</option><option value="D">Democratic</option><option value="R">Republican</option><option value="O">Other</option></select></label>
-      <label>Category <select id="pef-event-category"><option value="">All</option></select></label>
-    </div>
-    <div id="pef-events" class="pef-events" aria-busy="true">Loading…</div>
-  </section>
-
+  <!-- G. How forecast changed -->
   <section class="pef-section" aria-labelledby="pef-history-title">
     <div class="pef-section-heading">
       <div>
-        <p class="kicker">Archive</p>
-        <h2 id="pef-history-title">Forecast evolution</h2>
+        <p class="kicker">History</p>
+        <h2 id="pef-history-title">How the forecast changed</h2>
       </div>
     </div>
-    <p class="pef-chart-guide" id="pef-history">Loading…</p>
+    <div class="pef-prose" id="pef-history">Loading…</div>
   </section>
 
-  <section class="pef-section" aria-labelledby="pef-backtest-title">
-    <div class="pef-section-heading">
-      <div>
-        <p class="kicker">Validation</p>
-        <h2 id="pef-backtest-title">Historical backtesting</h2>
-      </div>
-    </div>
-    <p class="pef-chart-guide" id="pef-backtest">Loading…</p>
-  </section>
-
-  <section class="pef-section" aria-labelledby="pef-score-title">
+  <!-- H. How accurate -->
+  <section class="pef-section" aria-labelledby="pef-accuracy-title">
     <div class="pef-section-heading">
       <div>
         <p class="kicker">Track record</p>
-        <h2 id="pef-score-title">Live performance</h2>
+        <h2 id="pef-accuracy-title">How accurate has this been?</h2>
       </div>
     </div>
-    <p class="pef-chart-guide" id="pef-performance">Loading…</p>
+    <div class="pef-prose" id="pef-performance">Loading…</div>
+    <details class="pef-expand">
+      <summary>Historical checks on past cycles</summary>
+      <div class="pef-prose" id="pef-backtest">Loading…</div>
+    </details>
   </section>
 
-  <section class="pef-section" aria-labelledby="pef-ops-title">
+  <!-- I. Further info -->
+  <section class="pef-section" aria-labelledby="pef-further-title">
     <div class="pef-section-heading">
       <div>
-        <p class="kicker">Operations</p>
-        <h2 id="pef-ops-title">Data and system status</h2>
+        <p class="kicker">About</p>
+        <h2 id="pef-further-title">Further information</h2>
       </div>
     </div>
-    <dl class="pef-ops" id="pef-ops">Loading…</dl>
+    <p class="pef-chart-guide">This page estimates <em>when</em> the next major 2028 presidential campaign announcement is likely. It is not a nomination or general-election forecast.</p>
+    <p class="pef-footer-link"><a href="/presidential-entry-forecast/methodology">Methodology</a></p>
+    <details class="pef-expand pef-ops-expand">
+      <summary>Data and research status</summary>
+      <dl class="pef-ops" id="pef-ops">Loading…</dl>
+    </details>
   </section>
-
-  <p class="pef-footer-link"><a href="/presidential-entry-forecast/methodology">Methodology</a></p>
 </main>
 
-<script src="/assets/pef.js?v=20261210-pef8"></script>
+<script src="/assets/pef.js?v=20261210-pef9"></script>
 </body>
 </html>

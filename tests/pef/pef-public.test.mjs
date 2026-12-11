@@ -82,11 +82,15 @@ test("Server exposes PEF routes", async (t) => {
   assert.equal(page.status, 200);
   const pageHtml = await page.text();
   assert.match(pageHtml, /When will the next presidential candidate announce/);
+  assert.match(pageHtml, /At a glance/);
+  assert.match(pageHtml, /When could it happen/);
+  assert.match(pageHtml, /Who might announce next/);
+  assert.match(pageHtml, /Data and research status/);
   assert.match(pageHtml, /pef-tooltip/);
   assert.match(pageHtml, /polling-538/);
+  assert.match(pageHtml, /data-pef-range/);
   assert.doesNotMatch(pageHtml, /How the model works/);
-  assert.doesNotMatch(pageHtml, /—/);
-  assert.doesNotMatch(pageHtml, /not who wins/);
+  assert.doesNotMatch(pageHtml, /Live Brier score/);
   const api = await fetch(`http://127.0.0.1:${port}/api/pef/status`);
   assert.equal(api.status, 200);
   const body = await api.json();
