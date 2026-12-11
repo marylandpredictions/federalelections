@@ -141,10 +141,20 @@ def upsert_task(queue: dict[str, Any], task: dict[str, Any]) -> dict[str, Any]:
         )
         row["articlesProcessed"] = max(int(existing.get("articlesProcessed") or 0), row["articlesProcessed"])
         row["retries"] = max(int(existing.get("retries") or 0), row["retries"])
+        # Preserve deferrals so build_research_tasks cannot re-arm a busy-loop.
+        for key in ("deferredUntil", "nextEligibleAt", "skipReason", "feedId"):
+            if existing.get(key) and not row.get(key):
+                row[key] = existing.get(key)
+        if task.get("feedId"):
+            row["feedId"] = task.get("feedId")
+        elif existing.get("feedId"):
+            row["feedId"] = existing.get("feedId")
         if existing.get("status") == "complete":
             return existing
         if existing.get("status") in {"pending", "interrupted", "failed", "rate_limited"} and row["status"] == "pending":
             row["status"] = existing["status"] if existing["status"] != "running" else "pending"
+    elif task.get("feedId"):
+        row["feedId"] = task.get("feedId")
     queue.setdefault("tasks", {})[tid] = row
     return row
 

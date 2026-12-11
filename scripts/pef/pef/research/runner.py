@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from .. import NLP_RULE_VERSION
@@ -56,7 +56,14 @@ from .queue import (
     reset_interrupted,
     save_queue,
 )
-from .scheduler import build_research_tasks, coverage_stats, select_next_tasks
+from .scheduler import (
+    build_research_tasks,
+    coverage_stats,
+    disabled_publisher_ids,
+    retire_disabled_publisher_tasks,
+    select_next_tasks,
+    _publisher_id,
+)
 
 
 def _utc_now() -> str:
@@ -779,13 +786,23 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
         include_historical=True,
         enable_mediacloud=mediacloud_enabled(config),
     )
+    retired_disabled = retire_disabled_publisher_tasks(queue)
+    if retired_disabled.get("retired"):
+        pef_log(
+            f"Retired {retired_disabled['retired']} tasks for disabled publishers "
+            f"{retired_disabled.get('disabledPublishers')}"
+        )
     save_queue(queue)
     pef_log(f"Queue ready: +{created} new tasks; pending={queue.get('stats', {}).get('tasksPending')}")
 
     stats = {
+        # tasksAttempted/researchAttempts = real fetch/process work (not scheduler skips)
         "tasksAttempted": 0,
+        "researchAttempts": 0,
+        "schedulerSelections": 0,
         "tasksCompleted": 0,
         "tasksSkipped": 0,
+        "schedulerSkips": 0,
         "httpRequests": 0,
         "httpNotModified": 0,
         "httpFailures": 0,
@@ -803,6 +820,9 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
     }
     all_new_events: list[dict] = []
     stop_reason = None
+    run_excluded_publishers: set[str] = set()
+    run_excluded_tasks: set[str] = set()
+    consecutive_scheduler_skips = 0
 
     while budget.can_start_research_task(40):
         state = load_source_state()
@@ -821,8 +841,10 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
             cooling.add("mediacloud")
         if not quota_ledger.source_enabled("gdelt"):
             cooling.add("gdelt")
+        registry = load_registry()
+        disabled_pubs = disabled_publisher_ids(registry)
         # Registry publisher cooldowns.
-        for row in (load_registry().get("sources") or {}).values():
+        for row in (registry.get("sources") or {}).values():
             cool_until = row.get("cooldownUntil")
             if cool_until and row.get("id"):
                 try:
@@ -835,6 +857,9 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
             limit=1,
             cooling_sources=cooling,
             cooling_publishers=cooling_publishers,
+            disabled_publishers=disabled_pubs,
+            run_excluded_publishers=run_excluded_publishers,
+            run_excluded_tasks=run_excluded_tasks,
         )
         if not batch:
             pending_any = [
@@ -847,13 +872,7 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
             if not pending_any:
                 stop_reason = "no_eligible_research_tasks"
                 pef_log("No eligible research tasks remaining")
-            elif live_pending:
-                stop_reason = "live_sources_temporarily_unavailable"
-                pef_log(
-                    f"Live publishers cooling ({sorted(cooling_publishers)[:8]}); "
-                    f"pending live={len(live_pending)} archive={len(archive_pending)}"
-                )
-            elif archive_pending and (cooling & {"gdelt", "mediacloud"}):
+            elif archive_pending and (cooling & {"gdelt", "mediacloud"}) and not live_pending:
                 stop_reason = "live_monitoring_complete_archive_sources_unavailable"
                 pef_log(
                     "Daily/live news checks finished or unavailable; "
@@ -861,37 +880,95 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
                     f"(cooling/disabled={sorted(cooling)}); pending={len(archive_pending)} preserved"
                 )
             else:
-                stop_reason = "all_available_sources_rate_limited_or_disabled"
+                stop_reason = "no_eligible_work_remaining_this_run"
                 pef_log(
-                    f"No eligible tasks among available sources "
-                    f"(cooling/disabled={sorted(cooling)}); pending={len(pending_any)} preserved"
+                    f"No eligible work remaining this run "
+                    f"(cooling={sorted(cooling)} disabled={sorted(disabled_pubs)[:8]} "
+                    f"run_excluded={sorted(run_excluded_publishers)[:8]}); "
+                    f"pending={len(pending_any)} preserved"
                 )
             break
         task = batch[0]
         tid = task["taskId"]
-        mark_task(queue, tid, status="running")
+        stats["schedulerSelections"] += 1
+        mark_task(queue, tid, status="running", deferredUntil=None, nextEligibleAt=None)
         save_queue(queue)
-        stats["tasksAttempted"] += 1
-        if task.get("source") == "rss":
-            stats["rssTasks"] += 1
-        if task.get("source") == "official":
-            stats["officialTasks"] += 1
         owner = task.get("candidateId") or task.get("party") or task.get("feedId") or task.get("layer")
-        pef_log(
-            f"Task {stats['tasksAttempted']}: {owner} / {task.get('source')} "
-            f"{task.get('windowStart')}→{task.get('windowEnd')} "
-            f"(research remaining {budget.remaining_research()/60:.1f}m)"
-        )
+        pub_id = _publisher_id(task)
 
         # Resume from durable search manifest when present — do not re-hit the provider.
         manifest = load_manifest(tid)
         articles: list[dict] = []
         if manifest and manifest.get("searchRequestCompleted") and pending_articles(manifest):
             articles = list(manifest.get("articles") or [])
+            stats["researchAttempts"] += 1
+            stats["tasksAttempted"] += 1
+            if task.get("source") == "rss":
+                stats["rssTasks"] += 1
+            if task.get("source") == "official":
+                stats["officialTasks"] += 1
+            consecutive_scheduler_skips = 0
+            pef_log(
+                f"Task {stats['researchAttempts']}: {owner} / {task.get('source')} "
+                f"{task.get('windowStart')}→{task.get('windowEnd')} "
+                f"(research remaining {budget.remaining_research()/60:.1f}m)"
+            )
             pef_log(f"Resuming from search manifest ({len(pending_articles(manifest))} articles pending)")
         else:
             articles, err = _fetch_task_articles(task, config=config)
             fetch_meta = task.get("_fetchMeta") or {}
+            if err and (err.get("disabled") or err.get("skipped") or err.get("publisherCooldown")):
+                # Do NOT return immediately to bare pending — defer + exclude for this run.
+                cool = is_cooling_down(f"pub:{pub_id}") if pub_id else None
+                defer_s = 6 * 3600 if err.get("disabled") else 1800
+                if cool and cool.get("until"):
+                    try:
+                        until_dt = datetime.fromisoformat(str(cool["until"]).replace("Z", "+00:00"))
+                        defer_s = max(60, int((until_dt - datetime.now(timezone.utc)).total_seconds()))
+                    except ValueError:
+                        pass
+                until = (
+                    datetime.now(timezone.utc) + timedelta(seconds=max(60, defer_s))
+                ).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+                mark_task(
+                    queue,
+                    tid,
+                    status="pending",
+                    lastError=err.get("error"),
+                    deferredUntil=until,
+                    nextEligibleAt=until,
+                    skipReason=err.get("error"),
+                )
+                run_excluded_tasks.add(tid)
+                if pub_id:
+                    run_excluded_publishers.add(pub_id)
+                consecutive_scheduler_skips += 1
+                stats["schedulerSkips"] += 1
+                stats["tasksSkipped"] += 1
+                if consecutive_scheduler_skips <= 5 or consecutive_scheduler_skips % 50 == 0:
+                    pef_log(
+                        f"Scheduler skip ({consecutive_scheduler_skips}): "
+                        f"{task.get('feedId') or task.get('source')}: {err.get('error')}"
+                    )
+                save_queue(queue)
+                if consecutive_scheduler_skips >= 25 and stats["researchAttempts"] == 0:
+                    stop_reason = "no_eligible_work_remaining_this_run"
+                    pef_log("Repeated scheduler skips with no research attempts; ending research loop")
+                    break
+                continue
+            # Count only real research attempts (eligible fetch/process).
+            stats["researchAttempts"] += 1
+            stats["tasksAttempted"] += 1
+            if task.get("source") == "rss":
+                stats["rssTasks"] += 1
+            if task.get("source") == "official":
+                stats["officialTasks"] += 1
+            consecutive_scheduler_skips = 0
+            pef_log(
+                f"Task {stats['researchAttempts']}: {owner} / {task.get('source')} "
+                f"{task.get('windowStart')}→{task.get('windowEnd')} "
+                f"(research remaining {budget.remaining_research()/60:.1f}m)"
+            )
             if fetch_meta.get("httpRequest"):
                 stats["httpRequests"] += 1
             if fetch_meta.get("notModified") or fetch_meta.get("outcome") in {"not_modified", "unchanged_hash"}:
@@ -899,33 +976,46 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
             if fetch_meta.get("newCount"):
                 stats["newArticlesDiscovered"] += int(fetch_meta["newCount"] or 0)
             if err:
-                if err.get("disabled") or err.get("skipped") or err.get("publisherCooldown"):
-                    stats["tasksSkipped"] += 1
-                    mark_task(queue, tid, status="pending", lastError=err.get("error"))
-                    pef_log(f"{task.get('feedId') or task.get('source')} skipped: {err.get('error')}")
-                elif err.get("quota"):
+                if err.get("quota"):
                     stats["rateLimitedSkips"] += 1
                     src = str(task.get("source") or "unknown")
                     # Family cooldown only for index APIs.
                     if src in {"gdelt", "mediacloud"}:
                         mark_rate_limited(src, retry_after=1800, reason=str(err.get("error") or "quota"))
+                    elif pub_id:
+                        mark_rate_limited(f"pub:{pub_id}", retry_after=1800, reason=str(err.get("error") or "quota"))
+                        run_excluded_publishers.add(pub_id)
+                    until = (
+                        datetime.now(timezone.utc) + timedelta(seconds=1800)
+                    ).replace(microsecond=0).isoformat().replace("+00:00", "Z")
                     mark_task(
                         queue,
                         tid,
                         status="rate_limited",
                         lastError=err.get("error"),
                         retries=int(task.get("retries") or 0) + 1,
+                        deferredUntil=until,
+                        nextEligibleAt=until,
                     )
+                    run_excluded_tasks.add(tid)
                     pef_log(f"{src} rate limited; switching sources")
                 else:
                     stats["httpFailures"] += 1
+                    until = (
+                        datetime.now(timezone.utc) + timedelta(seconds=900)
+                    ).replace(microsecond=0).isoformat().replace("+00:00", "Z")
                     mark_task(
                         queue,
                         tid,
                         status="failed",
                         lastError=err.get("error"),
                         retries=int(task.get("retries") or 0) + 1,
+                        deferredUntil=until,
+                        nextEligibleAt=until,
                     )
+                    if pub_id:
+                        run_excluded_publishers.add(pub_id)
+                    run_excluded_tasks.add(tid)
                     pef_log(
                         f"{task.get('feedId') or task.get('source')} failed: {err.get('error')} "
                         f"(publisher cooldown applied; other sources continue)"
@@ -1090,6 +1180,10 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
             "all_available_sources_rate_limited_or_disabled": (
                 "All currently available research sources are rate-limited or disabled; "
                 "pending tasks preserved for later"
+            ),
+            "no_eligible_work_remaining_this_run": (
+                "No eligible research work remained this run after deferring "
+                "disabled/cooling publishers; pending tasks preserved for later"
             ),
             "live_monitoring_complete_archive_sources_unavailable": (
                 "Daily news checks completed or had no new items. "

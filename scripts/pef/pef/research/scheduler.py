@@ -349,34 +349,80 @@ def build_research_tasks(
     return created
 
 
+def _publisher_id(task: dict) -> str | None:
+    return task.get("feedId") or (task.get("query") if task.get("source") in {"rss", "official"} else None)
+
+
+def _deferred_until_passed(task: dict, *, now: datetime | None = None) -> bool:
+    """True when task may run (no deferral, or deferral expired)."""
+    raw = task.get("deferredUntil") or task.get("nextEligibleAt")
+    if not raw:
+        return True
+    now = now or datetime.now(timezone.utc)
+    try:
+        until = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+    except ValueError:
+        return True
+    return now >= until
+
+
+def disabled_publisher_ids(registry: dict[str, Any] | None = None) -> set[str]:
+    """Publisher/feed ids marked disabled in the source registry."""
+    from ..ingest.source_registry import load_registry
+
+    reg = registry if registry is not None else load_registry()
+    out: set[str] = set()
+    for row in (reg.get("sources") or {}).values():
+        if row.get("enabled") is False and row.get("id"):
+            out.add(str(row["id"]))
+    return out
+
+
 def select_next_tasks(
     queue: dict[str, Any],
     *,
     limit: int = 1,
     cooling_sources: set[str] | None = None,
     cooling_publishers: set[str] | None = None,
+    disabled_publishers: set[str] | None = None,
+    run_excluded_publishers: set[str] | None = None,
+    run_excluded_tasks: set[str] | None = None,
+    now: datetime | None = None,
 ) -> list[dict]:
-    """Fair selection across owners; skip cooling/disabled sources without starving others.
+    """Fair selection across owners; skip cooling/disabled/deferred work without starving others.
 
     cooling_sources: provider families (gdelt, mediacloud, …)
     cooling_publishers: individual feed/page ids (npr-politics, rnc-site, …)
+    disabled_publishers: registry-disabled feeds/pages (must not busy-loop)
+    run_excluded_*: in-run exclusions after a skip so the same ineligible work is not reselected
     """
     cooling_sources = set(cooling_sources or set())
     cooling_publishers = set(cooling_publishers or set())
+    disabled_publishers = set(disabled_publishers or set())
+    run_excluded_publishers = set(run_excluded_publishers or set())
+    run_excluded_tasks = set(run_excluded_tasks or set())
+    now = now or datetime.now(timezone.utc)
     if not mediacloud_enabled():
         cooling_sources.add("mediacloud")
+    blocked_publishers = cooling_publishers | disabled_publishers | run_excluded_publishers
 
-    def _publisher_id(task: dict) -> str | None:
-        return task.get("feedId") or (task.get("query") if task.get("source") in {"rss", "official"} else None)
-
-    eligible = [
-        t
-        for t in (queue.get("tasks") or {}).values()
-        if t.get("status") in {"pending", "interrupted", "failed", "rate_limited"}
-        and t.get("source") not in cooling_sources
-        and (_publisher_id(t) is None or _publisher_id(t) not in cooling_publishers)
-        and int(t.get("retries") or 0) < 6
-    ]
+    eligible = []
+    for t in (queue.get("tasks") or {}).values():
+        if t.get("status") not in {"pending", "interrupted", "failed", "rate_limited"}:
+            continue
+        if t.get("source") in cooling_sources:
+            continue
+        if int(t.get("retries") or 0) >= 6:
+            continue
+        tid = t.get("taskId")
+        if tid and tid in run_excluded_tasks:
+            continue
+        pub = _publisher_id(t)
+        if pub and pub in blocked_publishers:
+            continue
+        if not _deferred_until_passed(t, now=now):
+            continue
+        eligible.append(t)
     rr = queue.setdefault("roundRobin", {"ownerCursor": {}})
     owner_cursor = rr.setdefault("ownerCursor", {})
 
@@ -409,6 +455,32 @@ def select_next_tasks(
         if len(selected) >= limit:
             break
     return selected
+
+
+def retire_disabled_publisher_tasks(queue: dict[str, Any]) -> dict[str, Any]:
+    """Move pending tasks for registry-disabled publishers out of the active queue."""
+    disabled = disabled_publisher_ids()
+    if not disabled:
+        return {"retired": 0}
+    tasks = queue.setdefault("tasks", {})
+    archived = queue.setdefault("retiredTasks", {})
+    retired = 0
+    now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    for tid, task in list(tasks.items()):
+        pub = _publisher_id(task)
+        if not pub or pub not in disabled:
+            continue
+        if task.get("status") == "complete":
+            continue
+        archived[tid] = {
+            **task,
+            "status": "retired_source_disabled",
+            "retiredAt": now,
+            "lastError": task.get("lastError") or f"{pub} disabled",
+        }
+        del tasks[tid]
+        retired += 1
+    return {"retired": retired, "disabledPublishers": sorted(disabled)}
 
 
 def coverage_stats(queue: dict[str, Any]) -> dict[str, Any]:
