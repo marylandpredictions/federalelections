@@ -62,7 +62,43 @@ def scan_conflict_markers(root: Path | None = None) -> list[dict[str, Any]]:
     return hits
 
 
-def validate_pef_json_artifacts() -> dict[str, Any]:
+# Paths excluded from research-only publication gates (forecast may be unfinished).
+FORECAST_REL_PREFIXES = (
+    "forecasts/",
+    "performance/",
+    "ledger/forecasts",
+)
+
+RESEARCH_REQUIRED_PREFIXES = (
+    "events/",
+    "research/",
+    "articles/",
+    "ledger/",
+    "candidates/",
+    "backfill/",
+    "config.json",
+    "status.json",
+)
+
+
+def _rel_under_data(path: Path, data: Path) -> str:
+    return path.relative_to(data).as_posix()
+
+
+def _in_scope(rel: str, scope: str) -> bool:
+    if scope == "all":
+        return True
+    if scope == "research":
+        if any(rel == p.rstrip("/") or rel.startswith(p) for p in FORECAST_REL_PREFIXES):
+            return False
+        if rel in {"config.json", "status.json"}:
+            return True
+        return any(rel.startswith(p) for p in RESEARCH_REQUIRED_PREFIXES if p.endswith("/")) or rel in RESEARCH_REQUIRED_PREFIXES
+    return True
+
+
+def validate_pef_json_artifacts(*, scope: str = "all") -> dict[str, Any]:
+    """Validate PEF JSON/JSONL. scope=research skips unfinished forecast artifacts."""
     ensure_directories()
     data = pef_config.DATA_DIR
     errors: list[str] = []
@@ -72,14 +108,20 @@ def validate_pef_json_artifacts() -> dict[str, Any]:
             continue
         if path.suffix.lower() not in {".json", ".jsonl"}:
             continue
+        rel = _rel_under_data(path, data)
+        if not _in_scope(rel, scope):
+            continue
+        # Article bodies are redacted, but skip deeply nested runtime caches if any.
+        if "/.runtime/" in f"/{rel}/":
+            continue
         checked += 1
         try:
             text = path.read_text(encoding="utf-8")
         except OSError as error:
-            errors.append(f"{path}: read error {error}")
+            errors.append(f"{rel}: read error {error}")
             continue
         if CONFLICT_RE.search(text):
-            errors.append(f"{path.relative_to(data).as_posix()}: unresolved conflict markers")
+            errors.append(f"{rel}: unresolved conflict markers")
             continue
         if path.suffix.lower() == ".jsonl":
             for i, line in enumerate(text.splitlines(), 1):
@@ -93,8 +135,8 @@ def validate_pef_json_artifacts() -> dict[str, Any]:
             try:
                 json.loads(text)
             except json.JSONDecodeError as error:
-                errors.append(f"{path.relative_to(data).as_posix()}: {error}")
-    return {"ok": not errors, "checked": checked, "errors": errors}
+                errors.append(f"{rel}: {error}")
+    return {"ok": not errors, "checked": checked, "errors": errors, "scope": scope}
 
 
 def align_verification_fields(event: dict[str, Any]) -> dict[str, Any]:
@@ -468,6 +510,48 @@ def reconcile_index_buckets(*, rewrite_feeds: bool = True) -> dict[str, Any]:
     }
 
 
+NLP_INTERIM_STATUSES = {
+    "needs_review",
+    "unverified",
+    "calendar_extracted",
+    "needs_corroboration",
+    "unresolved",
+    "classified",
+    "",
+}
+
+
+def sync_interim_verification_status(event: dict[str, Any]) -> dict[str, Any]:
+    """Align NLP interim statuses to the stored bucket without changing bucket decisions."""
+    row = dict(event)
+    bucket = (row.get("verification_bucket") or "").lower()
+    status = (row.get("verification_status") or "").lower()
+    if bucket == VERIFIED and status in NLP_INTERIM_STATUSES:
+        row["verification_status"] = "verified"
+        row["verificationLocked"] = True
+    elif bucket == "rejected" and status in NLP_INTERIM_STATUSES:
+        row["verification_status"] = "rejected"
+        row["verificationLocked"] = True
+    elif bucket == "speculative" and status in NLP_INTERIM_STATUSES:
+        row["verification_status"] = "speculative"
+    return row
+
+
+def repair_interim_status_mismatches() -> dict[str, Any]:
+    """Persist status bookkeeping fixes; never flips verified↔rejected claim history."""
+    events = load_all_events()
+    fixed = []
+    for event in events:
+        bucket = (event.get("verification_bucket") or "").lower()
+        status = (event.get("verification_status") or "").lower()
+        if bucket in {VERIFIED, "rejected", "speculative"} and status in NLP_INTERIM_STATUSES:
+            repaired = sync_interim_verification_status(event)
+            repaired["forceVerificationUpdate"] = True
+            fixed.append(repaired)
+    store = upsert_events(fixed) if fixed else {"updated": 0, "added": 0}
+    return {"repaired": len(fixed), "store": store}
+
+
 def status_bucket_mismatches(events: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """Find rows where verification_status disagrees with verification_bucket."""
     rows = events if events is not None else load_all_events()
@@ -484,16 +568,32 @@ def status_bucket_mismatches(events: list[dict[str, Any]] | None = None) -> list
     return bad
 
 
-def prepublish_check(*, reconcile: bool = True) -> dict[str, Any]:
-    """Fail-closed gate for committing/pushing PEF artifacts."""
+def prepublish_check(*, reconcile: bool = True, scope: str = "all") -> dict[str, Any]:
+    """Fail-closed gate for committing/pushing PEF artifacts.
+
+    scope='research' validates research/event checkpoints and ignores forecast artifacts
+    so mid-run research can publish while forecast outputs are unfinished/invalid.
+    """
     conflicts = scan_conflict_markers()
+    # Research scope: ignore conflict markers that only exist under forecast paths.
+    if scope == "research":
+        conflicts = [
+            c
+            for c in conflicts
+            if not any(
+                (c.get("path") or "").replace("\\", "/").startswith(f"data/pef/{p}")
+                or f"/data/pef/{p}" in (c.get("path") or "").replace("\\", "/")
+                for p in FORECAST_REL_PREFIXES
+            )
+        ]
+    status_repair = repair_interim_status_mismatches() if reconcile else {"repaired": 0}
     # Reconcile index counts from durable JSONL before counting (never mutates claim history).
     reconcile_result = reconcile_index_buckets(rewrite_feeds=True) if reconcile else {
         "reconciled": False,
         "ok": True,
         "bucketsAfter": derive_bucket_counts(),
     }
-    validation = validate_pef_json_artifacts()
+    validation = validate_pef_json_artifacts(scope=scope)
     index_path = pef_config.DATA_DIR / "events" / "canonical-index.json"
     jsonl = load_all_events()
     index: dict[str, Any] = {}
@@ -503,6 +603,7 @@ def prepublish_check(*, reconcile: bool = True) -> dict[str, Any]:
         except json.JSONDecodeError as error:
             return {
                 "ok": False,
+                "scope": scope,
                 "conflicts": conflicts,
                 "validation": validation,
                 "error": f"canonical-index.json parse error: {error}",
@@ -528,11 +629,9 @@ def prepublish_check(*, reconcile: bool = True) -> dict[str, Any]:
                 if (event.get("verification_bucket") or "").lower() != VERIFIED:
                     public_ok = False
                     public_errors.append(f"non-verified in public feed: {event.get('event_id')}")
-            if int(verified_doc.get("count") or -1) != len(verified_doc.get("events") or []):
-                # count may exceed truncated list; allow count >= len when truncated
-                if int(verified_doc.get("count") or 0) < len(verified_doc.get("events") or []):
-                    public_ok = False
-                    public_errors.append("verified-developments count < events length")
+            if int(verified_doc.get("count") or 0) < len(verified_doc.get("events") or []):
+                public_ok = False
+                public_errors.append("verified-developments count < events length")
         except json.JSONDecodeError as error:
             public_ok = False
             public_errors.append(f"verified-developments parse error: {error}")
@@ -547,6 +646,7 @@ def prepublish_check(*, reconcile: bool = True) -> dict[str, Any]:
     )
     return {
         "ok": ok,
+        "scope": scope,
         "conflicts": conflicts,
         "validation": validation,
         "indexCount": index.get("count"),
@@ -556,6 +656,7 @@ def prepublish_check(*, reconcile: bool = True) -> dict[str, Any]:
         "derivedBuckets": derived,
         "indexBuckets": index.get("buckets") or {},
         "statusBucketMismatches": status_mismatches[:20],
+        "statusRepaired": status_repair.get("repaired"),
         "publicVerifiedOk": public_ok,
         "publicVerifiedErrors": public_errors[:20],
         "reconcile": reconcile_result,

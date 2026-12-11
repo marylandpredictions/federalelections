@@ -482,10 +482,11 @@ def cmd_integrity_cleanup(_: argparse.Namespace) -> int:
     return 0 if result.get("ok") else 2
 
 
-def cmd_prepublish_check(_: argparse.Namespace) -> int:
+def cmd_prepublish_check(args: argparse.Namespace) -> int:
     from pef.events.integrity import prepublish_check
 
-    result = prepublish_check()
+    scope = getattr(args, "scope", None) or "all"
+    result = prepublish_check(scope=scope)
     print(json.dumps(result, indent=2))
     return 0 if result.get("ok") else 2
 
@@ -497,13 +498,33 @@ def cmd_publish_artifacts(args: argparse.Namespace) -> int:
     from pef.research.publish_progress import publish_pef_artifacts
 
     repo = Path(__file__).resolve().parents[3]
+    scope = getattr(args, "scope", None) or "all"
     result = publish_pef_artifacts(
         repo,
         message=getattr(args, "message", None) or "Update Presidential Entry Forecast",
         rebase_ref=getattr(args, "rebase_ref", None) or None,
         push=not getattr(args, "no_push", False),
         require_prepublish=True,
+        scope=scope,
     )
+    print(json.dumps(result, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_build_recovery(_: argparse.Namespace) -> int:
+    from pef.research.recovery import build_recovery_artifact
+
+    result = build_recovery_artifact()
+    print(json.dumps({"ok": result.get("ok"), "path": result.get("path"), "files": result.get("files"), "diagnostics": result.get("diagnostics")}, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_restore_recovery(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from pef.research.recovery import restore_from_recovery
+
+    result = restore_from_recovery(Path(args.path), dry_run=bool(args.dry_run))
     print(json.dumps(result, indent=2))
     return 0 if result.get("ok") else 2
 
@@ -612,11 +633,17 @@ def main(argv: list[str] | None = None) -> int:
     p_reassess.add_argument("--limit", type=int, default=500)
     sub.add_parser("source-health")
     sub.add_parser("integrity-cleanup")
-    sub.add_parser("prepublish-check")
+    pre = sub.add_parser("prepublish-check")
+    pre.add_argument("--scope", choices=["all", "research"], default="all")
     pub = sub.add_parser("publish-artifacts")
     pub.add_argument("-m", "--message", default="Update Presidential Entry Forecast")
     pub.add_argument("--rebase-ref", default=None, help="Branch name for pull --rebase before push")
+    pub.add_argument("--scope", choices=["all", "research"], default="all")
     pub.add_argument("--no-push", action="store_true")
+    sub.add_parser("build-recovery")
+    restore = sub.add_parser("restore-recovery")
+    restore.add_argument("path", help="Path to sanitized recovery artifact directory")
+    restore.add_argument("--dry-run", action="store_true")
     sub.add_parser("recover-feed-pending")
     p_article = sub.add_parser("process-article")
     p_article.add_argument("--url")
@@ -649,6 +676,8 @@ def main(argv: list[str] | None = None) -> int:
         "integrity-cleanup": cmd_integrity_cleanup,
         "prepublish-check": cmd_prepublish_check,
         "publish-artifacts": cmd_publish_artifacts,
+        "build-recovery": cmd_build_recovery,
+        "restore-recovery": cmd_restore_recovery,
         "recover-feed-pending": cmd_recover_feed_pending,
         "process-article": cmd_process_article,
     }

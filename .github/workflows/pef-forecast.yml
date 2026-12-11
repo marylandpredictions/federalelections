@@ -103,16 +103,16 @@ jobs:
           set -e
           python -m pef source-health || true
 
-          # Mid-run research artifacts — prepublish-check required before commit/push.
-          # Integrity failure blocks publish only; forecast still runs afterward.
+          # Mid-run research checkpoints — research-scoped gate (independent of forecast).
           set +e
           python -m pef publish-artifacts \
             -m "PEF research checkpoint" \
+            --scope research \
             --rebase-ref "$GITHUB_REF_NAME"
           MIDRUN_PUB_RC=$?
           set -e
           if [ "$MIDRUN_PUB_RC" -ne 0 ]; then
-            echo "[PEF] Mid-run publish blocked (rc=$MIDRUN_PUB_RC); refusing checkpoint push, continuing pipeline"
+            echo "[PEF] Mid-run research publish blocked (rc=$MIDRUN_PUB_RC); continuing pipeline"
           fi
 
           # Announcement progression + forecast must still run
@@ -138,6 +138,24 @@ jobs:
           echo "[PEF] Generating limited-data forecast complete"
           exit 0
 
+      - name: Build sanitized recovery artifact
+        id: recovery
+        if: always()
+        env:
+          PYTHONPATH: scripts/pef
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python -m pef build-recovery
+
+      - name: Upload PEF recovery artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pef-recovery-${{ github.run_id }}
+          path: data/pef/recovery/latest
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Pre-publication integrity check
         id: integrity
         if: always()
@@ -145,10 +163,29 @@ jobs:
           PYTHONPATH: scripts/pef
           PYTHONUNBUFFERED: "1"
         run: |
-          python -m pef prepublish-check
+          set +e
+          python -m pef prepublish-check --scope research
+          RESEARCH_GATE=$?
+          python -m pef prepublish-check --scope all
+          ALL_GATE=$?
+          set -e
+          echo "research_gate=$RESEARCH_GATE" >> "$GITHUB_OUTPUT"
+          echo "all_gate=$ALL_GATE" >> "$GITHUB_OUTPUT"
+          # Research gate is required for any publish; full gate preferred but not exclusive.
+          if [ "$RESEARCH_GATE" -ne 0 ]; then
+            echo "Research-scoped prepublish-check failed"
+            exit 2
+          fi
+          if [ "$ALL_GATE" -ne 0 ]; then
+            echo "Full prepublish-check failed; research checkpoints may still publish"
+            echo "full_gate=failed" >> "$GITHUB_OUTPUT"
+          else
+            echo "full_gate=ok" >> "$GITHUB_OUTPUT"
+          fi
+          exit 0
 
       - name: Commit PEF artifacts
-        # always() alone must not publish after a failed integrity gate.
+        # always() alone must not publish after a failed research integrity gate.
         if: always() && steps.integrity.outcome == 'success'
         env:
           PYTHONPATH: scripts/pef
@@ -156,6 +193,23 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python -m pef publish-artifacts \
-            -m "Update Presidential Entry Forecast" \
-            --rebase-ref "$GITHUB_REF_NAME"
+          set +e
+          if [ "${{ steps.integrity.outputs.full_gate }}" = "ok" ]; then
+            python -m pef publish-artifacts \
+              -m "Update Presidential Entry Forecast" \
+              --scope all \
+              --rebase-ref "$GITHUB_REF_NAME"
+            PUB_RC=$?
+          else
+            PUB_RC=1
+          fi
+          if [ "$PUB_RC" -ne 0 ]; then
+            echo "[PEF] Full publish unavailable; publishing research checkpoints only"
+            python -m pef publish-artifacts \
+              -m "PEF research checkpoint (forecast deferred)" \
+              --scope research \
+              --rebase-ref "$GITHUB_REF_NAME"
+            PUB_RC=$?
+          fi
+          set -e
+          exit "$PUB_RC"

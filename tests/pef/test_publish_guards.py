@@ -149,11 +149,12 @@ class PublishGuardTests(unittest.TestCase):
         self.assertTrue(gate["bucketsMatch"])
 
     def test_status_bucket_mismatch_blocks_publish(self):
+        # Hard contradiction (not an NLP interim status) must still fail the gate.
         events = [
             {
                 "event_id": "bad",
                 "verification_bucket": "verified",
-                "verification_status": "needs_review",
+                "verification_status": "rejected",
                 "verificationLocked": True,
             }
         ]
@@ -167,7 +168,7 @@ class PublishGuardTests(unittest.TestCase):
             {
                 "event_id": "bad",
                 "verification_bucket": "verified",
-                "verification_status": "needs_review",
+                "verification_status": "rejected",
                 "verificationLocked": True,
             }
         ]

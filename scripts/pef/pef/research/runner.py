@@ -946,7 +946,12 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
             mark_task(queue, tid, status="complete", articlesProcessed=0, articlesTotal=0)
             stats["tasksCompleted"] += 1
             outcome = (task.get("_fetchMeta") or {}).get("outcome") or "empty"
-            pef_log(f"{task.get('feedId') or task.get('source')} ok ({outcome}); 0 articles to process")
+            # Avoid flooding Actions logs with empty official/RSS checks.
+            if stats["tasksCompleted"] <= 3 or stats["tasksCompleted"] % 25 == 0:
+                pef_log(
+                    f"{task.get('feedId') or task.get('source')} ok ({outcome}); "
+                    f"0 articles (empty-check #{stats['tasksCompleted']})"
+                )
             save_queue(queue)
             continue
 

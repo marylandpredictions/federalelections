@@ -49,6 +49,8 @@ def load_all_events() -> list[dict[str, Any]]:
 
 
 def merge_event(existing: dict[str, Any] | None, incoming: dict[str, Any]) -> dict[str, Any]:
+    from .integrity import align_verification_fields
+
     if not existing:
         row = dict(incoming)
         row.setdefault("createdAt", _utc_now())
@@ -58,7 +60,9 @@ def merge_event(existing: dict[str, Any] | None, incoming: dict[str, Any]) -> di
         if row.get("quarantined") or row.get("rejection_reason"):
             row["verification_bucket"] = "rejected"
             row["verificationLocked"] = True
-        return row
+        # Keep verification_status in lockstep with bucket (NLP interim statuses like
+        # calendar_extracted/needs_review must not disagree with verified/rejected).
+        return align_verification_fields(row)
     merged = dict(existing)
     history = list(existing.get("revisionHistory") or [])
     changed = False
@@ -105,7 +109,7 @@ def merge_event(existing: dict[str, Any] | None, incoming: dict[str, Any]) -> di
     if changed:
         merged["revisionHistory"] = history[-40:]
         merged["updatedAt"] = _utc_now()
-    return merged
+    return align_verification_fields(merged)
 
 
 def upsert_events(events: list[dict[str, Any]]) -> dict[str, Any]:
