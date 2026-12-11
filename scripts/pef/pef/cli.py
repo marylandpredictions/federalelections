@@ -125,6 +125,10 @@ def _component_health(research: dict) -> dict[str, str]:
 def cmd_forecast(args: argparse.Namespace) -> int:
     ensure_directories()
     sync_runtime_cache_from_durable()
+    # Keep candidate features aligned with deduplicated verified production claims.
+    from pef.events.integrity import refresh_candidate_features
+
+    refresh_candidate_features()
     config = PefConfig.load()
     candidates = _load_candidates()
     if not candidates:
@@ -470,6 +474,22 @@ def cmd_source_health(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_integrity_cleanup(_: argparse.Namespace) -> int:
+    from pef.events.integrity import run_integrity_cleanup
+
+    result = run_integrity_cleanup()
+    print(json.dumps(result, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_prepublish_check(_: argparse.Namespace) -> int:
+    from pef.events.integrity import prepublish_check
+
+    result = prepublish_check()
+    print(json.dumps(result, indent=2))
+    return 0 if result.get("ok") else 2
+
+
 def cmd_recover_feed_pending(_: argparse.Namespace) -> int:
     from pef.research.recover_pending import recover_seen_into_pending, seed_validation_urls
 
@@ -509,15 +529,21 @@ def cmd_process_article(args: argparse.Namespace) -> int:
     ]
     for row in events:
         row["evidence_level"] = evidence
-        row["verification_bucket"] = classify_extraction(row)
+        row["diagnosticHarness"] = True
+        row["publicEligible"] = False
+        # Do not let generic classify() auto-verify; require claim-specific promote.
+        row["verification_bucket"] = "provisional"
         decision = promote_with_evidence(row)
         row.update(decision.get("eventUpdates") or {})
         row["verification_bucket"] = decision["bucket"]
         row["verification_note"] = decision.get("reason")
+        if decision["bucket"] == "verified":
+            row["verification_status"] = "verified"
+        # Diagnostic verified claims stay out of the public production feed.
         row["diagnosticHarness"] = True
     if events:
         upsert_events(events)
-        enqueue_provisional(events)
+        enqueue_provisional([e for e in events if e.get("verification_bucket") == "provisional"])
     print(json.dumps({"count": len(events), "events": events}, indent=2))
     return 0
 
@@ -567,6 +593,8 @@ def main(argv: list[str] | None = None) -> int:
     p_reassess = sub.add_parser("reassess-events")
     p_reassess.add_argument("--limit", type=int, default=500)
     sub.add_parser("source-health")
+    sub.add_parser("integrity-cleanup")
+    sub.add_parser("prepublish-check")
     sub.add_parser("recover-feed-pending")
     p_article = sub.add_parser("process-article")
     p_article.add_argument("--url")
@@ -596,6 +624,8 @@ def main(argv: list[str] | None = None) -> int:
         "bootstrap-events": cmd_bootstrap_events,
         "reassess-events": cmd_reassess_events,
         "source-health": cmd_source_health,
+        "integrity-cleanup": cmd_integrity_cleanup,
+        "prepublish-check": cmd_prepublish_check,
         "recover-feed-pending": cmd_recover_feed_pending,
         "process-article": cmd_process_article,
     }

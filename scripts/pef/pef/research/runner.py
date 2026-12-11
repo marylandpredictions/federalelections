@@ -106,9 +106,16 @@ def _recompute_features(events: list[dict], candidate: dict) -> dict[str, float 
         # Production features require verified evidence only.
         if bucket != "verified":
             continue
+        if event.get("diagnosticHarness") and not event.get("productionDiscovery"):
+            continue
+        if event.get("supersededBy"):
+            continue
         if (event.get("event_type") or "") in CALENDAR_EVENT_TYPES:
             continue  # calendar context is not a candidate readiness spike
-        key = event.get("event_id") or f"{event.get('event_type')}|{event.get('excerpt','')[:80]}"
+        # Deduplicate by stable claim fingerprint so merged duplicates cannot stack.
+        from ..events.integrity import claim_fingerprint
+
+        key = event.get("claimFingerprint") or claim_fingerprint(event)
         if key in seen:
             continue
         seen.add(key)

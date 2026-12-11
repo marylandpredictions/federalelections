@@ -137,8 +137,12 @@ def upsert_events(events: list[dict[str, Any]]) -> dict[str, Any]:
         "updated": updated,
     }
     index_path().write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
-    # Rebuild public verified feed from canonical store only.
-    verified = buckets.get("verified") or []
+    # Rebuild public verified feed from canonical store only (exclude diagnostic harness).
+    verified = [
+        e
+        for e in (buckets.get("verified") or [])
+        if not e.get("diagnosticHarness") and not e.get("supersededBy")
+    ]
     verified.sort(key=lambda e: str(e.get("event_date") or e.get("publication_date") or ""), reverse=True)
     events_dir = pef_config.DATA_DIR / "events"
     events_dir.mkdir(parents=True, exist_ok=True)

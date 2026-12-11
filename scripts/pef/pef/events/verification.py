@@ -103,7 +103,21 @@ def classify_extraction(event: dict[str, Any]) -> str:
             return VERIFIED
         return PROVISIONAL
 
+    # Claim types that require claim-specific promote_with_evidence — never auto-verify
+    # from generic high-confidence + full_text NLP classification alone.
+    needs_claim_gate = event_type in {
+        "decision_not_to_run",
+        "expression_of_interest",
+        "decision_deadline",
+        "exploratory_committee",
+        "campaign_staff_hire",
+        "formal_announcement",
+        "formal_presidential_announcement",
+        "endorsement",
+    }
     if confidence == "high" and has_url and not event.get("speculation"):
+        if needs_claim_gate:
+            return PROVISIONAL
         return VERIFIED if evidence_level in {"full_text", "official_record"} else PROVISIONAL
     if confidence == "medium" and has_url:
         return PROVISIONAL

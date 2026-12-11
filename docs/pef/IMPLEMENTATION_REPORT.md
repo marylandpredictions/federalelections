@@ -82,21 +82,23 @@ Full precision/recall table on a large labeled corpus was not completed this pas
 
 ## 9–11. Verified developments
 
-**Genuinely verified contemporary development: Whitmer 2028 decline.**
+**Genuinely verified contemporary development: Whitmer 2028 decline (integrity-merged).**
 
-Canonical store after correction: **3 verified** claim rows (same underlying decline; multiple excerpts/URLs), **267 rejected**, provisional/speculative retained with audit history.
+Canonical store after integrity cleanup (353 JSONL records): **1 public verified** production claim, **269 rejected** (includes 2 superseded Whitmer duplicates), **63 provisional**, **20 speculative**.
 
 | Claim | Candidate | Path |
 | --- | --- | --- |
-| “I am not running for president in 2028.” | Gretchen Whitmer | Diagnostic URL process **and** pending-recovery → research/verification |
+| “I am not running for president in 2028,” said Whitmer. | Gretchen Whitmer (`evt_8ee29f4a8b460a68`) | Autonomous RSS discovery kept; diagnostic harness rows superseded |
 
 **Autonomous vs diagnostic (honest split):**
 
-- **Diagnostic harness** (`pef process-article`) fetched the ABC/AP URL and extracted/stored decline claims.  
-- **Autonomous path:** recovered previously-seen-but-unprocessed feed URLs into `feed-pending`, reopened live tasks, research retrieved articles, verification promoted ≥1 decline claim without special-casing Whitmer in code.  
+- **Diagnostic harness** (`pef process-article`) produced two decline rows (one with the attributable quote, one headline-only). These remain in the archive as `rejected` / `supersededBy` the production claim and are excluded from public verified feeds and feature stacking.  
+- **Autonomous path:** RSS ingestion independently recovered the same ABC/AP URL; that row is the kept production claim (`productionDiscovery=true`, `diagnosticHarness=false`).  
 - Politico advisers article: retained as non-launch evidence (not verified as announcement).
 
 False exploratory HotAir row briefly verified then **force-corrected to rejected** after tightening exploratory rules.
+
+**Integrity controls added:** conflict-marker scan, PEF JSON/JSONL validation, `verification_status`↔`verification_bucket` alignment, claim-fingerprint feature dedupe, claim-gated `classify_extraction` (high-confidence NLP alone cannot auto-verify declines/interest/staff/etc.), `pef prepublish-check` in the forecast workflow.
 
 ---
 
@@ -126,17 +128,16 @@ Bounded note: FEA local announcement/polling corpora remain the durable historic
 - 304 handling, registry migration, publisher isolation, live refresh, checkpoint safety  
 - Senate≠presidential, poll≠primary date, Whitmer verifies, Media Cloud off, verified sticky  
 
-Focused run: **25 OK**; with research optimization: **37 OK**.
+Full `tests/pef` suite after integrity cleanup: **85 OK**. Offline forecast regenerated with Whitmer `decline_signal=0.8` (`pNext` ≈ 0.014 vs baseline ≈ 0.051).
 
 ---
 
 ## 18. Remaining production blockers
 
-1. GitHub Actions will only benefit after these code+data fixes are deployed (especially pending recovery + live refresh).  
+1. GitHub Actions will only benefit after these code+data fixes are deployed (especially pending recovery + live refresh + prepublish-check).  
 2. Some official hosts return 403 to automation (RNC, some SOS/gov pages) — respected, not bypassed.  
 3. Historical backfill still lacks a reliable free archive index.  
-4. Duplicate verified claim rows for the same Whitmer statement should be provenance-merged in a follow-up.  
-5. Public probabilities still must not invent coefficients from new verified rows; preliminary forecast retained.
+4. Public probabilities remain limited-coverage / experimental until broader verified contemporary evidence accumulates.
 
 ---
 

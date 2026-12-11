@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-11T02:43:56Z",
-  "forecastId": "3f44f78d-6428-46ed-8539-19313484386a",
+  "updatedAt": "2026-12-11T03:02:30Z",
+  "forecastId": "ae36d87d-ea39-4215-92f7-7fd2d2af9723",
   "modelVersion": "pef-hazard-v2.0",
-  "forecastStatus": "historical_baseline_with_priors",
+  "forecastStatus": "experimental_dynamic_forecast",
   "candidateCount": 16,
   "backfill": {
     "startedAt": "2026-12-10T23:02:56Z",
-    "updatedAt": "2026-12-11T02:43:46Z",
+    "updatedAt": "2026-12-11T03:02:13Z",
     "completedAt": "2026-12-10T23:02:56Z",
     "status": "partial",
     "completedSteps": [
@@ -69,7 +69,7 @@
         "fec_election_dates": {
           "ok": true,
           "error": null,
-          "updatedAt": "2026-12-11T02:43:42Z"
+          "updatedAt": "2026-12-11T01:23:32Z"
         }
       }
     },
@@ -79,42 +79,44 @@
       "candidateCount": 16,
       "timelines": 16,
       "partialTimelines": 16,
-      "tasksAttempted": 25,
-      "tasksCompleted": 1,
-      "articlesRetrieved": 0,
-      "cachedArticlesReused": 0,
-      "eventsExtracted": 0,
-      "rateLimitedSkips": 0,
+      "tasksAttempted": 15,
+      "tasksCompleted": 14,
+      "articlesRetrieved": 1,
+      "cachedArticlesReused": 5,
+      "eventsExtracted": 6,
+      "rateLimitedSkips": 1,
       "queue": {
-        "tasksComplete": 26,
-        "tasksPending": 243,
-        "articlesRetrieved": 0,
-        "articlesCachedReused": 0,
-        "verifiedEvents": 0,
-        "rejectedExtractions": 0,
-        "tasksRunning": 0
+        "tasksComplete": 14,
+        "tasksPending": 254,
+        "tasksRunning": 0,
+        "byStatus": {
+          "complete": 14,
+          "rate_limited": 5,
+          "pending": 248,
+          "failed": 1
+        }
       },
       "budget": {
         "label": "pef",
-        "elapsedSeconds": 2.5,
-        "remainingTotalSeconds": 2517.5,
-        "remainingResearchSeconds": 1677.5,
+        "elapsedSeconds": 1.4,
+        "remainingTotalSeconds": 598.6,
+        "remainingResearchSeconds": 298.6,
         "researchExhausted": false,
-        "totalSeconds": 2520.0,
-        "researchSeconds": 1680.0
+        "totalSeconds": 600,
+        "researchSeconds": 300
       },
-      "coverageNote": "All currently available research sources are rate-limited or disabled; pending tasks preserved for later",
+      "coverageNote": "Daily news checks completed or had no new items. Historical research remains blocked by unavailable archive sources (GDELT/Media Cloud).",
       "irrelevantArticles": 0,
       "duplicateArticles": 0,
       "rssTasks": 6,
-      "officialTasks": 19,
+      "officialTasks": 8,
       "mediacloudEnabled": false,
-      "stopReason": "all_available_sources_rate_limited_or_disabled",
-      "verificationExamined": 50,
+      "stopReason": "live_monitoring_complete_archive_sources_unavailable",
+      "verificationExamined": 1,
       "verificationPromoted": 0,
       "verificationRejected": 0,
       "coverage": {
-        "taskCount": 269,
+        "taskCount": 268,
         "retiredArchiveCount": 22,
         "bySource": {
           "mediacloud": {
@@ -130,47 +132,47 @@
             "other": 0
           },
           "rss": {
-            "pending": 0,
-            "complete": 7,
+            "pending": 4,
+            "complete": 3,
             "rate_limited": 0,
-            "other": 1
+            "other": 0
           },
           "official": {
-            "pending": 0,
-            "complete": 8,
+            "pending": 11,
+            "complete": 0,
             "rate_limited": 0,
-            "other": 4
+            "other": 1
           }
         },
         "byPartyProxy": {
-          "D": 2,
-          "R": 2,
-          "O": 2,
-          "ALL": 28
+          "D": 1,
+          "R": 1,
+          "O": 1,
+          "ALL": 18
         },
         "migration": {
           "retiredSuperseded": 0,
           "retiredArchiveCount": 22,
-          "updatedAt": "2026-12-11T02:43:44Z"
+          "updatedAt": "2026-12-11T02:51:57Z"
         }
       },
       "sourceHealth": {
         "updatedAt": null,
-        "enabled": 22,
-        "ok": 15,
-        "cooling": 5,
+        "enabled": 16,
+        "ok": 0,
+        "cooling": 0,
         "error": 0,
-        "neverContacted": 3,
+        "neverContacted": 19,
         "sources": [
           {
             "id": "npr-politics",
             "publisher": "NPR",
             "method": "rss",
             "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:33:59Z",
+            "status": "never_contacted",
+            "lastSuccessAt": null,
             "lastError": null,
-            "relevantArticles": 8,
+            "relevantArticles": 0,
             "verifiedDevelopments": 0
           },
           {
@@ -178,10 +180,10 @@
             "publisher": "PBS NewsHour",
             "method": "rss",
             "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:33:57Z",
+            "status": "never_contacted",
+            "lastSuccessAt": null,
             "lastError": null,
-            "relevantArticles": 8,
+            "relevantArticles": 0,
             "verifiedDevelopments": 0
           },
           {
@@ -189,10 +191,10 @@
             "publisher": "The Hill",
             "method": "rss",
             "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:33:58Z",
+            "status": "never_contacted",
+            "lastSuccessAt": null,
             "lastError": null,
-            "relevantArticles": 8,
+            "relevantArticles": 0,
             "verifiedDevelopments": 0
           },
           {
@@ -200,10 +202,10 @@
             "publisher": "Politico",
             "method": "rss",
             "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:33:58Z",
+            "status": "never_contacted",
+            "lastSuccessAt": null,
             "lastError": null,
-            "relevantArticles": 8,
+            "relevantArticles": 0,
             "verifiedDevelopments": 0
           },
           {
@@ -211,8 +213,8 @@
             "publisher": "Federal Election Commission",
             "method": "page_monitor",
             "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:43:45Z",
+            "status": "never_contacted",
+            "lastSuccessAt": null,
             "lastError": null,
             "relevantArticles": 0,
             "verifiedDevelopments": 0
@@ -221,10 +223,10 @@
             "id": "whitehouse-briefing",
             "publisher": "White House",
             "method": "rss",
-            "enabled": true,
-            "status": "cooling",
+            "enabled": false,
+            "status": "never_contacted",
             "lastSuccessAt": null,
-            "lastError": "HTTP 404: Not Found",
+            "lastError": null,
             "relevantArticles": 0,
             "verifiedDevelopments": 0
           },
@@ -232,9 +234,9 @@
             "id": "ballotpedia-elections",
             "publisher": "Ballotpedia",
             "method": "rss",
-            "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:33:58Z",
+            "enabled": false,
+            "status": "never_contacted",
+            "lastSuccessAt": null,
             "lastError": null,
             "relevantArticles": 0,
             "verifiedDevelopments": 0
@@ -277,10 +279,10 @@
             "publisher": "Democratic National Committee",
             "method": "page_monitor",
             "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:01Z",
+            "status": "never_contacted",
+            "lastSuccessAt": null,
             "lastError": null,
-            "relevantArticles": 3,
+            "relevantArticles": 0,
             "verifiedDevelopments": 0
           },
           {
@@ -288,9 +290,9 @@
             "publisher": "Republican National Committee",
             "method": "page_monitor",
             "enabled": true,
-            "status": "cooling",
+            "status": "never_contacted",
             "lastSuccessAt": null,
-            "lastError": "HTTP Error 403: Forbidden",
+            "lastError": null,
             "relevantArticles": 0,
             "verifiedDevelopments": 0
           },
@@ -299,8 +301,8 @@
             "publisher": "FEC election dates",
             "method": "page_monitor",
             "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:01Z",
+            "status": "never_contacted",
+            "lastSuccessAt": null,
             "lastError": null,
             "relevantArticles": 0,
             "verifiedDevelopments": 0
@@ -310,8 +312,8 @@
             "publisher": "FEC dates and deadlines",
             "method": "page_monitor",
             "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:01Z",
+            "status": "never_contacted",
+            "lastSuccessAt": null,
             "lastError": null,
             "relevantArticles": 0,
             "verifiedDevelopments": 0
@@ -321,10 +323,10 @@
             "publisher": "The Green Papers",
             "method": "page_monitor",
             "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:00Z",
+            "status": "never_contacted",
+            "lastSuccessAt": null,
             "lastError": null,
-            "relevantArticles": 3,
+            "relevantArticles": 0,
             "verifiedDevelopments": 0
           },
           {
@@ -332,9 +334,9 @@
             "publisher": "Iowa Secretary of State",
             "method": "page_monitor",
             "enabled": true,
-            "status": "cooling",
+            "status": "never_contacted",
             "lastSuccessAt": null,
-            "lastError": "HTTP Error 403: Forbidden",
+            "lastError": null,
             "relevantArticles": 0,
             "verifiedDevelopments": 0
           },
@@ -343,9 +345,9 @@
             "publisher": "New Hampshire Secretary of State",
             "method": "page_monitor",
             "enabled": true,
-            "status": "cooling",
+            "status": "never_contacted",
             "lastSuccessAt": null,
-            "lastError": "HTTP Error 403: Forbidden",
+            "lastError": null,
             "relevantArticles": 0,
             "verifiedDevelopments": 0
           },
@@ -354,10 +356,10 @@
             "publisher": "ABC News",
             "method": "rss",
             "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:33:47Z",
+            "status": "never_contacted",
+            "lastSuccessAt": null,
             "lastError": null,
-            "relevantArticles": 8,
+            "relevantArticles": 0,
             "verifiedDevelopments": 0
           },
           {
@@ -365,63 +367,50 @@
             "publisher": "CBS News",
             "method": "rss",
             "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:33:48Z",
-            "lastError": null,
-            "relevantArticles": 30,
-            "verifiedDevelopments": 0
-          },
-          {
-            "id": "ca-gov-newsom",
-            "publisher": "Office of the Governor of California",
-            "method": "page_monitor",
-            "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:02Z",
-            "lastError": null,
-            "relevantArticles": 0,
-            "verifiedDevelopments": 0
-          },
-          {
-            "id": "pa-gov-shapiro",
-            "publisher": "Office of the Governor of Pennsylvania",
-            "method": "page_monitor",
-            "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:00Z",
-            "lastError": null,
-            "relevantArticles": 0,
-            "verifiedDevelopments": 0
-          },
-          {
-            "id": "mi-gov-whitmer",
-            "publisher": "Office of Governor Gretchen Whitmer",
-            "method": "page_monitor",
-            "enabled": true,
-            "status": "cooling",
+            "status": "never_contacted",
             "lastSuccessAt": null,
-            "lastError": "HTTP Error 403: Forbidden",
-            "relevantArticles": 0,
-            "verifiedDevelopments": 0
-          },
-          {
-            "id": "whitehouse-vance",
-            "publisher": "Vice President JD Vance",
-            "method": "page_monitor",
-            "enabled": true,
-            "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:02Z",
             "lastError": null,
-            "relevantArticles": 1,
+            "relevantArticles": 0,
             "verifiedDevelopments": 0
           }
         ]
+      },
+      "tasksSkipped": 0,
+      "httpRequests": 0,
+      "httpNotModified": 0,
+      "httpFailures": 0,
+      "newArticlesDiscovered": 0,
+      "quotaLedger": {
+        "mediacloud": {
+          "attempted": 0,
+          "succeeded": 0,
+          "failed": 0,
+          "runAttempted": 0
+        },
+        "gdelt": {
+          "attempted": 0,
+          "succeeded": 0,
+          "failed": 0,
+          "runAttempted": 0
+        },
+        "rss": {
+          "attempted": 10,
+          "succeeded": 10,
+          "failed": 0,
+          "runAttempted": 3
+        },
+        "official": {
+          "attempted": 13,
+          "succeeded": 7,
+          "failed": 6,
+          "runAttempted": 0
+        }
       }
     }
   },
-  "lastForecastAttemptedAt": "2026-12-11T02:43:56Z",
-  "lastForecastSuccessfulAt": "2026-12-11T02:43:56Z",
-  "nlpRuleVersion": "pef-nlp-rules-v6",
+  "lastForecastAttemptedAt": "2026-12-11T03:02:30Z",
+  "lastForecastSuccessfulAt": "2026-12-11T03:02:30Z",
+  "nlpRuleVersion": "pef-nlp-rules-v7",
   "health": "limited_historical_coverage",
   "computeHost": "github-actions-or-local",
   "announcementSequence": 1,
@@ -439,8 +428,8 @@
     "performanceEvaluation": "healthy"
   },
   "researchQueue": {
-    "tasksComplete": 26,
-    "tasksPending": 243,
+    "tasksComplete": 14,
+    "tasksPending": 254,
     "articlesRetrieved": 0,
     "articlesCachedReused": 0,
     "verifiedEvents": 0,
