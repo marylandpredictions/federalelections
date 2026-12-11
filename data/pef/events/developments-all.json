@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T22:38:38Z",
+  "updatedAt": "2026-12-11T23:05:55Z",
   "buckets": {
     "verified": 1,
     "provisional": 63,
@@ -39,7 +39,7 @@
         "evidence_level": "full_text",
         "verification_bucket": "verified",
         "createdAt": "2026-12-11T02:52:10Z",
-        "updatedAt": "2026-12-11T22:38:30Z",
+        "updatedAt": "2026-12-11T23:05:52Z",
         "revisionHistory": [
           {
             "at": "2026-12-11T02:59:01Z",
@@ -55,6 +55,12 @@
           },
           {
             "at": "2026-12-11T22:38:30Z",
+            "field": "verification_status",
+            "from": "verified",
+            "to": "needs_review"
+          },
+          {
+            "at": "2026-12-11T23:05:52Z",
             "field": "verification_status",
             "from": "verified",
             "to": "needs_review"
@@ -2416,13 +2422,15 @@
         "evidence_level": "full_text",
         "verification_bucket": "provisional",
         "createdAt": "2026-12-11T02:52:20Z",
-        "updatedAt": "2026-12-11T02:59:01Z",
+        "updatedAt": "2026-12-11T23:05:52Z",
         "revisionHistory": [],
         "supporting_sources": [
           "https://www.pbs.org/newshour/politics/aoc-isnt-running-for-president-which-other-bernie-sanders-loyalists-are-stepping-into-the-void"
         ],
         "reassessedAt": "insufficient_attributable_evidence",
-        "claimFingerprint": "claim_6c0941d24da8e3a3"
+        "claimFingerprint": "claim_6c0941d24da8e3a3",
+        "candidateId": "alexandria-ocasio-cortez",
+        "candidateName": "Alexandria Ocasio-Cortez"
       },
       {
         "event_id": "evt_8511e09b33386894",
@@ -16791,13 +16799,19 @@
         "verification_note": "classified",
         "diagnosticHarness": true,
         "createdAt": "2026-12-11T02:51:49Z",
-        "updatedAt": "2026-12-11T22:38:30Z",
+        "updatedAt": "2026-12-11T23:05:52Z",
         "revisionHistory": [
           {
             "at": "2026-12-11T02:59:01Z",
             "field": "verification_status",
             "from": "needs_review",
             "to": "rejected"
+          },
+          {
+            "at": "2026-12-11T23:05:52Z",
+            "field": "verification_status",
+            "from": "rejected",
+            "to": "needs_review"
           }
         ],
         "verificationLocked": true,
@@ -16807,7 +16821,9 @@
         "claimFingerprint": "claim_d3372d17d9827ab6",
         "supporting_sources": [
           "https://abcnews.com/US/wireStory/gretchen-whitmer-shuts-door-presidential-bid-explains-started-138808197"
-        ]
+        ],
+        "candidateId": "gretchen-whitmer",
+        "candidateName": "Gretchen Whitmer"
       },
       {
         "event_id": "evt_19c9ec013785ec2a",
@@ -16885,7 +16901,7 @@
         "evidence_level": "full_text",
         "verification_bucket": "rejected",
         "createdAt": "2026-12-11T02:52:20Z",
-        "updatedAt": "2026-12-11T02:59:01Z",
+        "updatedAt": "2026-12-11T23:05:52Z",
         "revisionHistory": [
           {
             "at": "2026-12-11T02:53:00Z",
@@ -16901,7 +16917,8 @@
         "quarantined": true,
         "rejection_reason": "no_presidential_context",
         "reassessedAt": "no_presidential_cycle_context_in_excerpt",
-        "claimFingerprint": "claim_1af3e96e06fd23c3"
+        "claimFingerprint": "claim_1af3e96e06fd23c3",
+        "verification_note": "no_presidential_cycle_context_in_excerpt"
       },
       {
         "event_id": "evt_67e194d59b10d75b",
@@ -16931,7 +16948,7 @@
         "evidence_level": "full_text",
         "verification_bucket": "rejected",
         "createdAt": "2026-12-11T02:52:20Z",
-        "updatedAt": "2026-12-11T02:59:01Z",
+        "updatedAt": "2026-12-11T23:05:52Z",
         "revisionHistory": [
           {
             "at": "2026-12-11T02:53:00Z",
@@ -16947,7 +16964,8 @@
         "quarantined": true,
         "rejection_reason": "no_presidential_context",
         "reassessedAt": "no_presidential_cycle_context_in_excerpt",
-        "claimFingerprint": "claim_c5896f781b490563"
+        "claimFingerprint": "claim_c5896f781b490563",
+        "verification_note": "no_presidential_cycle_context_in_excerpt"
       }
     ]
   }
