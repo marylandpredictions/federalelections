@@ -337,10 +337,30 @@ def load_registry() -> dict[str, Any]:
             existing = payload.get("sources") or {}
             for sid, meta in base["sources"].items():
                 if sid in existing:
-                    merged = {**meta, **existing[sid]}
-                    # Keep catalog URL/method authoritative.
-                    for key in ("url", "method", "publisher", "category", "reliability", "historical"):
-                        merged[key] = meta.get(key)
+                    prior = existing[sid]
+                    merged = {**meta, **prior}
+                    # Catalog URL/method/publisher fields remain authoritative.
+                    for key in (
+                        "url",
+                        "method",
+                        "publisher",
+                        "category",
+                        "reliability",
+                        "historical",
+                        "enabledDefault",
+                        "infoCategories",
+                        "parties",
+                        "optional",
+                    ):
+                        if key in meta:
+                            merged[key] = meta.get(key)
+                    # Enabled: catalog enabledDefault wins unless an explicit operator override.
+                    if prior.get("operatorOverride") is True:
+                        merged["enabled"] = bool(prior.get("enabled", meta.get("enabledDefault", True)))
+                        merged["operatorOverride"] = True
+                    else:
+                        merged["enabled"] = bool(meta.get("enabledDefault", True))
+                        merged.pop("operatorOverride", None)
                     base["sources"][sid] = merged
                 else:
                     base["sources"][sid] = meta

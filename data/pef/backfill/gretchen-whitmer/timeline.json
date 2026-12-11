@@ -4,15 +4,90 @@
   "status": "awaiting_source_availability",
   "backfillStart": "2024-11-06",
   "completedAt": "2026-12-10T23:02:56Z",
-  "eventCount": 0,
-  "events": [],
+  "eventCount": 2,
+  "events": [
+    {
+      "event_id": "evt_d2a67930a2a51b26",
+      "candidate_id": "gretchen-whitmer",
+      "candidate_name": "Gretchen Whitmer",
+      "event_type": "decision_not_to_run",
+      "event_date": null,
+      "event_date_range": null,
+      "publication_date": "2026-12-10",
+      "source_url": "https://abcnews.com/US/wireStory/gretchen-whitmer-shuts-door-presidential-bid-explains-started-138808197",
+      "excerpt": "Gretchen Whitmer shuts the door on presidential bid Gretchen Whitmer shuts the door on presidential bid - ABC News Gretchen Whitmer shuts the door on presidential bid Michigan Gov.",
+      "rule_id": "decline-v1",
+      "verification_status": "needs_review",
+      "reliability": "rule",
+      "confidence_category": "high",
+      "speculative": false,
+      "supersedes": false,
+      "nlp_rule_version": "pef-nlp-rules-v7",
+      "extras": {
+        "source": "diagnostic",
+        "negated": false,
+        "historical": false,
+        "calendar_status": "unknown",
+        "party_hint": null,
+        "layer": "candidate"
+      },
+      "evidence_level": "full_text",
+      "verification_bucket": "verified",
+      "verification_note": "classified",
+      "diagnosticHarness": true,
+      "createdAt": "2026-12-11T02:51:49Z",
+      "updatedAt": "2026-12-11T02:53:03Z",
+      "revisionHistory": [],
+      "candidateId": "gretchen-whitmer",
+      "candidateName": "Gretchen Whitmer",
+      "supporting_sources": [
+        "https://abcnews.com/US/wireStory/gretchen-whitmer-shuts-door-presidential-bid-explains-started-138808197"
+      ]
+    },
+    {
+      "event_id": "evt_8ee29f4a8b460a68",
+      "candidate_id": "gretchen-whitmer",
+      "candidate_name": "Gretchen Whitmer",
+      "event_type": "decision_not_to_run",
+      "event_date": null,
+      "event_date_range": null,
+      "publication_date": "2026-12-10",
+      "source_url": "https://abcnews.com/US/wireStory/gretchen-whitmer-shuts-door-presidential-bid-explains-started-138808197",
+      "excerpt": "Gretchen Whitmer shuts the door on presidential bid and explains how she started working with Trump Gretchen Whitmer shuts the door on presidential bid - ABC News Gretchen Whitmer shuts the door on presidential bid Michigan Gov.",
+      "rule_id": "decline-v1",
+      "verification_status": "needs_review",
+      "reliability": "rule",
+      "confidence_category": "high",
+      "speculative": false,
+      "supersedes": false,
+      "nlp_rule_version": "pef-nlp-rules-v7",
+      "extras": {
+        "source": "rss",
+        "negated": false,
+        "historical": false,
+        "calendar_status": "unknown",
+        "party_hint": null,
+        "layer": "candidate"
+      },
+      "evidence_level": "full_text",
+      "verification_bucket": "verified",
+      "createdAt": "2026-12-11T02:52:10Z",
+      "updatedAt": "2026-12-11T02:53:03Z",
+      "revisionHistory": [],
+      "supporting_sources": [
+        "https://abcnews.com/US/wireStory/gretchen-whitmer-shuts-door-presidential-bid-explains-started-138808197"
+      ],
+      "candidateId": "gretchen-whitmer",
+      "candidateName": "Gretchen Whitmer"
+    }
+  ],
   "features": {
-    "coverage_score": 0.25,
+    "coverage_score": 0.44999999999999996,
     "interest_signal": 0.05,
     "staff_signal": 0.0,
     "polling_signal": 0.4,
     "exploratory_signal": 0.0,
-    "decline_signal": 0.0,
+    "decline_signal": 1.0,
     "deadline_proximity": 0.0,
     "decision_window_date": null
   },
@@ -24,6 +99,6 @@
   ],
   "note": "Timeline is a derived view of the canonical event store. Features use verified events only.",
   "party": "D",
-  "updatedAt": "2026-12-11T02:43:46Z",
-  "nlpRuleVersion": "pef-nlp-rules-v6"
+  "updatedAt": "2026-12-11T02:53:03Z",
+  "nlpRuleVersion": "pef-nlp-rules-v7"
 }

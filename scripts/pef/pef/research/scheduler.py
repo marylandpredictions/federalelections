@@ -26,6 +26,12 @@ PRIORITY = {
     "national_historical": 70,
 }
 
+# Live monitoring refresh intervals (seconds). Historical tasks stay permanently complete.
+LIVE_REFRESH_SECONDS = {
+    "rss": 3 * 3600,
+    "official": 6 * 3600,
+}
+
 
 def _owner_key(task: dict) -> str:
     return task.get("candidateId") or task.get("party") or task.get("layer") or task.get("source") or "national"
@@ -100,6 +106,33 @@ def migrate_legacy_queue(queue: dict[str, Any]) -> dict[str, Any]:
     return {"retired": retired, "archived": len(archived)}
 
 
+def _refresh_live_tasks(queue: dict[str, Any]) -> int:
+    """Re-open completed live monitoring tasks when their refresh interval elapses."""
+    now = datetime.now(timezone.utc)
+    refreshed = 0
+    for task in (queue.get("tasks") or {}).values():
+        if task.get("layer") not in {"rss", "official"}:
+            continue
+        if task.get("status") != "complete":
+            continue
+        src = task.get("source") or ""
+        interval = LIVE_REFRESH_SECONDS.get(src, 6 * 3600)
+        updated = task.get("updatedAt") or task.get("completedAt")
+        if not updated:
+            continue
+        try:
+            done_at = datetime.fromisoformat(str(updated).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if (now - done_at).total_seconds() < interval:
+            continue
+        task["status"] = "pending"
+        task["liveRefresh"] = True
+        task["updatedAt"] = now.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        refreshed += 1
+    return refreshed
+
+
 def build_research_tasks(
     queue: dict[str, Any],
     *,
@@ -113,11 +146,15 @@ def build_research_tasks(
     created = 0
     mc_on = mediacloud_enabled() if enable_mediacloud is None else bool(enable_mediacloud)
     migrate_legacy_queue(queue)
+    _refresh_live_tasks(queue)
 
     def add(task: dict[str, Any]) -> None:
         nonlocal created
         before = (queue.get("tasks") or {}).get(task["taskId"])
         if task.get("source") == "mediacloud" and not mc_on:
+            return
+        # Live tasks: if a completed same-day task exists, refresh logic handles re-open.
+        if before and before.get("status") == "complete" and task.get("layer") in {"rss", "official"}:
             return
         upsert_task(queue, task)
         if before is None and task["taskId"] in (queue.get("tasks") or {}):
@@ -317,17 +354,27 @@ def select_next_tasks(
     *,
     limit: int = 1,
     cooling_sources: set[str] | None = None,
+    cooling_publishers: set[str] | None = None,
 ) -> list[dict]:
-    """Fair selection across owners; skip cooling/disabled sources without starving others."""
+    """Fair selection across owners; skip cooling/disabled sources without starving others.
+
+    cooling_sources: provider families (gdelt, mediacloud, …)
+    cooling_publishers: individual feed/page ids (npr-politics, rnc-site, …)
+    """
     cooling_sources = set(cooling_sources or set())
+    cooling_publishers = set(cooling_publishers or set())
     if not mediacloud_enabled():
         cooling_sources.add("mediacloud")
+
+    def _publisher_id(task: dict) -> str | None:
+        return task.get("feedId") or (task.get("query") if task.get("source") in {"rss", "official"} else None)
 
     eligible = [
         t
         for t in (queue.get("tasks") or {}).values()
         if t.get("status") in {"pending", "interrupted", "failed", "rate_limited"}
         and t.get("source") not in cooling_sources
+        and (_publisher_id(t) is None or _publisher_id(t) not in cooling_publishers)
         and int(t.get("retries") or 0) < 6
     ]
     rr = queue.setdefault("roundRobin", {"ownerCursor": {}})

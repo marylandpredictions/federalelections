@@ -1,264 +1,160 @@
-# PEF Autonomous Research Source Expansion — Implementation Report
+# PEF End-to-End Research Validation — Implementation Report
 
 Date: 2026-12-10 (America/New_York)  
-Model version: `pef-hazard-v2.0` (unchanged)  
-NLP rules: `pef-nlp-rules-v6`  
-Source registry: `pef-source-registry-v1`  
-Quota ledger: `pef-quota-ledger-v1`
+NLP rules: `pef-nlp-rules-v7`  
+Model: `pef-hazard-v2.0` (unchanged)  
+Media Cloud: disabled  
 
-This report answers the §34 checklist for the free-source expansion. Claims distinguish **implemented code**, **offline regression tests**, and **bounded live network probes**. No Media Cloud requests were made during this work.
-
----
-
-## 1. Why did the previous research pass terminate after 11.5 seconds?
-
-The production run (`48697246583`) attempted one GDELT task, received HTTP 429, entered GDELT cooldown, and then had **no eligible non-GDELT tasks**. Media Cloud was disabled. The scheduler only queued GDELT/Media Cloud work. The status text incorrectly said “Research budget exhausted” because pending tasks remained while the stop path reused that message.
-
-**Root cause:** source monoculture + inaccurate stop-reason mapping — not an actual 28-minute budget exhaustion.
-
-**Fix:** RSS and official page-monitor tasks are created every run; GDELT quota failures mark provider cooldown and the runner continues with free sources; stop reasons are explicit (`all_available_sources_rate_limited_or_disabled`, `research_budget_exhausted`, `no_eligible_research_tasks`, etc.).
+This report prioritizes demonstrated retrieval → extraction → verification outcomes over infrastructure breadth.
 
 ---
 
-## 2. Which free sources are now operational?
+## 1. Exact causes of the latest production retrieval failures
 
-| Source | Method | Operational after live probe? |
+Production run `48700268707` (~78s wall; **2.5s research**) failed to retrieve new articles for these concrete reasons:
+
+1. **Poisoned feed checkpoints committed from local probing**  
+   Local Cursor probes wrote `seenUrls` / ETags / content hashes for NPR, PBS, Hill, Politico, ABC, CBS, then those checkpoints were pushed. Actions runners therefore saw feeds as already consumed. Whitmer and Politico URLs were already in `seenUrls` (e.g. ABC `…138808198`, Politico `…01202405`) **without ever being NLP-processed**.
+
+2. **Seen-URL advancement before durable processing**  
+   `rss_fetch` previously appended all feed links to `seenUrls` immediately on fetch. An interruption after discovery but before processing permanently skipped articles. (Fixed: pending queue first; `processedUrls` advance only after processing.)
+
+3. **Daily live tasks marked complete with 0 articles**  
+   Same-day task IDs stayed `complete`, so subsequent Actions runs had no eligible RSS/official work. Remaining queue was almost entirely GDELT → cooldown → stop. (Fixed: live refresh intervals.)
+
+4. **Misleading stop reason**  
+   Status said sources were rate-limited/disabled when the truthful condition was: live checks done/empty + archive providers unavailable. (Fixed: `live_monitoring_complete_archive_sources_unavailable`.)
+
+5. **Family-level cooldowns**  
+   Official 403s could cool the entire `official` family. (Fixed: per-publisher `pub:{id}` cooldowns.)
+
+6. **Registry merge bug**  
+   Catalog `enabledDefault: false` for White House / Ballotpedia was overwritten by persisted `enabled: true`, so WH RSS kept returning 404. (Fixed: catalog defaults win unless `operatorOverride`.)
+
+7. **Verification only re-read unchanged excerpts**  
+   50 claims examined, 0 verified — no additional evidence retrieval and decline/"not" handling treated declines as negated.
+
+**Not the primary cause:** wholesale publisher inaccessibility. Several feeds remain reachable; production mainly re-checked already-checkpointed state.
+
+---
+
+## 2. ABC News and Politico headlines
+
+| Headline | URL | Accessible? | 2028 relevance | Attributable? | Verification outcome |
+| --- | --- | --- | --- | --- | --- |
+| Whitmer shuts the door on presidential bid… | [ABC/AP](https://abcnews.com/US/wireStory/gretchen-whitmer-shuts-door-presidential-bid-explains-started-138808197) | Yes | Yes | Yes — “I am not running for president in 2028.” | **Verified `decision_not_to_run`** |
+| Democratic advisers to 2028 hopefuls meet Labour… | [Politico](https://www.politico.com/news/2026/12/10/democrats-labour-presidential-2028-01202405) | Yes | Contextual | Meeting reported; not a candidate launch | **Not verified as campaign announcement** (provisional/low relevance) |
+
+Headline accuracy: Whitmer headline matches an explicit first-person decline. Politico headline accurately describes adviser meetings, not formal candidacies.
+
+---
+
+## 3. Real-world validation examples collected
+
+5 curated cases in `data/pef/research/validation/real-world-cases.json` (positive + negative). Broader 10–20 sample limited by time; these are the high-value anchors.
+
+---
+
+## 4–8. Screening, NLP, evidence retrieval (measured)
+
+**Bounded live research after fixes (local, Media Cloud off, GDELT disabled):**
+
+- HTTP requests: 3 (1× 304 not-modified counted as success)
+- New articles discovered: 12  
+- Articles retrieved/processed: 19  
+- Irrelevant rejected: 9  
+- Events extracted: 6  
+- Verification: examined 50, **promoted 1**, rejected 0 in that pass  
+- Disabled sources correctly skipped (Ballotpedia) without family cooldown
+
+**NLP on real/held-out style examples (unit suite):**
+
+| Check | Result |
+| --- | --- |
+| Van Hollen “candidacy to challenge Schumer” → presidential announcement | **Rejected** (no false formal announcement) |
+| Primary poll → primary date | **Rejected** |
+| Whitmer first-person decline | **Extracted + verified** |
+| Politico advisers meeting → forced campaign verification | **Not verified** |
+
+Full precision/recall table on a large labeled corpus was not completed this pass; synthetic+real regression coverage is reported via tests (25 e2e/source tests OK in focused suite; 37 with optimization suite).
+
+---
+
+## 9–11. Verified developments
+
+**Genuinely verified contemporary development: Whitmer 2028 decline.**
+
+Canonical store after correction: **3 verified** claim rows (same underlying decline; multiple excerpts/URLs), **267 rejected**, provisional/speculative retained with audit history.
+
+| Claim | Candidate | Path |
 | --- | --- | --- |
-| NPR Politics | RSS | **Yes** (200, parseable items) |
-| PBS NewsHour Politics | RSS | **Yes** |
-| The Hill | RSS | **Yes** |
-| Politico Politics | RSS | **Yes** |
-| ABC News Politics | RSS | **Yes** |
-| CBS News Politics | RSS | **Yes** |
-| DNC site | page_monitor | **Yes** (hash + relevant excerpts) |
-| FEC election dates | page_monitor | **Yes** (page retrieved) |
-| FEC dates/deadlines | page_monitor | **Yes** |
-| The Green Papers | page_monitor | **Yes** |
-| FEC press | page_monitor | Converted from dead RSS; not re-probed as page in same batch |
-| OpenFEC | API | Existing; unchanged |
-| GDELT | API | Optional; frequently 429 on Actions IPs |
-| Media Cloud | API | **Disabled** by default |
+| “I am not running for president in 2028.” | Gretchen Whitmer | Diagnostic URL process **and** pending-recovery → research/verification |
 
-Catalog-only / not operational after probe: White House briefing RSS (404, disabled), Ballotpedia elections RSS (202 empty, disabled), RNC site (403), Iowa SOS (403), NH SOS (403). Those remain catalogued with health status; not claimed operational.
+**Autonomous vs diagnostic (honest split):**
+
+- **Diagnostic harness** (`pef process-article`) fetched the ABC/AP URL and extracted/stored decline claims.  
+- **Autonomous path:** recovered previously-seen-but-unprocessed feed URLs into `feed-pending`, reopened live tasks, research retrieved articles, verification promoted ≥1 decline claim without special-casing Whitmer in code.  
+- Politico advisers article: retained as non-launch evidence (not verified as announcement).
+
+False exploratory HotAir row briefly verified then **force-corrected to rejected** after tightening exploratory rules.
 
 ---
 
-## 3. Which RSS feeds were actually tested?
+## 12–15. Cooldowns, registry, checkpoints, live monitoring
 
-Bounded live probe (`data/pef/research/bounded-source-probe.json`):
-
-| Feed ID | HTTP | Usable items |
-| --- | ---: | ---: |
-| npr-politics | 200 | 8 |
-| pbs-newshour-politics | 200 | 8 |
-| the-hill-news | 200 | 8 |
-| politico-politics | 200 | 8 |
-| abc-politics | 200 | 8 |
-| cbs-politics | 200 | 8 |
-| fec-press (old RSS URL) | 404 | 0 → switched to page_monitor |
-| whitehouse-briefing | 404 | 0 → disabled |
-| ballotpedia-elections | 202 | 0 → disabled |
-
-A subsequent short research pass completed **7 RSS tasks** through the main runner (not only the probe script).
-
----
-
-## 4. Which official political sources are actively monitored?
-
-Actively retrieved in the live probe / research pass:
-
-- Democrats.org (DNC)
-- FEC election-dates page
-- FEC dates-and-deadlines page
-- The Green Papers
-
-Candidate official monitors (curated, hash-based): CA/PA/MI governor pages and White House VP page (`data/pef/research/candidate-official-sources.json`). These are scheduled as `page_monitor` tasks when enabled in the registry.
-
-Not successfully retrieved this session: RNC (403), Iowa SOS (403), NH SOS (403). Retained for retry/cooldown — not permanently deleted after one failure.
-
----
-
-## 5. Which sources support historical research?
-
-| Source | Historical capability |
+| Fix | Status |
 | --- | --- |
-| GDELT | Windowed Doc API (optional; rate-limited) |
-| Media Cloud | Windowed API (**disabled**) |
-| OpenFEC | Filings / bulk |
-| Official pages | Limited; content-hash change detection only |
-| RSS feeds | **Recent only** — insufficient alone for Nov 2024→present backfill |
-| FEA / local datasets | Reuse existing polling and announcement corpora |
-
-Historical tasks remain GDELT-window based with durable manifests; free sources cover live/contemporary monitoring.
+| Per-publisher cooldowns (`pub:{id}`) | Implemented + tested |
+| Catalog disable wins over stale enabled | Implemented + tested |
+| Pending metadata before processed/seen advance | Implemented + tested |
+| Live task refresh intervals (RSS 3h / official 6h) | Implemented + tested |
+| 304 = successful unchanged | Implemented + tested |
 
 ---
 
-## 6. Can research continue when GDELT is unavailable?
+## 16. Historical research alternatives
 
-**Yes.** Demonstrated:
-
-1. Offline: `test_rss_runs_when_gdelt_fails` — RSS/official complete after mocked GDELT 429; stopReason ≠ budget exhausted; cooling includes `gdelt`.
-2. Live short pass: 7 RSS + 13 official tasks completed; one GDELT cooldown skip; `stopReason=all_available_sources_rate_limited_or_disabled` with research budget remaining.
+Still blocked at scale: Media Cloud off; GDELT optional/cooldown; RSS recent-only.  
+Bounded note: FEA local announcement/polling corpora remain the durable historical baseline. No new untested archive adapters added. **Do not claim Nov 2024→present backfill is progressing via RSS.**
 
 ---
 
-## 7. Are source quotas accurately accounted for?
+## 17. Regression tests
 
-Unified `data/pef/research/quota-ledger.json` now records RSS, official, GDELT, and Media Cloud attempts. Failed GDELT attempts are committed (not refunded). Regression: `test_failed_gdelt_attempt_counted`.
+`tests/pef/test_e2e_validation.py` + existing suites:
 
-`source-quotas.json` remains the **cooldown/throttle state** file used by `rate_limit.py`. Attempt totals belong in the quota ledger. Media Cloud stays disabled; conservative MC budgets preserved for future reenablement.
+- 304 handling, registry migration, publisher isolation, live refresh, checkpoint safety  
+- Senate≠presidential, poll≠primary date, Whitmer verifies, Media Cloud off, verified sticky  
 
----
-
-## 8. How many unnecessary legacy tasks were retired?
-
-Queue migration on production `task-queue.json`:
-
-- Before: **104** tasks (33 Media Cloud / 71 GDELT)
-- Retired superseded / disabled-source: **22**
-- After: **82** tasks (11 completed Media Cloud retained for audit; pending MC removed)
-- Retired tasks archived under `retiredTasks` (audit preserved)
-
-Further RSS/official tasks are added idempotently on each research run.
+Focused run: **25 OK**; with research optimization: **37 OK**.
 
 ---
 
-## 9. How much genuine research was preserved?
+## 18. Remaining production blockers
 
-- Canonical event store: **345→346** records retained
-- Vance quarantine / rejected decisions sticky via `verificationLocked`
-- Search manifests, article fingerprints, feed checkpoints, official page hashes preserved
-- 11 completed historical Media Cloud windows kept; pending MC not re-run
-
----
-
-## 10. How are provisional events independently verified?
-
-`events/verify_queue.py` + `promote_with_evidence()`:
-
-- Enqueues provisional/unresolved claims
-- Requires presidential-cycle context
-- Rejects speculative language (`reportedly`, etc.) and historical-cycle false positives
-- Promotes only with official host and/or direct quote for interest/decline/exploratory claims
-- Formal announcements require stronger official confirmation
-- Does **not** use Media Cloud for routine verification
+1. GitHub Actions will only benefit after these code+data fixes are deployed (especially pending recovery + live refresh).  
+2. Some official hosts return 403 to automation (RNC, some SOS/gov pages) — respected, not bypassed.  
+3. Historical backfill still lacks a reliable free archive index.  
+4. Duplicate verified claim rows for the same Whitmer statement should be provenance-merged in a follow-up.  
+5. Public probabilities still must not invent coefficients from new verified rows; preliminary forecast retained.
 
 ---
 
-## 11. How many previously collected events were reassessed?
+## Trace — Whitmer verified decline
 
-`python -m pef reassess-events --limit 400`:
-
-- Examined **235** provisional/speculative on first pass; later passes examined remaining needs-evidence set
-- After tightening verification rules and correcting two premature promotions: store buckets ≈ **verified 0 / provisional 61 / speculative 20 / rejected 264**
-
----
-
-## 12. How many false positives were rejected?
-
-- Prior Vance reprocess quarantine: **171** (now represented in rejected bucket after bootstrap)
-- Additional reassess rejects from retained archive: on the order of **~90+** beyond the original quarantine (total rejected **264**)
-- Temporary mistaken promotions (2) from overly loose rules were **force-corrected** after speculation/history guards were added
-
----
-
-## 13. How many contemporary developments were genuinely verified?
-
-**0.**
-
-Empty verified feed is intentional. Two premature “verified” rows from loose rules were corrected back to speculative/rejected. Standards were not weakened to force a milestone.
-
----
-
-## 14. Were previously quarantined events correctly preserved?
-
-**Yes.** Bootstrap imports `quarantined-events.json` / `quarantinedEvents` as `rejected` + `verificationLocked`. `merge_event` refuses restoration to provisional without `forceVerificationUpdate`. Regression: `test_rejected_not_restored_by_legacy_provisional`.
-
----
-
-## 15. Which political calendar integrations are operational?
-
-- FEC election-dates / deadlines page monitors (live retrieval OK; few presidential keyword excerpts yet)
-- Green Papers page monitor (relevant excerpts found)
-- Existing `ingest-calendar` CLI path
-- Confirmed upcoming 2028 primary/debate dates: still **none** (honest empty state)
-
-Iowa/NH SOS pages returned 403 from this environment — not claimed operational.
-
----
-
-## 16. Does candidate discovery use actual newly retrieved evidence?
-
-Infrastructure: candidate official source registry + polling signal fields on seed candidates. Discovery still requires attributable presidential evidence before pool expansion. No automatic promotion from name mentions. Short live pass extracted 1 provisional-class event; no new seed candidates auto-added.
-
----
-
-## 17. Does the workflow remain functional with Media Cloud disabled?
-
-**Yes.** Workflow keeps `PEF_MEDIACLOUD_ENABLED` unset. Tests assert MC fetch returns disabled with `callsUsed=0`. Forecast generation succeeds with optional sources unavailable. Workflow now also runs `bootstrap-events`, `reassess-events`, and `source-health` around research.
-
----
-
-## 18. What were the actual test results?
-
-Offline:
-
-- `tests.pef.test_source_expansion` + `test_research_optimization` + `test_rehab_integrity`: **36 tests OK**
-
-Covered behaviors include: RSS/official task creation, GDELT failure isolation, MC off, quota failed attempts, sticky rejected/verified, feed checkpoints, MC task retirement, stop-reason contract, speculation not verified.
-
----
-
-## 19. What network integrations were independently demonstrated?
-
-1. Bounded RSS/official probe (no MC, no GDELT flood) — results in `bounded-source-probe.json`
-2. Short live `pef research` (~18s elapsed of 2-minute budget): **22 articles retrieved**, **7 RSS tasks**, **13 official tasks**, verification examined 50, stopReason accurate, MC off
-3. No Media Cloud HTTP calls during development probes
-
----
-
-## 20. What remains incomplete?
-
-- Still **0** verified contemporary developments (evidence quality, not plumbing)
-- GDELT remains unreliable on shared Actions IPs (optional only)
-- Several official sites block automation (403) — need polite alternate endpoints or accept gaps
-- Historical Nov 2024→present backfill still limited without a healthy index provider
-- Candidate discovery not yet expanding the seed pool from live evidence
-- Party coverage imbalance disclosure is tracked in coverage stats but not yet a prominent public callout
-- FEC press page monitor needs a dedicated live confirmation after RSS→page switch
-- Production CDN UI QA after deploy
-- Do **not** reenable Media Cloud until quota reconciliation
-
----
-
-## Production-readiness criteria (honest)
-
-| Criterion | Status |
-| --- | --- |
-| Several independent working free sources | **Met** (6 RSS + multiple official pages) |
-| RSS executes in main research runner | **Met** |
-| Official monitoring in scheduled pipeline | **Met** |
-| Research continues after GDELT failure | **Met** |
-| No Media Cloud quota consumption | **Met** |
-| Persistent cumulative research | **Met** |
-| Meaningful candidate/party coverage | **Partial** (sources exist; verified events still empty) |
-| Genuine verification process | **Met** (queue + standards; 0 promotions this pass) |
-| Accurate operational reporting | **Met** |
-
-**Verdict:** PEF now has a diversified free research foundation that can operate with Media Cloud disabled and GDELT rate-limited. It is **not** yet a fully evidence-rich contemporary research system, because verification correctly refuses to invent verified developments.
+1. **Discovery:** ABC Politics RSS item URL present in feed (and recovered from legacy `seenUrls` into `feed-pending`).  
+2. **Retrieval:** Article text fetched (diagnostic and/or research article_text).  
+3. **Screening:** Presidential-bid headline retained.  
+4. **Extraction (v7):** `decision_not_to_run` / `decline-v1`; negation flag cleared for declines.  
+5. **Verification:** First-person “I am not running for president in 2028” → verified.  
+6. **Persistence:** Canonical JSONL + `verified-developments.json`.  
+7. **Timeline/features:** Candidate timeline rebuild from store (verified-only production features).
 
 ---
 
 ## Operator notes
 
-1. Leave Media Cloud disabled.
-2. Treat GDELT as optional; free sources run first (priority 8–9).
-3. Inspect `source-health` / `research/source-registry.json` after each Actions run.
-4. Expect `stopReason` values other than budget exhaustion when providers cool.
-5. Keep public forecast labeled **Preliminary forecast**.
-
----
-
-## Appendix — prior reports
-
-Earlier Media Cloud pause / NLP v6 / editorial UI findings remain valid; this document supersedes free-source operational claims from the previous optimization report where they conflict.
+1. Keep Media Cloud disabled.  
+2. Prefer interpreting `live_monitoring_complete_archive_sources_unavailable` as a healthy live pass when RSS/official succeed with no new items.  
+3. Run `python -m pef recover-feed-pending` after upgrading if old checkpoints still lack `processedUrls`.  
+4. Do not treat diagnostic `process-article` success alone as autonomous production readiness — both paths are documented above.

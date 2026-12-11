@@ -28,7 +28,7 @@ from ..ingest.rate_limit import (
     parse_retry_after,
     throttle_wait,
 )
-from ..ingest.rss_fetch import fetch_feed_conditional
+from ..ingest.rss_fetch import fetch_feed_conditional, mark_urls_processed
 from ..ingest.source_registry import enabled_sources, load_registry, public_health_summary, record_attempt
 from ..ingest.sources import fetch_gdelt_docs
 from ..nlp.pipeline import extract_events
@@ -303,65 +303,109 @@ def _fetch_task_articles(task: dict[str, Any], *, config: PefConfig) -> tuple[li
 
     if source == "rss":
         feed_id = task.get("feedId") or query
-        cool = is_cooling_down("rss")
+        # Per-publisher cooldown — never cool the whole RSS family for one feed.
+        cool = is_cooling_down(f"pub:{feed_id}")
         if cool:
-            return [], {"quota": True, "error": f"rss cooldown until {cool.get('until')}"}
-        reserved = quota_ledger.reserve("rss", 1)
-        if not reserved.get("ok"):
-            return [], {"quota": True, "error": reserved.get("reason") or "rss_budget"}
+            return [], {
+                "skipped": True,
+                "publisherCooldown": True,
+                "error": f"{feed_id} cooldown until {cool.get('until')}",
+                "httpRequest": False,
+            }
         registry = load_registry()
         feed = (registry.get("sources") or {}).get(feed_id)
         if not feed:
             feeds = {f["id"]: f for f in enabled_sources(method="rss")}
             feed = feeds.get(feed_id)
         if not feed:
-            quota_ledger.commit_attempt("rss", reserved=1, success=False)
-            return [], {"error": f"unknown_rss_feed:{feed_id}"}
+            return [], {"error": f"unknown_rss_feed:{feed_id}", "httpRequest": False}
+        if feed.get("enabled") is False:
+            return [], {"disabled": True, "error": f"{feed_id} disabled", "httpRequest": False}
+        reserved = quota_ledger.reserve("rss", 1)
+        if not reserved.get("ok"):
+            return [], {"quota": True, "error": reserved.get("reason") or "rss_budget", "httpRequest": False}
         try:
             result = fetch_feed_conditional(feed, limit=40)
         except Exception as error:
             quota_ledger.commit_attempt("rss", reserved=1, success=False)
             record_attempt(feed_id, success=False, error=str(error), cooldown_seconds=300)
-            return [], {"error": str(error)}
+            mark_rate_limited(f"pub:{feed_id}", retry_after=300, reason=str(error))
+            return [], {"error": str(error), "httpRequest": True}
+        task["_fetchMeta"] = {
+            "outcome": result.get("outcome"),
+            "status": result.get("status"),
+            "notModified": result.get("notModified"),
+            "newCount": result.get("newCount"),
+            "pendingCount": result.get("pendingCount"),
+            "httpRequest": result.get("httpRequest", True),
+        }
         if not result.get("ok"):
             quota_ledger.commit_attempt("rss", reserved=1, success=False)
-            if result.get("status") in {429, 503}:
-                mark_rate_limited("rss", retry_after=900, reason=str(result.get("error")))
-                return [], {"quota": True, "error": result.get("error")}
-            return [], {"error": result.get("error") or "rss_fetch_failed"}
+            status = result.get("status")
+            # Publisher-specific cooldown only — do not mark_rate_limited("rss").
+            retry = 1800 if status in {429, 503} else (86400 if status == 404 else 3600 if status == 403 else 300)
+            mark_rate_limited(f"pub:{feed_id}", retry_after=retry, reason=str(result.get("error")))
+            return [], {
+                "error": result.get("error") or "rss_fetch_failed",
+                "quota": status in {429, 503},
+                "httpRequest": True,
+                "status": status,
+            }
         quota_ledger.commit_attempt("rss", reserved=1, success=True)
-        mark_success("rss")
-        # Prefer newly seen items; still process metadata for NLP screening.
-        items = [i for i in (result.get("items") or []) if i.get("isNew")] or list(result.get("items") or [])
-        return items, None
+        items = [i for i in (result.get("items") or []) if i.get("isNew") or i.get("url")]
+        # Deduplicate by URL while preserving order.
+        seen = set()
+        uniq = []
+        for item in items:
+            u = item.get("url")
+            if u and u in seen:
+                continue
+            if u:
+                seen.add(u)
+            uniq.append(item)
+        return uniq, None
 
     if source == "official":
         page_id = task.get("feedId") or query
-        cool = is_cooling_down("official")
+        cool = is_cooling_down(f"pub:{page_id}")
         if cool:
-            return [], {"quota": True, "error": f"official cooldown until {cool.get('until')}"}
-        reserved = quota_ledger.reserve("official", 1)
-        if not reserved.get("ok"):
-            return [], {"quota": True, "error": reserved.get("reason") or "official_budget"}
+            return [], {
+                "skipped": True,
+                "publisherCooldown": True,
+                "error": f"{page_id} cooldown until {cool.get('until')}",
+                "httpRequest": False,
+            }
         registry = load_registry()
         page = (registry.get("sources") or {}).get(page_id)
         if not page:
             pages = {p["id"]: p for p in enabled_sources(method="page_monitor")}
             page = pages.get(page_id)
         if not page:
-            quota_ledger.commit_attempt("official", reserved=1, success=False)
-            return [], {"error": f"unknown_official_page:{page_id}"}
+            return [], {"error": f"unknown_official_page:{page_id}", "httpRequest": False}
+        if page.get("enabled") is False:
+            return [], {"disabled": True, "error": f"{page_id} disabled", "httpRequest": False}
+        reserved = quota_ledger.reserve("official", 1)
+        if not reserved.get("ok"):
+            return [], {"quota": True, "error": reserved.get("reason") or "official_budget", "httpRequest": False}
         try:
             result = monitor_official_page(page)
         except Exception as error:
             quota_ledger.commit_attempt("official", reserved=1, success=False)
             record_attempt(page_id, success=False, error=str(error), cooldown_seconds=600)
-            return [], {"error": str(error)}
+            mark_rate_limited(f"pub:{page_id}", retry_after=600, reason=str(error))
+            return [], {"error": str(error), "httpRequest": True}
+        task["_fetchMeta"] = {
+            "outcome": "unchanged" if not result.get("changed") else "changed",
+            "changed": result.get("changed"),
+            "httpRequest": True,
+        }
         if not result.get("ok"):
             quota_ledger.commit_attempt("official", reserved=1, success=False)
-            return [], {"error": result.get("error") or "official_monitor_failed"}
+            err = str(result.get("error") or "")
+            retry = 3600 if "403" in err else (1800 if "429" in err or "503" in err else 600)
+            mark_rate_limited(f"pub:{page_id}", retry_after=retry, reason=err)
+            return [], {"error": result.get("error") or "official_monitor_failed", "httpRequest": True}
         quota_ledger.commit_attempt("official", reserved=1, success=True)
-        mark_success("official")
         return list(result.get("items") or []), None
 
     if source == "gdelt":
@@ -464,20 +508,48 @@ def _fetch_task_articles(task: dict[str, Any], *, config: PefConfig) -> tuple[li
 
 
 def _screen_headline(title: str, cand: dict | None) -> str | None:
-    """Return rejection reason if headline is obviously irrelevant; else None."""
+    """Return rejection reason if headline is obviously irrelevant; else None.
+
+    National/RSS tasks pass cand=None — retain presidential-cycle cues without requiring
+    an explicit year token when surrounding context is present.
+    """
     blob = (title or "").lower()
     if not blob:
         return "missing_title"
     # Reject clear non-presidential noise early.
-    noise = ("sports", "recipe", "horoscope", "crossword", "box score")
-    if any(n in blob for n in noise) and "presidential" not in blob:
+    noise = ("sports", "recipe", "horoscope", "crossword", "box score", "nfl ", "nba ", "mlb ")
+    if any(n in blob for n in noise) and "presidential" not in blob and "2028" not in blob:
         return "irrelevant_topic"
+    presidential = any(
+        k in blob
+        for k in (
+            "presidential",
+            "president",
+            "2028",
+            "candidacy",
+            "primary",
+            "campaign",
+            "white house",
+            "exploratory",
+            "nomination",
+            "running for",
+            "will not run",
+            "rules out",
+            "shuts the door",
+        )
+    )
     if cand and cand.get("name"):
         name = cand["name"].lower()
         last = name.split()[-1] if name else ""
-        presidential = any(k in blob for k in ("presidential", "president", "2028", "candidacy", "primary", "campaign"))
-        if last and last not in blob and not presidential:
+        aliases = [a.lower() for a in (cand.get("aliases") or [])]
+        name_hit = (last and last in blob) or any(a and a in blob for a in aliases) or (name and name in blob)
+        if not name_hit and not presidential:
             return "irrelevant_no_candidate_or_presidential"
+        return None
+    # National feed: keep when presidential-cycle cues present; otherwise soft-keep
+    # for NLP (false negatives are costlier than a cheap extract miss).
+    if presidential:
+        return None
     return None
 
 
@@ -668,6 +740,18 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
         pef_log("Media Cloud ingestion paused (PEF_MEDIACLOUD_ENABLED unset/false)")
 
     migrate_legacy_research()
+    try:
+        from .recover_pending import recover_seen_into_pending, seed_validation_urls
+
+        recovered = recover_seen_into_pending()
+        seeded = seed_validation_urls()
+        if recovered.get("recovered") or seeded.get("seeded"):
+            pef_log(
+                f"Recovered unprocessed feed URLs: recovered={recovered.get('recovered')} "
+                f"seeded={seeded.get('seeded')}"
+            )
+    except Exception as error:  # noqa: BLE001
+        pef_log(f"Feed pending recovery skipped: {error}")
     # Reprocess Vance once if quarantine file missing.
     qpath = DATA_DIR / "backfill" / "jd-vance" / "quarantined-events.json"
     if (DATA_DIR / "backfill" / "jd-vance" / "timeline.json").exists() and not qpath.exists():
@@ -694,6 +778,10 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
     stats = {
         "tasksAttempted": 0,
         "tasksCompleted": 0,
+        "tasksSkipped": 0,
+        "httpRequests": 0,
+        "httpNotModified": 0,
+        "httpFailures": 0,
         "articlesRetrieved": 0,
         "cachedArticlesReused": 0,
         "eventsExtracted": 0,
@@ -702,6 +790,7 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
         "duplicateArticles": 0,
         "rssTasks": 0,
         "officialTasks": 0,
+        "newArticlesDiscovered": 0,
         "mediacloudEnabled": mediacloud_enabled(config),
         "stopReason": None,
     }
@@ -710,33 +799,66 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
 
     while budget.can_start_research_task(40):
         state = load_source_state()
-        cooling = {s for s, b in (state.get("sources") or {}).items() if is_cooling_down(s, state)}
+        cooling = set()
+        cooling_publishers = set()
+        for sid, bucket in (state.get("sources") or {}).items():
+            if not is_cooling_down(sid, state):
+                continue
+            if str(sid).startswith("pub:"):
+                cooling_publishers.add(str(sid)[4:])
+            else:
+                # Only family-level cool for index APIs — never rss/official families.
+                if sid in {"gdelt", "mediacloud"}:
+                    cooling.add(sid)
         if not mediacloud_enabled(config):
             cooling.add("mediacloud")
         if not quota_ledger.source_enabled("gdelt"):
             cooling.add("gdelt")
-        if not quota_ledger.source_enabled("rss"):
-            cooling.add("rss")
-        if not quota_ledger.source_enabled("official"):
-            cooling.add("official")
-        # Prefer free sources when GDELT is cooling — never stall the whole pass.
-        batch = select_next_tasks(queue, limit=1, cooling_sources=cooling)
+        # Registry publisher cooldowns.
+        for row in (load_registry().get("sources") or {}).values():
+            cool_until = row.get("cooldownUntil")
+            if cool_until and row.get("id"):
+                try:
+                    if datetime.fromisoformat(str(cool_until).replace("Z", "+00:00")) > datetime.now(timezone.utc):
+                        cooling_publishers.add(row["id"])
+                except ValueError:
+                    pass
+        batch = select_next_tasks(
+            queue,
+            limit=1,
+            cooling_sources=cooling,
+            cooling_publishers=cooling_publishers,
+        )
         if not batch:
-            # Distinguish "all cooling" from "nothing left".
             pending_any = [
                 t
                 for t in (queue.get("tasks") or {}).values()
                 if t.get("status") in {"pending", "interrupted", "failed", "rate_limited"}
             ]
-            if pending_any and cooling:
+            live_pending = [t for t in pending_any if t.get("source") in {"rss", "official"}]
+            archive_pending = [t for t in pending_any if t.get("source") in {"gdelt", "mediacloud"}]
+            if not pending_any:
+                stop_reason = "no_eligible_research_tasks"
+                pef_log("No eligible research tasks remaining")
+            elif live_pending:
+                stop_reason = "live_sources_temporarily_unavailable"
+                pef_log(
+                    f"Live publishers cooling ({sorted(cooling_publishers)[:8]}); "
+                    f"pending live={len(live_pending)} archive={len(archive_pending)}"
+                )
+            elif archive_pending and (cooling & {"gdelt", "mediacloud"}):
+                stop_reason = "live_monitoring_complete_archive_sources_unavailable"
+                pef_log(
+                    "Daily/live news checks finished or unavailable; "
+                    f"historical/archive research blocked "
+                    f"(cooling/disabled={sorted(cooling)}); pending={len(archive_pending)} preserved"
+                )
+            else:
                 stop_reason = "all_available_sources_rate_limited_or_disabled"
                 pef_log(
                     f"No eligible tasks among available sources "
                     f"(cooling/disabled={sorted(cooling)}); pending={len(pending_any)} preserved"
                 )
-            else:
-                stop_reason = "no_eligible_research_tasks"
-                pef_log("No eligible research tasks remaining")
             break
         task = batch[0]
         tid = task["taskId"]
@@ -757,21 +879,29 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
         # Resume from durable search manifest when present — do not re-hit the provider.
         manifest = load_manifest(tid)
         articles: list[dict] = []
-        if manifest and manifest.get("searchRequestCompleted"):
+        if manifest and manifest.get("searchRequestCompleted") and pending_articles(manifest):
             articles = list(manifest.get("articles") or [])
             pef_log(f"Resuming from search manifest ({len(pending_articles(manifest))} articles pending)")
         else:
             articles, err = _fetch_task_articles(task, config=config)
+            fetch_meta = task.get("_fetchMeta") or {}
+            if fetch_meta.get("httpRequest"):
+                stats["httpRequests"] += 1
+            if fetch_meta.get("notModified") or fetch_meta.get("outcome") in {"not_modified", "unchanged_hash"}:
+                stats["httpNotModified"] += 1
+            if fetch_meta.get("newCount"):
+                stats["newArticlesDiscovered"] += int(fetch_meta["newCount"] or 0)
             if err:
-                if err.get("disabled"):
+                if err.get("disabled") or err.get("skipped") or err.get("publisherCooldown"):
+                    stats["tasksSkipped"] += 1
                     mark_task(queue, tid, status="pending", lastError=err.get("error"))
-                    pef_log(f"{task.get('source')} disabled; leaving task pending")
+                    pef_log(f"{task.get('feedId') or task.get('source')} skipped: {err.get('error')}")
                 elif err.get("quota"):
                     stats["rateLimitedSkips"] += 1
-                    # Ensure provider-level cooldown even when the fetch helper
-                    # returned quota without mutating source state (or under mocks).
                     src = str(task.get("source") or "unknown")
-                    mark_rate_limited(src, retry_after=1800, reason=str(err.get("error") or "quota"))
+                    # Family cooldown only for index APIs.
+                    if src in {"gdelt", "mediacloud"}:
+                        mark_rate_limited(src, retry_after=1800, reason=str(err.get("error") or "quota"))
                     mark_task(
                         queue,
                         tid,
@@ -781,12 +911,17 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
                     )
                     pef_log(f"{src} rate limited; switching sources")
                 else:
+                    stats["httpFailures"] += 1
                     mark_task(
                         queue,
                         tid,
                         status="failed",
                         lastError=err.get("error"),
                         retries=int(task.get("retries") or 0) + 1,
+                    )
+                    pef_log(
+                        f"{task.get('feedId') or task.get('source')} failed: {err.get('error')} "
+                        f"(publisher cooldown applied; other sources continue)"
                     )
                 save_queue(queue)
                 continue
@@ -799,10 +934,12 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
                 search_ok=True,
             )
 
-        # Official page monitors may return zero items when unchanged — still complete.
-        if task.get("source") == "official" and not articles:
+        # Official/RSS may return zero new items (unchanged) — still a successful check.
+        if task.get("source") in {"official", "rss"} and not articles:
             mark_task(queue, tid, status="complete", articlesProcessed=0, articlesTotal=0)
             stats["tasksCompleted"] += 1
+            outcome = (task.get("_fetchMeta") or {}).get("outcome") or "empty"
+            pef_log(f"{task.get('feedId') or task.get('source')} ok ({outcome}); 0 articles to process")
             save_queue(queue)
             continue
 
@@ -824,6 +961,11 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
         if result["events"]:
             upsert_events(result["events"])
             enqueue_provisional(result["events"])
+
+        # Advance RSS processed/seen only after durable processing of this batch.
+        if task.get("source") == "rss" and result.get("manifestComplete"):
+            processed_urls = [a.get("url") for a in articles if a.get("url")]
+            mark_urls_processed(str(task.get("feedId") or task.get("query")), processed_urls)
 
         total = int(result.get("articlesTotal") or len(articles))
         if not result.get("manifestComplete") and not budget.can_start_research_task(20):
@@ -936,6 +1078,13 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
             "all_available_sources_rate_limited_or_disabled": (
                 "All currently available research sources are rate-limited or disabled; "
                 "pending tasks preserved for later"
+            ),
+            "live_monitoring_complete_archive_sources_unavailable": (
+                "Daily news checks completed or had no new items. "
+                "Historical research remains blocked by unavailable archive sources (GDELT/Media Cloud)."
+            ),
+            "live_sources_temporarily_unavailable": (
+                "Some live publishers are in cooldown after errors; other work preserved for later"
             ),
             "no_eligible_research_tasks": "No eligible research tasks remaining",
             "research_pass_finished": "Research pass finished eligible work",

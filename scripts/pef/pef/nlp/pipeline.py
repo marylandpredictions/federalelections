@@ -42,9 +42,27 @@ HISTORICAL_REF = re.compile(
     re.I,
 )
 ANNOUNCE = re.compile(
-    r"\b(announc(?:e|ed|es|ing)\s+(?:(?:his|her|their|a|an)\s+)?(?:presidential\s+)?(?:candidacy|campaign|bid)|"
-    r"launch(?:ed|es|ing)?\s+(?:(?:his|her|their|a|an)\s+)?(?:presidential\s+)?(?:campaign|bid)|"
-    r"is running for president|will run for president|declaring (?:his|her|their) candidacy)\b",
+    r"\b("
+    r"announc(?:e|ed|es|ing)\s+(?:(?:his|her|their|a|an)\s+)?presidential\s+(?:candidacy|campaign|bid)|"
+    r"announc(?:e|ed|es|ing)\s+(?:(?:he|she|they)\s+)?(?:is|are|will\s+be)\s+running\s+for\s+president|"
+    r"launch(?:ed|es|ing)?\s+(?:(?:his|her|their|a|an)\s+)?presidential\s+(?:campaign|bid)|"
+    r"is running for president|will run for president|"
+    r"declaring (?:his|her|their) presidential candidacy"
+    r")\b",
+    re.I,
+)
+# Bare "announced his candidacy" for Senate/House/etc. must never become presidential.
+DOWNBALLOT_CANDIDACY = re.compile(
+    r"\b("
+    r"candidacy\s+to\s+challenge|"
+    r"challenge\s+(?:Chuck\s+)?Schumer|challenge\s+(?:Mitch\s+)?McConnell|"
+    r"run(?:ning)?\s+for\s+(?:the\s+)?(?:U\.?S\.?\s+)?(?:Senate|House|Congress)|"
+    r"Senate\s+(?:leadership|majority|minority)|"
+    r"House\s+(?:leadership|majority|minority)|"
+    r"congressional\s+(?:seat|race|campaign)|"
+    r"gubernatorial\s+(?:race|campaign|bid)|"
+    r"mayor(?:al)?\s+(?:race|campaign|bid)"
+    r")\b",
     re.I,
 )
 ENDORSE = re.compile(
@@ -54,7 +72,12 @@ ENDORSE = re.compile(
 EXPLORATORY = re.compile(r"\bexploratory committee\b", re.I)
 FEC = re.compile(r"\b(FEC|Federal Election Commission).{0,40}\b(file|filed|registration|form)\b", re.I)
 DECLINE = re.compile(
-    r"\b(will not run|won't run|ruled out running|not running for president|declined to run)\b",
+    r"\b("
+    r"will not run|won't run|ruled out running|not running for president|"
+    r"declined to run|am not running for president|is not running for president|"
+    r"shuts? the door on (?:a |her |his |their )?(?:presidential )?bid|"
+    r"rules? out (?:a |her |his |their )?(?:2028 )?(?:presidential )?(?:bid|run|campaign)"
+    r")\b",
     re.I,
 )
 INTEREST = re.compile(
@@ -412,9 +435,22 @@ def extract_events(
             historical = True
         elif DECLINE.search(sentence) and not speculative:
             event_type, rule_id = "decision_not_to_run", "decline-v1"
-            confidence = "high" if not negated else "low"
+            # Decline statements contain "not"/"won't" by design — do not treat as claim negation.
+            negated = False
+            confidence = "high"
             verification = "needs_review"
-        elif ANNOUNCE.search(sentence):
+        elif ANNOUNCE.search(sentence) or (
+            re.search(r"\bannounc(?:e|ed|es|ing)\s+(?:(?:his|her|their|a|an)\s+)?candidacy\b", sentence, re.I)
+            and PRESIDENTIAL_CONTEXT.search(sentence)
+        ):
+            if DOWNBALLOT_CANDIDACY.search(sentence):
+                continue
+            if NONPRES_OFFICE_CONTEXT.search(sentence) and not PRESIDENTIAL_CONTEXT.search(sentence):
+                continue
+            if not PRESIDENTIAL_CONTEXT.search(sentence) and not re.search(
+                r"\bfor president|presidential\b", sentence, re.I
+            ):
+                continue
             if negated or speculative or historical:
                 event_type = (
                     "unverified_speculation"

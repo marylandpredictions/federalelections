@@ -470,6 +470,58 @@ def cmd_source_health(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_recover_feed_pending(_: argparse.Namespace) -> int:
+    from pef.research.recover_pending import recover_seen_into_pending, seed_validation_urls
+
+    print(json.dumps({"recover": recover_seen_into_pending(), "seed": seed_validation_urls()}, indent=2))
+    return 0
+
+
+def cmd_process_article(args: argparse.Namespace) -> int:
+    """Diagnostic harness: process one article URL through extract→verify→store."""
+    from pef.events.store import upsert_events
+    from pef.events.verification import classify_extraction, promote_with_evidence
+    from pef.events.verify_queue import enqueue_provisional
+    from pef.ingest.article_text import fetch_article_text
+    from pef.nlp.pipeline import extract_events
+    from pef.research.runner import _load_candidates
+
+    text = args.text or ""
+    if args.url and not text:
+        fetched = fetch_article_text(args.url, title_fallback=args.title or "", timeout=20)
+        text = fetched.get("text") or ""
+        evidence = fetched.get("evidence_level") or "excerpt"
+    else:
+        evidence = "excerpt"
+    candidates = _load_candidates()
+    events = [
+        e.to_dict()
+        for e in extract_events(
+            {
+                "title": args.title or "",
+                "text": text or args.excerpt or "",
+                "url": args.url,
+                "published_at": args.published,
+                "source": "diagnostic",
+            },
+            candidates,
+        )
+    ]
+    for row in events:
+        row["evidence_level"] = evidence
+        row["verification_bucket"] = classify_extraction(row)
+        decision = promote_with_evidence(row)
+        row.update(decision.get("eventUpdates") or {})
+        row["verification_bucket"] = decision["bucket"]
+        row["verification_note"] = decision.get("reason")
+        row["diagnosticHarness"] = True
+    if events:
+        upsert_events(events)
+        enqueue_provisional(events)
+    print(json.dumps({"count": len(events), "events": events}, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pef", description="Presidential Entry Forecast CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -515,6 +567,13 @@ def main(argv: list[str] | None = None) -> int:
     p_reassess = sub.add_parser("reassess-events")
     p_reassess.add_argument("--limit", type=int, default=500)
     sub.add_parser("source-health")
+    sub.add_parser("recover-feed-pending")
+    p_article = sub.add_parser("process-article")
+    p_article.add_argument("--url")
+    p_article.add_argument("--title")
+    p_article.add_argument("--text")
+    p_article.add_argument("--excerpt")
+    p_article.add_argument("--published")
 
     args = parser.parse_args(argv)
     commands = {
@@ -537,6 +596,8 @@ def main(argv: list[str] | None = None) -> int:
         "bootstrap-events": cmd_bootstrap_events,
         "reassess-events": cmd_reassess_events,
         "source-health": cmd_source_health,
+        "recover-feed-pending": cmd_recover_feed_pending,
+        "process-article": cmd_process_article,
     }
     return commands[args.command](args)
 

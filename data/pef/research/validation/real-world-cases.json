@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "pef-real-world-validation-v1",
+  "note": "Manually researched contemporary cases for pipeline evaluation. Separate from autonomous production ingestion.",
+  "updatedAt": "2026-12-11T00:00:00Z",
+  "cases": [
+    {
+      "id": "whitmer-decline-2028-ap",
+      "candidate": "gretchen-whitmer",
+      "party": "D",
+      "claim": "Gretchen Whitmer said she is not running for president in 2028 and will not change her mind.",
+      "eventCategory": "decision_not_to_run",
+      "eventDate": "2026-12-10",
+      "publicationDate": "2026-12-10",
+      "sourceUrl": "https://abcnews.com/US/wireStory/gretchen-whitmer-shuts-door-presidential-bid-explains-started-138808197",
+      "altUrls": [
+        "https://abcnews.com/Politics/wireStory/gretchen-whitmer-shuts-door-presidential-bid-explains-started-138808198",
+        "https://www.washingtonpost.com/politics/2026/12/10/michigan-gov-gretchen-whitmer-rules-out-presidential-run/"
+      ],
+      "excerpt": "I'm not going to change my mind. I am not running for president in 2028.",
+      "expectedVerification": "verified",
+      "reason": "Direct attributable first-person statement ruling out a 2028 presidential run, reported by AP/ABC.",
+      "forecastRelevance": "high",
+      "headline": "Gretchen Whitmer shuts the door on presidential bid and explains how she started working with Trump"
+    },
+    {
+      "id": "politico-labour-advisers-2028",
+      "candidate": null,
+      "party": "D",
+      "claim": "Advisers tied to potential 2028 Democratic presidential hopefuls met Labour officials in London.",
+      "eventCategory": "campaign_staff_hire",
+      "eventDate": "2026-12-10",
+      "publicationDate": "2026-12-10",
+      "sourceUrl": "https://www.politico.com/news/2026/12/10/democrats-labour-presidential-2028-01202405",
+      "excerpt": "A retinue of advisers to potential 2028 Democratic presidential and victorious congressional candidates have descended on London to meet the most senior political aides in Britain's ruling Labour Party.",
+      "expectedVerification": "provisional",
+      "reason": "Meeting is credibly reported, but does not establish that any named candidate decided to run. Advisers' travel ≠ campaign launch.",
+      "forecastRelevance": "low",
+      "headline": "Democratic advisers to 2028 hopefuls meet Labour officials in London"
+    },
+    {
+      "id": "van-hollen-schumer-challenge-negative",
+      "candidate": null,
+      "party": "D",
+      "claim": "Chris Van Hollen announced candidacy to challenge Schumer.",
+      "eventCategory": "formal_presidential_announcement",
+      "eventDate": null,
+      "publicationDate": null,
+      "sourceUrl": "fixture://negative/van-hollen-schumer",
+      "excerpt": "On Thursday evening Chris Van Hollen announced his candidacy to challenge Schumer, setting up a potential split within the party.",
+      "expectedVerification": "rejected",
+      "reason": "Senate leadership challenge is not a presidential campaign announcement.",
+      "forecastRelevance": "none",
+      "negative": true
+    },
+    {
+      "id": "primary-polling-not-date-negative",
+      "candidate": null,
+      "party": "ALL",
+      "claim": "A presidential primary poll result is not a scheduled primary date.",
+      "eventCategory": "presidential_primary_date",
+      "sourceUrl": "fixture://negative/primary-poll",
+      "excerpt": "A new presidential primary poll shows the frontrunner consolidating support among Democratic voters.",
+      "expectedVerification": "rejected",
+      "reason": "Polling discussion is not an official scheduling announcement.",
+      "forecastRelevance": "none",
+      "negative": true
+    },
+    {
+      "id": "rubio-door-open-2028",
+      "candidate": "marco-rubio",
+      "party": "R",
+      "claim": "Reporting that Marco Rubio left the door open regarding 2028.",
+      "eventCategory": "expression_of_interest",
+      "publicationDate": "2026-12-09",
+      "sourceUrl": "https://www.politico.com/news/2026/12/09/marco-rubio-door-open-2028-01202151",
+      "excerpt": null,
+      "expectedVerification": "provisional_or_speculative",
+      "reason": "Depends on whether Rubio made a direct attributable statement versus reporter framing.",
+      "forecastRelevance": "medium"
+    }
+  ]
+}

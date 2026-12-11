@@ -168,15 +168,21 @@ def promote_with_evidence(event: dict[str, Any]) -> dict[str, Any]:
     evidence = (event.get("evidence_level") or "").lower()
     extras = event.get("extras") or {}
 
-    # Hard rejects.
-    if extras.get("negated") or event.get("speculative") and et == "formal_presidential_announcement":
-        if extras.get("negated"):
-            return {
-                "status": "rejected",
-                "bucket": REJECTED,
-                "reason": "negated_or_non_affirmative_claim",
-                "eventUpdates": {"verification_status": "rejected", "verificationLocked": True, "quarantined": True},
-            }
+    # Hard rejects — but decision_not_to_run is an affirmative decline claim that contains "not".
+    if extras.get("negated") and et != "decision_not_to_run":
+        return {
+            "status": "rejected",
+            "bucket": REJECTED,
+            "reason": "negated_or_non_affirmative_claim",
+            "eventUpdates": {"verification_status": "rejected", "verificationLocked": True, "quarantined": True},
+        }
+    if event.get("speculative") and et == "formal_presidential_announcement":
+        return {
+            "status": "needs_evidence",
+            "bucket": SPECULATIVE,
+            "reason": "speculative_formal_announcement",
+            "eventUpdates": {"speculative": True},
+        }
     if not PRESIDENTIAL_CLAIM.search(excerpt) and et not in {
         "presidential_primary_date",
         "presidential_caucus_date",
@@ -281,19 +287,65 @@ def promote_with_evidence(event: dict[str, Any]) -> dict[str, Any]:
                 "eventUpdates": {},
             }
 
-    if et in {"decision_not_to_run", "expression_of_interest", "decision_deadline", "exploratory_committee"}:
-        if attributable and PRESIDENTIAL_CLAIM.search(excerpt) and not extras.get("negated") and not speculative_lang:
-            # Require official host or a direct quote — bare NLP "rule" reliability is not enough.
-            if official or has_quote:
-                if reliability in {"rule", "secondary", ""} and not (official or has_quote):
-                    pass
-                else:
-                    return {
-                        "status": "verified",
-                        "bucket": VERIFIED,
-                        "reason": "attributable_presidential_statement",
-                        "eventUpdates": {"verification_status": "verified", "verificationLocked": True},
-                    }
+    if et == "exploratory_committee":
+        if not re.search(r"\bexploratory committee\b", excerpt, re.I):
+            return {
+                "status": "rejected",
+                "bucket": REJECTED,
+                "reason": "exploratory_label_without_committee_phrase",
+                "eventUpdates": {
+                    "verification_status": "rejected",
+                    "verificationLocked": True,
+                    "quarantined": True,
+                    "rejection_reason": "missing_exploratory_committee_phrase",
+                },
+            }
+        if official and PRESIDENTIAL_CLAIM.search(excerpt):
+            return {
+                "status": "verified",
+                "bucket": VERIFIED,
+                "reason": "official_exploratory_committee",
+                "eventUpdates": {"verification_status": "verified", "verificationLocked": True},
+            }
+        return {
+            "status": "needs_evidence",
+            "bucket": PROVISIONAL,
+            "reason": "exploratory_committee_needs_official_confirmation",
+            "eventUpdates": {},
+        }
+
+    if et in {"decision_not_to_run", "expression_of_interest", "decision_deadline"}:
+        strong_decline = bool(
+            re.search(
+                r"\b(?:I am|I'm|I will)\s+not\s+running\s+for\s+president\b|"
+                r"\bwill not run for president\b|"
+                r"\bnot going to change my mind\b.{0,80}\bnot running for president\b",
+                excerpt,
+                re.I,
+            )
+        )
+        if speculative_lang and et != "decision_not_to_run":
+            return {
+                "status": "needs_evidence",
+                "bucket": SPECULATIVE,
+                "reason": "speculative_reporting_language",
+                "eventUpdates": {"speculative": True},
+            }
+        if attributable and PRESIDENTIAL_CLAIM.search(excerpt) and not extras.get("negated") and (
+            not speculative_lang or strong_decline
+        ):
+            # Direct first-person decline / interest with attributable reporting.
+            if official or has_quote or strong_decline:
+                return {
+                    "status": "verified",
+                    "bucket": VERIFIED,
+                    "reason": (
+                        "attributable_presidential_decline"
+                        if et == "decision_not_to_run" or strong_decline
+                        else "attributable_presidential_statement"
+                    ),
+                    "eventUpdates": {"verification_status": "verified", "verificationLocked": True},
+                }
             return {
                 "status": "needs_evidence",
                 "bucket": PROVISIONAL,
