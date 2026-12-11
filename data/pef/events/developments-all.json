@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T03:06:45Z",
+  "updatedAt": "2026-12-11T22:38:38Z",
   "buckets": {
     "verified": 1,
     "provisional": 63,
@@ -20,10 +20,10 @@
         "event_date_range": null,
         "publication_date": "2026-12-10",
         "source_url": "https://abcnews.com/US/wireStory/gretchen-whitmer-shuts-door-presidential-bid-explains-started-138808197",
-        "excerpt": "\"I am not running for president in 2028,\" said Whitmer.",
+        "excerpt": "Gretchen Whitmer shuts the door on presidential bid and explains how she started working with Trump Gretchen Whitmer shuts the door on presidential bid - ABC News Gretchen Whitmer shuts the door on presidential bid Michigan Gov.",
         "rule_id": "decline-v1",
         "verification_status": "verified",
-        "reliability": "direct_or_reported",
+        "reliability": "rule",
         "confidence_category": "high",
         "speculative": false,
         "supersedes": false,
@@ -39,7 +39,7 @@
         "evidence_level": "full_text",
         "verification_bucket": "verified",
         "createdAt": "2026-12-11T02:52:10Z",
-        "updatedAt": "2026-12-11T03:02:13Z",
+        "updatedAt": "2026-12-11T22:38:30Z",
         "revisionHistory": [
           {
             "at": "2026-12-11T02:59:01Z",
@@ -52,6 +52,12 @@
             "field": "verification_status",
             "from": "needs_review",
             "to": "verified"
+          },
+          {
+            "at": "2026-12-11T22:38:30Z",
+            "field": "verification_status",
+            "from": "verified",
+            "to": "needs_review"
           }
         ],
         "supporting_sources": [
@@ -82,7 +88,8 @@
           "quoteSourceEventId": "evt_19c9ec013785ec2a",
           "mergedAt": "2026-12-11T03:02:13Z",
           "note": "Single canonical Whitmer 2028 decline claim. Autonomous RSS recovery preserved; diagnostic harness rows superseded."
-        }
+        },
+        "candidateName": "Gretchen Whitmer"
       }
     ],
     "provisional": [
@@ -16784,7 +16791,7 @@
         "verification_note": "classified",
         "diagnosticHarness": true,
         "createdAt": "2026-12-11T02:51:49Z",
-        "updatedAt": "2026-12-11T03:02:13Z",
+        "updatedAt": "2026-12-11T22:38:30Z",
         "revisionHistory": [
           {
             "at": "2026-12-11T02:59:01Z",
@@ -16797,7 +16804,10 @@
         "quarantined": true,
         "supersededBy": "evt_8ee29f4a8b460a68",
         "rejection_reason": "merged_duplicate_whitmer_decline",
-        "claimFingerprint": "claim_d3372d17d9827ab6"
+        "claimFingerprint": "claim_d3372d17d9827ab6",
+        "supporting_sources": [
+          "https://abcnews.com/US/wireStory/gretchen-whitmer-shuts-door-presidential-bid-explains-started-138808197"
+        ]
       },
       {
         "event_id": "evt_19c9ec013785ec2a",
