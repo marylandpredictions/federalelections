@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-10T23:15:08Z",
-  "championModelVersion": "pef-hazard-v1.1",
+  "updatedAt": "2026-12-11T01:51:41Z",
+  "championModelVersion": "pef-hazard-v2.0",
   "gates": {
     "min_cycles": 6,
     "min_brier_skill_vs_champion": 0.02,
@@ -8,10 +8,10 @@
   },
   "champion": {
     "specId": "champion",
-    "label": "Production pef-hazard-v1.1",
+    "label": "Production pef-hazard-v2.0",
     "cycles": 12,
     "pairs": 36,
-    "brierScore": 0.5013136946714377,
+    "brierScore": 0.268116527365495,
     "results": [
       {
         "cycle": 1972,
@@ -81,7 +81,7 @@
       "label": "Wider near-term uncertainty",
       "cycles": 12,
       "pairs": 36,
-      "brierScore": 0.5127645264032646,
+      "brierScore": 0.2734645769947803,
       "results": [
         {
           "cycle": 1972,
@@ -144,7 +144,7 @@
           "actualNext": "2022-11-15"
         }
       ],
-      "brierSkillVsChampion": -0.02284164955703405,
+      "brierSkillVsChampion": -0.01994673615175846,
       "promotionEligible": false
     },
     {
@@ -152,7 +152,7 @@
       "label": "Sharper near-term hazards",
       "cycles": 12,
       "pairs": 36,
-      "brierScore": 0.4992011977972299,
+      "brierScore": 0.2608969760632036,
       "results": [
         {
           "cycle": 1972,
@@ -215,12 +215,13 @@
           "actualNext": "2022-11-15"
         }
       ],
-      "brierSkillVsChampion": 0.004213922134308268,
-      "promotionEligible": false
+      "brierSkillVsChampion": 0.026926916342049134,
+      "promotionEligible": true
     }
   ],
   "promotion": {
-    "decision": "retain_champion",
-    "note": "No challenger cleared predetermined validation gates."
+    "challengerId": "sharper-nearterm",
+    "decision": "eligible_but_manual_confirm_required",
+    "note": "Automatic promotion records eligibility only until a second held-out prospective cohort exists; champion remains live."
   }
 }
