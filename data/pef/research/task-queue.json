@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T01:13:35Z",
+  "updatedAt": "2026-12-11T01:51:14Z",
   "schemaVersion": "pef-research-queue-v1",
   "tasks": {
     "jd-vance:mediacloud:fb49120cca70baaf:p1": {
@@ -19,8 +19,8 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:12:57Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
-      "completedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
+      "completedAt": "2026-12-11T01:23:33Z",
       "lastError": null
     },
     "national:gdelt:641359f0cd418cd1:p1": {
@@ -34,15 +34,15 @@
       "windowEnd": "2026-12-11",
       "page": 1,
       "priority": 10,
-      "status": "pending",
+      "status": "rate_limited",
       "articleFingerprints": [],
       "articlesProcessed": 0,
       "articlesTotal": 0,
-      "retries": 0,
+      "retries": 6,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:40:41Z",
       "completedAt": null,
-      "lastError": null
+      "lastError": "HTTP Error 429: Too Many Requests"
     },
     "calendar:gdelt:23ad3feed2908785:p1": {
       "taskId": "calendar:gdelt:23ad3feed2908785:p1",
@@ -55,15 +55,15 @@
       "windowEnd": "2026-12-11",
       "page": 1,
       "priority": 20,
-      "status": "pending",
+      "status": "rate_limited",
       "articleFingerprints": [],
       "articlesProcessed": 0,
       "articlesTotal": 0,
-      "retries": 0,
+      "retries": 1,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:45:18Z",
       "completedAt": null,
-      "lastError": null
+      "lastError": "HTTP Error 429: Too Many Requests"
     },
     "calendar:gdelt:05f3668792691f55:p1": {
       "taskId": "calendar:gdelt:05f3668792691f55:p1",
@@ -76,15 +76,15 @@
       "windowEnd": "2026-12-11",
       "page": 1,
       "priority": 20,
-      "status": "pending",
+      "status": "rate_limited",
       "articleFingerprints": [],
       "articlesProcessed": 0,
       "articlesTotal": 0,
-      "retries": 0,
+      "retries": 1,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:41:52Z",
       "completedAt": null,
-      "lastError": null
+      "lastError": "HTTP Error 429: Too Many Requests"
     },
     "calendar:gdelt:1ba84f913e75b8ea:p1": {
       "taskId": "calendar:gdelt:1ba84f913e75b8ea:p1",
@@ -97,15 +97,15 @@
       "windowEnd": "2026-12-11",
       "page": 1,
       "priority": 20,
-      "status": "pending",
+      "status": "rate_limited",
       "articleFingerprints": [],
       "articlesProcessed": 0,
       "articlesTotal": 0,
-      "retries": 0,
+      "retries": 1,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:44:03Z",
       "completedAt": null,
-      "lastError": null
+      "lastError": "HTTP Error 429: Too Many Requests"
     },
     "D:gdelt:a563d7f499ebcad5:p1": {
       "taskId": "D:gdelt:a563d7f499ebcad5:p1",
@@ -124,7 +124,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -145,7 +145,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -166,7 +166,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -187,7 +187,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -202,14 +202,92 @@
       "windowEnd": "2026-12-11",
       "page": 1,
       "priority": 60,
-      "status": "pending",
-      "articleFingerprints": [],
-      "articlesProcessed": 0,
-      "articlesTotal": 0,
+      "status": "complete",
+      "articleFingerprints": [
+        "d172d34c6c3595639f29",
+        "8bbefb96e54e966b6673",
+        "85be46489b9da2436465",
+        "ce989fbb1638a4050b5e",
+        "8a929da0bc9b23aad1fb",
+        "e10bb0eb53af4d336d35",
+        "a321d0e44d78caf440a9",
+        "4f49af81f2b3c0e5e192",
+        "2a9646832f5097c8f4f5",
+        "f2eadb59c41d6caeab35",
+        "35454c9e2df661757431",
+        "1b433c09101831828660",
+        "632bf68ed3681a2152b5",
+        "44b4df958ceba386d78e",
+        "78d635dd95ddaa7c0038",
+        "6ca5abe2e62dac67cd2e",
+        "86f914b28fe43f10d74a",
+        "c154fbb8ae73e8f1ee77",
+        "7342cec506b08c8e1839",
+        "674ef87db4dd4971a994",
+        "20972821b7663f83c0cd",
+        "e2828da26cfd926d5b42",
+        "268a5b78cc0ba5add59d",
+        "5dba687bcbca84c3b15f",
+        "5e3fcaf671edc6d9883e",
+        "b9d59feb2e07ab948371",
+        "4623d9a3f04920ff7c3f",
+        "bec90ded29b65673405f",
+        "ed7931cbc08698dff0d3",
+        "439fe56020d79e7a4a3c",
+        "bc3b7da233cc8d38647b",
+        "8ba97838fae516073c4a",
+        "8c99e04a211c7934ac42",
+        "e1a1bc026884e909d04e",
+        "1586995af3d623384690",
+        "d6f5a437d31174cc2b14",
+        "293e55dae51cf047f876",
+        "ade9226850b70ca71fa6",
+        "3e068b2226cb7d268260",
+        "fe7b196dd77fb4499f7f",
+        "6aaa426ffac40f18d2e2",
+        "756f9af5e38d5457088a",
+        "f3a044c80bae7ce8c4f6",
+        "6bbaf80de18948df227e",
+        "72bf0a099fb8740c4010",
+        "6ec66aa6f9fa38ae7c78",
+        "7864919d4622cee67e70",
+        "13e7e8311e732ab62705",
+        "ae479fad7731ab3c7e9b",
+        "6b6e293c85c3f92824a6",
+        "11f31e0294a0941f076e",
+        "7965f2a2eb67e9d2c5a2",
+        "8f85e32e44a869cb6dcf",
+        "d47febe3489b34f7f1bd",
+        "3e93942e523a850d701c",
+        "c095853ef1d932939da4",
+        "19c18f08ca0a7d26a3fd",
+        "ba2a383f76ff25d70ddc",
+        "91ad5095eadd709bd716",
+        "2781ba6c0aefeebd8c13",
+        "cfd91cae8a47b842450c",
+        "04f49a9b0ff08c0a0af9",
+        "060b269f61b4bc36fd9e",
+        "c8489613415e4ff1e274",
+        "9931ee1f375e580bc1a6",
+        "0ab84ab11b8c748c5d81",
+        "0b62d01407df5fc880b2",
+        "81eac28300960e3b993e",
+        "38cbaa48301cb5c3c96a",
+        "c7b29d5dd1477c0494aa",
+        "724d8f72ac411049a2b6",
+        "79407a2b0e2f1087d4a4",
+        "1427712f597bed1bf522",
+        "921f6bf0eb0bf5edd5d1",
+        "7e5879487450f0a6e67c",
+        "8c8985e8e7f16909cbd5",
+        "8e338a8a1e6846487a85"
+      ],
+      "articlesProcessed": 77,
+      "articlesTotal": 123,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-11T01:30:40Z",
+      "completedAt": "2026-12-11T01:30:40Z",
       "lastError": null
     },
     "jd-vance:gdelt:42edebe4fb416da4:p1": {
@@ -229,7 +307,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -250,7 +328,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -265,13 +343,265 @@
       "windowEnd": "2025-10-31",
       "page": 1,
       "priority": 63,
-      "status": "pending",
-      "articleFingerprints": [],
-      "articlesProcessed": 0,
-      "articlesTotal": 0,
+      "status": "interrupted",
+      "articleFingerprints": [
+        "35e78e94fb1572ecf7cd",
+        "e515577f4c92c6ba4abb",
+        "d1893072a2083119f788",
+        "9d2cddc2dabfe3d5f8c7",
+        "6c4a6a416da25335753a",
+        "38346176e50b1e00eb9b",
+        "e5155a61cec6efdd927c",
+        "78d16545fe8820181e28",
+        "c3b268cca694cac817b0",
+        "1ab74686e31dc028125e",
+        "0d9c5a8605612d9bbbe2",
+        "8c05337699848b624025",
+        "8e98c8c917759d91431a",
+        "ad1493448b8aed83650e",
+        "34a7c327fb8789433ccb",
+        "fb04ed118738eb4eaff3",
+        "47a91643f09fe16caa7d",
+        "6fef07c250d041dbee4a",
+        "56089d378cc6058c5842",
+        "d11c5721528d1ee9b578",
+        "941d51f21d42ba18b36c",
+        "14b4285de02b6288474c",
+        "ea309d0d446742e6fd43",
+        "929aef60e06b5e801116",
+        "521be487b4e23282d9a8",
+        "315d2a8a114ecad4662c",
+        "c5e593195b410dd5e4d1",
+        "4ab9d38e19e4b2741b2a",
+        "dbcd01ba97b3e123d38d",
+        "4a22648291d32db182e5",
+        "0c1aa229f5833ec6cc02",
+        "730fa933c4f9bbcc1669",
+        "7f9f1f9ec89ae274fe1f",
+        "090d1789eacc0ec17e39",
+        "2d532c1b989ad1bf4dc1",
+        "f9fa471856e2b4423ebf",
+        "b6e37152a52c6e929760",
+        "14119a93d773e620f7f2",
+        "a2825b17abcfacb961ac",
+        "76c331e5c9fb11e70762",
+        "0dd082536bc821ce5a2e",
+        "77c14ab9b49502944090",
+        "421f1998e299396f8a2f",
+        "c545e2df7f24e9f5b712",
+        "35b4cfd46b0139ce4dc3",
+        "f243aa4ab2b6b439aa84",
+        "a7e5f1d6964b9d03c4b1",
+        "c77585a93b854972b6d8",
+        "4d3a6b5481d0e6f6a846",
+        "c9f8e0dc248cea4e6f6b",
+        "99c06ebb5e77e77f4e68",
+        "a9ea445d958c7f1553dd",
+        "36c35c1833aa433f5d1a",
+        "63f20419fafc1626b4d7",
+        "133547973dddbba81b06",
+        "28bb329b41075fb98bc2",
+        "205570dc161739309504",
+        "61e413676742f6f5231b",
+        "48903e68f60edb6a7fb3",
+        "22cdf4ce08c764ab050d",
+        "5fa60290a7d8c62ddc41",
+        "5931826f571400a2b285",
+        "08ff547ec526f2c2c873",
+        "1b4a35d112df19d2e792",
+        "959f9b61c12fb68a3e33",
+        "d4b8f0d36c3965418fd2",
+        "acd2c1d458256fe68ea3",
+        "77f6517af853a776d591",
+        "616ce65b7e9c1178e8c7",
+        "1612ed6e33f832f8cb37",
+        "21ac54478aaa28701876",
+        "e8d7606bd2d4f2b0c07d",
+        "b0e853cce688fe34e230",
+        "b09c90ab04fada9fc060",
+        "6880bfdf0e5bc23f6a71",
+        "a082d743be125540bab6",
+        "1e7c523f7e180d279ea2",
+        "543ddb4029caeb2382a5",
+        "56aee8a354ad437ef332",
+        "6df98d3b651e0dff5a95",
+        "4678ff48e317e6fce19e",
+        "e9249707b13fba4e9c9f",
+        "6f77a14c90f68043eb5a",
+        "af1ca20cafe1702cfaca",
+        "80e728e7c940128daec7",
+        "43053bd102c920fa2552",
+        "ce65ee1669bfd15d2311",
+        "1155382161203b680a24",
+        "02a2a7e1954656ad4831",
+        "5e6e8ca4bafb4cbfcfd2",
+        "00efde258879fe536f05",
+        "2b8e36d6c18a7e045e43",
+        "6178a578d5745ccc13e9",
+        "1b62f51f0e1300ec21a0",
+        "460cf63d2e542aa3addd",
+        "6ab380a7279ff4961ff6",
+        "f14362cdd7762abf5a47",
+        "517bdd65ed36c14dab71",
+        "a5dc6beb50d9c35974cb",
+        "eed0827f0bef414ee329",
+        "9c877b012b6e5e662586",
+        "60c261773ba5986d3854",
+        "5271e3c4506b63993d97",
+        "f3686830b73c196975cd",
+        "42d57b22c1091c08d87b",
+        "8591c4536020e462a88f",
+        "f6259deddc88b7091ff6",
+        "8cdac25f6b173e87fc22",
+        "112f03153e51b9f43200",
+        "526bdd8e288eeda08bbe",
+        "09602c9f9a3123d1cd23",
+        "c6f28b00142b47975171",
+        "991036d783f3c003e76c",
+        "c0fad9b643ef46279479",
+        "dfcde84e51b09b62d5c6",
+        "394b82aa50bd55e1d7d1",
+        "b97860336a70a0253406",
+        "418a8eb370e178939fee",
+        "82acdf74481f0bad619f",
+        "8b887ab3758cd62454b0",
+        "5a10b296510108157d9f",
+        "bf859663a9bb95a0cebf",
+        "55dfdf588b886f6d1442",
+        "a33b30fec983d1df5955",
+        "d274965422e8db789dae",
+        "394ec4082ceface7c175",
+        "5e5d9d3b2b1336453514",
+        "b4e4f9b8a73028fe7f78",
+        "c077ce2068cf2d4a9192",
+        "324f03b8b8765479dbf3",
+        "22262b5d9dbf6187c579",
+        "fa01361e974995258740",
+        "36a1e54f9ccc9c936ab6",
+        "06bd76d66b978b9c0a6a",
+        "ff7f8223e4278a9869b1",
+        "e03b1688c34e40952ba2",
+        "20a0dca10e050311238f",
+        "c6ee24af0e0f4170fd53",
+        "64ed98dc08168766a890",
+        "391fe5de4fb8190066d8",
+        "af882211d439a924ed90",
+        "93d32ed98fb55d614d5a",
+        "24d292e7187e6009270a",
+        "c89f2ec5b7180f1938cb",
+        "82197e90c2ce7ebf6950",
+        "27ed9c64399ab9e1c3ee",
+        "79fe7378c45ddae11721",
+        "0a3df00cfa971d08a54e",
+        "2cf6a931ff27e70fa4f4",
+        "d74947ce58055d60f656",
+        "f7b096de3f29bfdce5ae",
+        "d030f194ee0b7f278930",
+        "0343964b40324669ec3c",
+        "43bdc62f9f022d804bb9",
+        "73a0fd546d277fda3c6b",
+        "cfc3df7443194ebb12bb",
+        "70049e97767333431870",
+        "8cd7b802c153eccf38a3",
+        "5f4b52a39670b9dd7037",
+        "ab999af6eefd68278efd",
+        "95b64cf59f3c5419cfba",
+        "8489a9cae0df1d6413cc",
+        "2d28998c7e010b6525db",
+        "347345b8e36e98dc7989",
+        "aa974b36422a84ec25ff",
+        "5ca5077740afdced4c64",
+        "81aab558c7ac16b3a2ce",
+        "f5c37a3537ed1c86d001",
+        "9847f52b8704c35a1c60",
+        "10d85544c513027e243c",
+        "62f01f67cee0bcb98337",
+        "629de058d9dfe175e039",
+        "35da7c54db020e1b30e7",
+        "8b64c1cac87ac4772b10",
+        "e04d91798f4af06c0032",
+        "31d226013f0b40bb6005",
+        "784d62b56fa1b0b0a51c",
+        "5b32ab9de18442e7ce00",
+        "8c7e97a2ee7c760b2334",
+        "9fc992ba223441cbb092",
+        "c1f614ee27ce50477809",
+        "0543d0e2cbc5174569bb",
+        "0818992493d74cd14265",
+        "42b4080cc8552d28456b",
+        "9a196f417216c9b2d7a0",
+        "0f180a844ef277d50a9e",
+        "dc683cfd77033cd93e3c",
+        "4839b5e438f365f83d4a",
+        "d823e68ddeb2f6fe7c3d",
+        "ca308a67349c31dd08bc",
+        "9131d10a36ecf68c296b",
+        "988ebdc89bddbdcce80b",
+        "0ab945cf03b0c602608b",
+        "e9b8682c421188183a3e",
+        "8cc87a94ef4bff3cc65d",
+        "dd130677f4a544928adc",
+        "62f98d5707f339009c3f",
+        "6ac3ecef5331edc8de13",
+        "b5ad367d9a71bd516393",
+        "be8944ec1feb1686b555",
+        "aab0f30fe2a083aeb932",
+        "9af4d506e4bfe0c8882e",
+        "6b7a60d4aa9163253430",
+        "aea3e0c778301ec29ca5",
+        "a40ddd5f0c084bd51710",
+        "c224dfbe8976d16d011a",
+        "10bab28cdc5623d155f5",
+        "cc55dd330ac26691cfd2",
+        "a2b9c6d610a88d10af1a",
+        "560632966b1108437008",
+        "76b28e13d33d2d82dd52",
+        "fa7cc15dd077480776aa",
+        "4dadca6e3da358118708",
+        "136797a1e4dd6d7c8327",
+        "29b96012b6d6c3d70afc",
+        "1072b7bdc952d64eb10a",
+        "07fc9aa081f8c8cce3d4",
+        "a7c4db3f0064363929f5",
+        "dd27e6776a83cb615d34",
+        "18c4363df303f2896c1e",
+        "5da2393034d613378205",
+        "eba9a43cc4110e2cf25a",
+        "f9e4d41f093490524b2a",
+        "2725ca0090d5d9273b1f",
+        "90cd4cb9b382ab741830",
+        "bc7d14d457767e7dd86b",
+        "a7c11922d45875f456b7",
+        "5391484ff0e5ef338fb9",
+        "090128d898c92508fa06",
+        "6e3f8cc050205e819234",
+        "9e47dda5c4837cc78efe",
+        "ebd4e179d4802b13836e",
+        "b5c9a4a19b82b3f71c02",
+        "345107010ad8d73d154a",
+        "c2984ab250eb0cd9d31c",
+        "c051ae5a53a14fe1e2cd",
+        "a86d439ca28fc70c54e2",
+        "ffe09a642f27f32e9970",
+        "c7e88a09363730e67526",
+        "aac50bf898fee50cfef7",
+        "62f78128e7c11bdd4981",
+        "c3fb7c02e7b8ff89735d",
+        "43e0e50f4e698295faa0",
+        "60cd5ff8093a00e6503d",
+        "176afe601083823e77a7",
+        "b73222b06159a9ebd775",
+        "312e4c0447bdb1a9b583",
+        "fe874d0f7b3d1dba9b9a",
+        "c8ec360fbd37200a174d",
+        "54042d94397da4977754",
+        "fa47f6a1b0929401bf3f"
+      ],
+      "articlesProcessed": 251,
+      "articlesTotal": 576,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:51:14Z",
       "completedAt": null,
       "lastError": null
     },
@@ -292,7 +622,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -313,7 +643,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -328,14 +658,14 @@
       "windowEnd": "2026-12-11",
       "page": 1,
       "priority": 61,
-      "status": "pending",
+      "status": "complete",
       "articleFingerprints": [],
       "articlesProcessed": 0,
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-11T01:40:28Z",
+      "completedAt": "2026-12-11T01:40:28Z",
       "lastError": null
     },
     "gavin-newsom:gdelt:36a21518ef478530:p1": {
@@ -355,7 +685,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -376,7 +706,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -397,7 +727,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -418,7 +748,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -439,7 +769,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -454,14 +784,14 @@
       "windowEnd": "2026-12-11",
       "page": 1,
       "priority": 62,
-      "status": "pending",
+      "status": "complete",
       "articleFingerprints": [],
       "articlesProcessed": 0,
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-11T01:42:52Z",
+      "completedAt": "2026-12-11T01:42:52Z",
       "lastError": null
     },
     "gretchen-whitmer:gdelt:0eaaa77063dc1031:p1": {
@@ -481,7 +811,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -502,7 +832,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -523,7 +853,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -544,7 +874,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -565,7 +895,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -586,7 +916,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -607,7 +937,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -628,7 +958,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -649,7 +979,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -670,7 +1000,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -691,7 +1021,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -712,7 +1042,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -733,7 +1063,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -754,7 +1084,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -775,7 +1105,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -796,7 +1126,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -817,7 +1147,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -838,7 +1168,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -859,7 +1189,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -880,7 +1210,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -901,7 +1231,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -922,7 +1252,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -943,7 +1273,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -964,7 +1294,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -985,7 +1315,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1006,7 +1336,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1027,7 +1357,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1048,7 +1378,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1069,7 +1399,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1084,14 +1414,14 @@
       "windowEnd": "2026-12-11",
       "page": 1,
       "priority": 60,
-      "status": "pending",
+      "status": "complete",
       "articleFingerprints": [],
       "articlesProcessed": 0,
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-11T01:24:45Z",
+      "completedAt": "2026-12-11T01:24:45Z",
       "lastError": null
     },
     "alexandria-ocasio-cortez:gdelt:f0b923c54a9709ed:p1": {
@@ -1111,7 +1441,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1132,7 +1462,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1147,14 +1477,14 @@
       "windowEnd": "2025-10-31",
       "page": 1,
       "priority": 63,
-      "status": "pending",
+      "status": "complete",
       "articleFingerprints": [],
       "articlesProcessed": 0,
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-11T01:44:03Z",
+      "completedAt": "2026-12-11T01:44:03Z",
       "lastError": null
     },
     "alexandria-ocasio-cortez:gdelt:764f5c1c2601c9d7:p1": {
@@ -1174,7 +1504,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1195,7 +1525,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1210,14 +1540,14 @@
       "windowEnd": "2026-12-11",
       "page": 1,
       "priority": 61,
-      "status": "pending",
+      "status": "complete",
       "articleFingerprints": [],
       "articlesProcessed": 0,
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-11T01:41:42Z",
+      "completedAt": "2026-12-11T01:41:42Z",
       "lastError": null
     },
     "jon-ossoff:gdelt:09c075383adf4b49:p1": {
@@ -1237,7 +1567,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1258,7 +1588,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1279,7 +1609,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1300,7 +1630,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1321,7 +1651,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1336,14 +1666,14 @@
       "windowEnd": "2026-12-11",
       "page": 1,
       "priority": 62,
-      "status": "pending",
+      "status": "complete",
       "articleFingerprints": [],
       "articlesProcessed": 0,
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-11T01:43:53Z",
+      "completedAt": "2026-12-11T01:43:53Z",
       "lastError": null
     },
     "ruben-gallego:gdelt:360ad3c1e608e190:p1": {
@@ -1363,7 +1693,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1384,7 +1714,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1405,7 +1735,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1426,7 +1756,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1447,7 +1777,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1468,7 +1798,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1489,7 +1819,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1510,7 +1840,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1531,7 +1861,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1552,7 +1882,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1573,7 +1903,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1594,7 +1924,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1615,7 +1945,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1636,7 +1966,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1657,7 +1987,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1678,7 +2008,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1699,7 +2029,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1720,7 +2050,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1741,7 +2071,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1762,7 +2092,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1783,7 +2113,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1804,7 +2134,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1825,7 +2155,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1846,7 +2176,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1867,7 +2197,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1888,7 +2218,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1909,7 +2239,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1930,7 +2260,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1951,7 +2281,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -1966,14 +2296,95 @@
       "windowEnd": "2026-12-11",
       "page": 1,
       "priority": 60,
-      "status": "pending",
-      "articleFingerprints": [],
-      "articlesProcessed": 0,
-      "articlesTotal": 0,
+      "status": "complete",
+      "articleFingerprints": [
+        "9758f64ed3f1190348ad",
+        "58c125a5ea4fc1a6816b",
+        "65aee5897b318f73a8fa",
+        "d4e2be6b334b69814811",
+        "5bbf876db6d46c4e558f",
+        "a38492caa7868de8c428",
+        "f17159cdf38d852e2cf1",
+        "2b1e91238ada78e7a0b2",
+        "7036b381f0f9b6d38978",
+        "74fe2456faeb11de1abb",
+        "92aa9f86be6db0bf6473",
+        "a78ace28fb7a77a24186",
+        "b8c9c076f8af5594a278",
+        "b787aa560ac594b3f4e9",
+        "27fee1df693545197927",
+        "c8556886e82ae6632838",
+        "a13a730d8f02ab5c5564",
+        "174938b246c6cc5bd199",
+        "e0fba9390a37923fd4ab",
+        "ea08fda7762829ff03b3",
+        "1567aa71f52f231545d4",
+        "ecff8adcc6c01ab78e52",
+        "65dc99046961c5ee033e",
+        "c637c63a4db6064d22f8",
+        "9d96760b2b60ccd44da6",
+        "ae011d0e62749078ef57",
+        "5272affd83a58de10072",
+        "1bdb95b9b07a311ee6d7",
+        "96c17791180cea883848",
+        "d0843793c18520d86ca1",
+        "2b50e39e331f03524280",
+        "e263d14264c883d227ef",
+        "85a60b03c05519565842",
+        "9ec5e7ee2725a4ce0b57",
+        "545c8de87506755ea292",
+        "0f6015422b202c8d1e30",
+        "830121fd03ffe45d6b94",
+        "cf46cf71c50dd0fdbdcc",
+        "e7dc358ae8ad19ec0a6c",
+        "1cf50a73a03cfa78324f",
+        "904b48e4636c56a7df20",
+        "7aad6a3542706d77df2a",
+        "b6e12ef6aaa7b5b2734a",
+        "cf917ba8593f0317f24c",
+        "6db59c1d28c618ba336a",
+        "44a515234fc16a13e644",
+        "ed4ab513807bc5cdf4a5",
+        "ee39ae868accbf42aae6",
+        "bb8185645b63d995748c",
+        "5796121f3fd2c98b0475",
+        "41d43cb41e02a04256a2",
+        "7b7f75f5ac6ca44d010e",
+        "2637b68e5dfe5e571ea2",
+        "c0dd6b12c454429ee22c",
+        "ad9cf7b97d8c00f84a73",
+        "4508c72b919511874191",
+        "b705a579f268224a135a",
+        "c8084194f506d9d60a06",
+        "38d38cbedf96b4e8c9aa",
+        "929cebdebdbf11faa8e4",
+        "013b027e8a245819b546",
+        "c9963cd6fd0399a4aa67",
+        "e249e0690e38ad35bf02",
+        "7e552fb7afc314a1886c",
+        "63572d2f7060b0778edf",
+        "19e001691155ffdf2b8e",
+        "09d89f063e58b8cf54a1",
+        "4d3e1378f4352d8d1443",
+        "157db3e210898fa06274",
+        "7761dd7ce048c06c9d4a",
+        "df7d28bec59dae3c2c24",
+        "5fb03d44a763e6909e60",
+        "bb76a1927fd5b2e51be7",
+        "1e9a58d809ac9868fe10",
+        "89998d7a29bd62a02471",
+        "39e9a8c20de0c6d33290",
+        "dd7d3dbe2d0f6a0e6163",
+        "817bc89ea26d1b9c4c03",
+        "2c61cc7cfd8e53403c70",
+        "de4313e35784c6aaf11b"
+      ],
+      "articlesProcessed": 80,
+      "articlesTotal": 124,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-11T01:28:04Z",
+      "completedAt": "2026-12-11T01:28:04Z",
       "lastError": null
     },
     "chris-murphy:gdelt:f965b87902a5c5ab:p1": {
@@ -1993,7 +2404,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -2014,7 +2425,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -2029,14 +2440,14 @@
       "windowEnd": "2025-10-31",
       "page": 1,
       "priority": 63,
-      "status": "pending",
+      "status": "complete",
       "articleFingerprints": [],
       "articlesProcessed": 0,
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-11T01:45:04Z",
+      "completedAt": "2026-12-11T01:45:04Z",
       "lastError": null
     },
     "chris-murphy:gdelt:6f0b36587f309f05:p1": {
@@ -2056,7 +2467,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -2077,7 +2488,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -2092,14 +2503,137 @@
       "windowEnd": "2026-12-11",
       "page": 1,
       "priority": 61,
-      "status": "pending",
-      "articleFingerprints": [],
-      "articlesProcessed": 0,
-      "articlesTotal": 0,
+      "status": "complete",
+      "articleFingerprints": [
+        "1d79bc3ee9d93aaf4b3a",
+        "7a8221d1616d5557cb84",
+        "f432d55c880743857d2f",
+        "e56a1987dc7225b636b2",
+        "58c125a5ea4fc1a6816b",
+        "2da9e66d062ed19e9e5d",
+        "c55db73527dbae263ee2",
+        "83cdac307dbd7ac0d081",
+        "6fad6c1c4a9ebe2f53f6",
+        "a29c9e09313acd428fde",
+        "39ead6ca443565569c67",
+        "b62db0a739620633168e",
+        "fa5d015cc5a61e401f7d",
+        "1fbfbdf661820630ee3c",
+        "1e3346df3251909428cd",
+        "cf839db3fe14160378b6",
+        "a5a35452963e1adc6128",
+        "e1b9c98b32eacf70295b",
+        "f819bdfc0cde1a67de18",
+        "22cfb4e413c10fa9a8cf",
+        "1c5267871a6cfb610330",
+        "4d63f3e70790e0e81836",
+        "d445ecbeafe917f1d763",
+        "c629e22f88f7308dfdcf",
+        "81300522ab8e0504e99c",
+        "2b1e91238ada78e7a0b2",
+        "a59de70f1c7ef7329004",
+        "258572912d087d32b00e",
+        "0d726c380e592ba092d0",
+        "1b4c3a3cd2c4aa2c3fcc",
+        "728e52d6bb222f7d3ae2",
+        "1ca4b0296932296a3a70",
+        "ef02a54e4599d80d5472",
+        "ddf64264ab63e33009ce",
+        "8387300e8b6629560348",
+        "bfd0d571ec727d2a7a96",
+        "303f4dac8843831c711a",
+        "1089d7dd8c298e41d971",
+        "545f6e7bb035b9a4736e",
+        "73301224e9ad2f77786c",
+        "a114357725083670e77c",
+        "ec22bdeb1d1861041524",
+        "aeea4b9e267ef05ab90c",
+        "107e900392d9da5fc76a",
+        "fba79b1075f20c28a360",
+        "be095de79d0b705eb697",
+        "7250afbea4db2770b51e",
+        "f5eedfb5969dea77a04b",
+        "3d52196eb4f184481645",
+        "3a00019a9910d256ded9",
+        "271fa09c559a576c936a",
+        "23ccfca5b773cc98f986",
+        "1790a77b25d79b1a64f7",
+        "604b4bb8e127ce3fb52a",
+        "ef39c92637234f710a4a",
+        "12d0777a1df8fdbf808e",
+        "14af54675fd8ada51857",
+        "a337fb42f45e073bff92",
+        "fc29306004421b43eded",
+        "d29f4e5c793de5f2cdc5",
+        "5257c39790fc64e8d1fc",
+        "447755627c0167288ce8",
+        "a1dc0a7d6e3db48a0e62",
+        "c74472dc2c47e7d1ea9e",
+        "84e71160c31327f398fa",
+        "4829b67182ad06bfcc6e",
+        "a202710cd2f757b3b777",
+        "1872fa737ff7912d6026",
+        "a77187fbbebb97f20ba3",
+        "cc487b33605e51656614",
+        "439fe56020d79e7a4a3c",
+        "ff445b379d293e729d36",
+        "bae6a623d59873ca30ab",
+        "cb858c240bee95925bef",
+        "59c4673eab8107f73399",
+        "23e6a8cb5ed81bd0a63e",
+        "a572a481af8b5563c8f0",
+        "9f29b8dfad496860d7b4",
+        "b7b71581cbb05ee85df6",
+        "acaa5e1aec1773d1257b",
+        "e0fba9390a37923fd4ab",
+        "5272affd83a58de10072",
+        "2d95d8092dacf827948d",
+        "4990c19b3365efcbaf37",
+        "5f0a053ace893fe6370c",
+        "a081f14a19d1287e2a69",
+        "c7e7ea75b9c29330503a",
+        "4dc374c1f4db09ca32fb",
+        "2b0c9fd853aea6610650",
+        "e438fdde343a9f50e638",
+        "34a1b0f3111f2cc012dd",
+        "4a7976f1bb530b4964de",
+        "828d49f7ce8469fa59e5",
+        "2a19dde96d8d1c4331aa",
+        "8c0157a2df8b67e64a7b",
+        "94b903d574683ef36f93",
+        "674cd24e807b0ccd585e",
+        "fabad004cba4cab49c60",
+        "7f590d0609c23af6cd04",
+        "bcb964586833edc8125f",
+        "bd156a40b781daca9d3e",
+        "2b22e75b3bfa8acd9622",
+        "6d452737958e98373e3d",
+        "216cea8033e1c9a45285",
+        "9ab77a90a9cb5f6dd768",
+        "423f019c11046ad93062",
+        "545c8de87506755ea292",
+        "6db59c1d28c618ba336a",
+        "6d533309fb59477237f4",
+        "41d43cb41e02a04256a2",
+        "c0dd6b12c454429ee22c",
+        "ad9cf7b97d8c00f84a73",
+        "08781e2a50e11820dbbd",
+        "726b80554ab43e4d258f",
+        "c301bc566c9eabf70375",
+        "927625cf3b970699d964",
+        "c5bd74708506782a5f1d",
+        "c10aab947c8302ce93c6",
+        "f910c56c1ce3411dcaa7",
+        "b0753f4f7d9b5ff2c0c7",
+        "793a5fa4c998fdd94c9a",
+        "bede5c68f9dfcf6ca644"
+      ],
+      "articlesProcessed": 122,
+      "articlesTotal": 261,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
-      "completedAt": null,
+      "updatedAt": "2026-12-11T01:39:17Z",
+      "completedAt": "2026-12-11T01:39:17Z",
       "lastError": null
     },
     "andy-beshear:gdelt:2dbd00e1a61c3e97:p1": {
@@ -2119,7 +2653,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -2140,7 +2674,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -2161,7 +2695,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     },
@@ -2182,7 +2716,7 @@
       "articlesTotal": 0,
       "retries": 0,
       "createdAt": "2026-12-11T01:13:06Z",
-      "updatedAt": "2026-12-11T01:13:35Z",
+      "updatedAt": "2026-12-11T01:23:33Z",
       "completedAt": null,
       "lastError": null
     }
@@ -2195,34 +2729,39 @@
       "candidateId": "jd-vance"
     },
     "d172d34c6c3595639f29": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:07Z"
     },
     "85be46489b9da2436465": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:07Z"
     },
     "e10bb0eb53af4d336d35": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:09Z"
     },
     "4f49af81f2b3c0e5e192": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:09Z"
     },
     "2a9646832f5097c8f4f5": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:10Z"
     },
     "673067a5f33bf83323d3": {
       "status": "legacy_extracted",
@@ -2231,10 +2770,11 @@
       "candidateId": "jd-vance"
     },
     "632bf68ed3681a2152b5": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:12Z"
     },
     "777ca4083e6689c6bdf6": {
       "status": "legacy_extracted",
@@ -2243,22 +2783,25 @@
       "candidateId": "jd-vance"
     },
     "c154fbb8ae73e8f1ee77": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:16Z"
     },
     "20972821b7663f83c0cd": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:18Z"
     },
     "e2828da26cfd926d5b42": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:19Z"
     },
     "c48ce38d0e23397601ff": {
       "status": "legacy_extracted",
@@ -2267,28 +2810,32 @@
       "candidateId": "jd-vance"
     },
     "268a5b78cc0ba5add59d": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:20Z"
     },
     "5e3fcaf671edc6d9883e": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:22Z"
     },
     "b9d59feb2e07ab948371": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:23Z"
     },
     "ed7931cbc08698dff0d3": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:23Z"
     },
     "879fb2b5ab8d7763744c": {
       "status": "legacy_extracted",
@@ -2303,46 +2850,53 @@
       "candidateId": "jd-vance"
     },
     "fe7b196dd77fb4499f7f": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:43Z"
     },
     "6aaa426ffac40f18d2e2": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:43Z"
     },
     "756f9af5e38d5457088a": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:44Z"
     },
     "f3a044c80bae7ce8c4f6": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:45Z"
     },
     "6bbaf80de18948df227e": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:46Z"
     },
     "7864919d4622cee67e70": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:47Z"
     },
     "13e7e8311e732ab62705": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:48Z"
     },
     "673c85a8f52a8ca35e41": {
       "status": "legacy_extracted",
@@ -2351,16 +2905,18 @@
       "candidateId": "jd-vance"
     },
     "3e93942e523a850d701c": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:04Z"
     },
     "c095853ef1d932939da4": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:05Z"
     },
     "23ebd6bc415703a11a80": {
       "status": "legacy_extracted",
@@ -2369,16 +2925,18 @@
       "candidateId": "jd-vance"
     },
     "2781ba6c0aefeebd8c13": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:08Z"
     },
     "04f49a9b0ff08c0a0af9": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:10Z"
     },
     "babb8a2a2bb2d89b0e83": {
       "status": "legacy_extracted",
@@ -2387,10 +2945,11 @@
       "candidateId": "jd-vance"
     },
     "c7b29d5dd1477c0494aa": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:14Z"
     },
     "f0caf4abc373cc02dc93": {
       "status": "legacy_extracted",
@@ -2399,10 +2958,11 @@
       "candidateId": "jd-vance"
     },
     "79407a2b0e2f1087d4a4": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:19Z"
     },
     "e4138e0c35da3be98161": {
       "status": "legacy_extracted",
@@ -2417,15 +2977,3467 @@
       "candidateId": "jd-vance"
     },
     "8e338a8a1e6846487a85": {
-      "status": "legacy_extracted",
+      "status": "processed",
       "nlpRuleVersion": "pef-nlp-rules-v5",
-      "needsReprocess": true,
-      "candidateId": "jd-vance"
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:39Z"
+    },
+    "9758f64ed3f1190348ad": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:25:56Z"
+    },
+    "58c125a5ea4fc1a6816b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:08Z"
+    },
+    "65aee5897b318f73a8fa": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:25:56Z"
+    },
+    "d4e2be6b334b69814811": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:25:58Z"
+    },
+    "5bbf876db6d46c4e558f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:25:58Z"
+    },
+    "a38492caa7868de8c428": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:25:59Z"
+    },
+    "f17159cdf38d852e2cf1": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:02Z"
+    },
+    "2b1e91238ada78e7a0b2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:55Z"
+    },
+    "7036b381f0f9b6d38978": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:05Z"
+    },
+    "74fe2456faeb11de1abb": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:19Z"
+    },
+    "92aa9f86be6db0bf6473": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:21Z"
+    },
+    "a78ace28fb7a77a24186": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:23Z"
+    },
+    "b8c9c076f8af5594a278": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:31Z"
+    },
+    "b787aa560ac594b3f4e9": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:32Z"
+    },
+    "27fee1df693545197927": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:34Z"
+    },
+    "c8556886e82ae6632838": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:36Z"
+    },
+    "a13a730d8f02ab5c5564": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:39Z"
+    },
+    "174938b246c6cc5bd199": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:40Z"
+    },
+    "e0fba9390a37923fd4ab": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:36Z"
+    },
+    "ea08fda7762829ff03b3": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:42Z"
+    },
+    "1567aa71f52f231545d4": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:44Z"
+    },
+    "ecff8adcc6c01ab78e52": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:46Z"
+    },
+    "65dc99046961c5ee033e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:46Z"
+    },
+    "c637c63a4db6064d22f8": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:47Z"
+    },
+    "9d96760b2b60ccd44da6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:49Z"
+    },
+    "ae011d0e62749078ef57": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:50Z"
+    },
+    "5272affd83a58de10072": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:37Z"
+    },
+    "1bdb95b9b07a311ee6d7": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:51Z"
+    },
+    "96c17791180cea883848": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:52Z"
+    },
+    "d0843793c18520d86ca1": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:52Z"
+    },
+    "2b50e39e331f03524280": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:56Z"
+    },
+    "e263d14264c883d227ef": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:57Z"
+    },
+    "85a60b03c05519565842": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:58Z"
+    },
+    "9ec5e7ee2725a4ce0b57": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:26:58Z"
+    },
+    "545c8de87506755ea292": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:24Z"
+    },
+    "0f6015422b202c8d1e30": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:00Z"
+    },
+    "830121fd03ffe45d6b94": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:00Z"
+    },
+    "cf46cf71c50dd0fdbdcc": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:01Z"
+    },
+    "e7dc358ae8ad19ec0a6c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:02Z"
+    },
+    "1cf50a73a03cfa78324f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:03Z"
+    },
+    "904b48e4636c56a7df20": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:04Z"
+    },
+    "7aad6a3542706d77df2a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:05Z"
+    },
+    "b6e12ef6aaa7b5b2734a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:06Z"
+    },
+    "cf917ba8593f0317f24c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:06Z"
+    },
+    "6db59c1d28c618ba336a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:24Z"
+    },
+    "44a515234fc16a13e644": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:09Z"
+    },
+    "ed4ab513807bc5cdf4a5": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:10Z"
+    },
+    "ee39ae868accbf42aae6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:13Z"
+    },
+    "bb8185645b63d995748c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:14Z"
+    },
+    "5796121f3fd2c98b0475": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:15Z"
+    },
+    "41d43cb41e02a04256a2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:38Z"
+    },
+    "7b7f75f5ac6ca44d010e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:28Z"
+    },
+    "2637b68e5dfe5e571ea2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:29Z"
+    },
+    "c0dd6b12c454429ee22c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:38Z"
+    },
+    "ad9cf7b97d8c00f84a73": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:39Z"
+    },
+    "4508c72b919511874191": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:30Z"
+    },
+    "b705a579f268224a135a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:31Z"
+    },
+    "c8084194f506d9d60a06": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:32Z"
+    },
+    "38d38cbedf96b4e8c9aa": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:32Z"
+    },
+    "929cebdebdbf11faa8e4": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:33Z"
+    },
+    "013b027e8a245819b546": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:34Z"
+    },
+    "c9963cd6fd0399a4aa67": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:36Z"
+    },
+    "e249e0690e38ad35bf02": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:36Z"
+    },
+    "7e552fb7afc314a1886c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:37Z"
+    },
+    "63572d2f7060b0778edf": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:38Z"
+    },
+    "19e001691155ffdf2b8e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:38Z"
+    },
+    "09d89f063e58b8cf54a1": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:38Z"
+    },
+    "4d3e1378f4352d8d1443": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:40Z"
+    },
+    "157db3e210898fa06274": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:40Z"
+    },
+    "7761dd7ce048c06c9d4a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:42Z"
+    },
+    "df7d28bec59dae3c2c24": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:43Z"
+    },
+    "5fb03d44a763e6909e60": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:44Z"
+    },
+    "bb76a1927fd5b2e51be7": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:44Z"
+    },
+    "1e9a58d809ac9868fe10": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:45Z"
+    },
+    "89998d7a29bd62a02471": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:47Z"
+    },
+    "39e9a8c20de0c6d33290": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:48Z"
+    },
+    "dd7d3dbe2d0f6a0e6163": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:49Z"
+    },
+    "817bc89ea26d1b9c4c03": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:49Z"
+    },
+    "2c61cc7cfd8e53403c70": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:50Z"
+    },
+    "de4313e35784c6aaf11b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "chris-murphy",
+      "processedAt": "2026-12-11T01:27:50Z"
+    },
+    "8bbefb96e54e966b6673": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:07Z"
+    },
+    "ce989fbb1638a4050b5e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:08Z"
+    },
+    "8a929da0bc9b23aad1fb": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:09Z"
+    },
+    "a321d0e44d78caf440a9": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:09Z"
+    },
+    "f2eadb59c41d6caeab35": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:10Z"
+    },
+    "35454c9e2df661757431": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:11Z"
+    },
+    "1b433c09101831828660": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:12Z"
+    },
+    "44b4df958ceba386d78e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:12Z"
+    },
+    "78d635dd95ddaa7c0038": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:13Z"
+    },
+    "6ca5abe2e62dac67cd2e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:15Z"
+    },
+    "86f914b28fe43f10d74a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:16Z"
+    },
+    "7342cec506b08c8e1839": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:16Z"
+    },
+    "674ef87db4dd4971a994": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:17Z"
+    },
+    "5dba687bcbca84c3b15f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:21Z"
+    },
+    "4623d9a3f04920ff7c3f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:23Z"
+    },
+    "bec90ded29b65673405f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:23Z"
+    },
+    "439fe56020d79e7a4a3c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:26Z"
+    },
+    "bc3b7da233cc8d38647b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:26Z"
+    },
+    "8ba97838fae516073c4a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:26Z"
+    },
+    "8c99e04a211c7934ac42": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:26Z"
+    },
+    "e1a1bc026884e909d04e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:27Z"
+    },
+    "1586995af3d623384690": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:28Z"
+    },
+    "d6f5a437d31174cc2b14": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:40Z"
+    },
+    "293e55dae51cf047f876": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:40Z"
+    },
+    "ade9226850b70ca71fa6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:41Z"
+    },
+    "3e068b2226cb7d268260": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:41Z"
+    },
+    "72bf0a099fb8740c4010": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:47Z"
+    },
+    "6ec66aa6f9fa38ae7c78": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:29:47Z"
+    },
+    "ae479fad7731ab3c7e9b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:01Z"
+    },
+    "6b6e293c85c3f92824a6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:01Z"
+    },
+    "11f31e0294a0941f076e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:02Z"
+    },
+    "7965f2a2eb67e9d2c5a2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:02Z"
+    },
+    "8f85e32e44a869cb6dcf": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:03Z"
+    },
+    "d47febe3489b34f7f1bd": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:03Z"
+    },
+    "19c18f08ca0a7d26a3fd": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:05Z"
+    },
+    "ba2a383f76ff25d70ddc": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:06Z"
+    },
+    "91ad5095eadd709bd716": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:07Z"
+    },
+    "cfd91cae8a47b842450c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:09Z"
+    },
+    "060b269f61b4bc36fd9e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:10Z"
+    },
+    "c8489613415e4ff1e274": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:11Z"
+    },
+    "9931ee1f375e580bc1a6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:12Z"
+    },
+    "0ab84ab11b8c748c5d81": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:12Z"
+    },
+    "0b62d01407df5fc880b2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:12Z"
+    },
+    "81eac28300960e3b993e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:13Z"
+    },
+    "38cbaa48301cb5c3c96a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:13Z"
+    },
+    "724d8f72ac411049a2b6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:16Z"
+    },
+    "1427712f597bed1bf522": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:34Z"
+    },
+    "921f6bf0eb0bf5edd5d1": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:36Z"
+    },
+    "7e5879487450f0a6e67c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:38Z"
+    },
+    "8c8985e8e7f16909cbd5": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:30:38Z"
+    },
+    "1d79bc3ee9d93aaf4b3a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:31:52Z"
+    },
+    "7a8221d1616d5557cb84": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:31:54Z"
+    },
+    "f432d55c880743857d2f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:31:55Z"
+    },
+    "e56a1987dc7225b636b2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:07Z"
+    },
+    "2da9e66d062ed19e9e5d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:08Z"
+    },
+    "c55db73527dbae263ee2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:11Z"
+    },
+    "83cdac307dbd7ac0d081": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:11Z"
+    },
+    "6fad6c1c4a9ebe2f53f6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:12Z"
+    },
+    "a29c9e09313acd428fde": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:15Z"
+    },
+    "39ead6ca443565569c67": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:15Z"
+    },
+    "b62db0a739620633168e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:29Z"
+    },
+    "fa5d015cc5a61e401f7d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:30Z"
+    },
+    "1fbfbdf661820630ee3c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:30Z"
+    },
+    "1e3346df3251909428cd": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:31Z"
+    },
+    "cf839db3fe14160378b6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:31Z"
+    },
+    "a5a35452963e1adc6128": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:43Z"
+    },
+    "e1b9c98b32eacf70295b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:45Z"
+    },
+    "f819bdfc0cde1a67de18": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:46Z"
+    },
+    "22cfb4e413c10fa9a8cf": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:50Z"
+    },
+    "1c5267871a6cfb610330": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:51Z"
+    },
+    "4d63f3e70790e0e81836": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:51Z"
+    },
+    "d445ecbeafe917f1d763": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:52Z"
+    },
+    "c629e22f88f7308dfdcf": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:54Z"
+    },
+    "81300522ab8e0504e99c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:55Z"
+    },
+    "a59de70f1c7ef7329004": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:32:58Z"
+    },
+    "258572912d087d32b00e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:11Z"
+    },
+    "0d726c380e592ba092d0": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:12Z"
+    },
+    "1b4c3a3cd2c4aa2c3fcc": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:12Z"
+    },
+    "728e52d6bb222f7d3ae2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:13Z"
+    },
+    "1ca4b0296932296a3a70": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:26Z"
+    },
+    "ef02a54e4599d80d5472": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:27Z"
+    },
+    "ddf64264ab63e33009ce": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:42Z"
+    },
+    "8387300e8b6629560348": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:42Z"
+    },
+    "bfd0d571ec727d2a7a96": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:43Z"
+    },
+    "303f4dac8843831c711a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:43Z"
+    },
+    "1089d7dd8c298e41d971": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:44Z"
+    },
+    "545f6e7bb035b9a4736e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:44Z"
+    },
+    "73301224e9ad2f77786c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:46Z"
+    },
+    "a114357725083670e77c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:47Z"
+    },
+    "ec22bdeb1d1861041524": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:49Z"
+    },
+    "aeea4b9e267ef05ab90c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:50Z"
+    },
+    "107e900392d9da5fc76a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:50Z"
+    },
+    "fba79b1075f20c28a360": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:50Z"
+    },
+    "be095de79d0b705eb697": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:51Z"
+    },
+    "7250afbea4db2770b51e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:52Z"
+    },
+    "f5eedfb5969dea77a04b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:53Z"
+    },
+    "3d52196eb4f184481645": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:53Z"
+    },
+    "3a00019a9910d256ded9": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:54Z"
+    },
+    "271fa09c559a576c936a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:55Z"
+    },
+    "23ccfca5b773cc98f986": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:56Z"
+    },
+    "1790a77b25d79b1a64f7": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:56Z"
+    },
+    "604b4bb8e127ce3fb52a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:57Z"
+    },
+    "ef39c92637234f710a4a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:58Z"
+    },
+    "12d0777a1df8fdbf808e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:33:59Z"
+    },
+    "14af54675fd8ada51857": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:00Z"
+    },
+    "a337fb42f45e073bff92": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:01Z"
+    },
+    "fc29306004421b43eded": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:01Z"
+    },
+    "d29f4e5c793de5f2cdc5": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:01Z"
+    },
+    "5257c39790fc64e8d1fc": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:05Z"
+    },
+    "447755627c0167288ce8": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:19Z"
+    },
+    "a1dc0a7d6e3db48a0e62": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:20Z"
+    },
+    "c74472dc2c47e7d1ea9e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:20Z"
+    },
+    "84e71160c31327f398fa": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:21Z"
+    },
+    "4829b67182ad06bfcc6e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:22Z"
+    },
+    "a202710cd2f757b3b777": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:24Z"
+    },
+    "1872fa737ff7912d6026": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:24Z"
+    },
+    "a77187fbbebb97f20ba3": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:26Z"
+    },
+    "cc487b33605e51656614": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:26Z"
+    },
+    "ff445b379d293e729d36": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:34:51Z"
+    },
+    "bae6a623d59873ca30ab": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:16Z"
+    },
+    "cb858c240bee95925bef": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:17Z"
+    },
+    "59c4673eab8107f73399": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:30Z"
+    },
+    "23e6a8cb5ed81bd0a63e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:32Z"
+    },
+    "a572a481af8b5563c8f0": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:32Z"
+    },
+    "9f29b8dfad496860d7b4": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:33Z"
+    },
+    "b7b71581cbb05ee85df6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:34Z"
+    },
+    "acaa5e1aec1773d1257b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:36Z"
+    },
+    "2d95d8092dacf827948d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:37Z"
+    },
+    "4990c19b3365efcbaf37": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:39Z"
+    },
+    "5f0a053ace893fe6370c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:39Z"
+    },
+    "a081f14a19d1287e2a69": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:42Z"
+    },
+    "c7e7ea75b9c29330503a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:35:55Z"
+    },
+    "4dc374c1f4db09ca32fb": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:36:07Z"
+    },
+    "2b0c9fd853aea6610650": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:36:08Z"
+    },
+    "e438fdde343a9f50e638": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:36:21Z"
+    },
+    "34a1b0f3111f2cc012dd": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:36:36Z"
+    },
+    "4a7976f1bb530b4964de": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:36:37Z"
+    },
+    "828d49f7ce8469fa59e5": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:36:37Z"
+    },
+    "2a19dde96d8d1c4331aa": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:36:38Z"
+    },
+    "8c0157a2df8b67e64a7b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:36:40Z"
+    },
+    "94b903d574683ef36f93": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:36:41Z"
+    },
+    "674cd24e807b0ccd585e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:36:42Z"
+    },
+    "fabad004cba4cab49c60": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:36:42Z"
+    },
+    "7f590d0609c23af6cd04": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:36:43Z"
+    },
+    "bcb964586833edc8125f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:36:47Z"
+    },
+    "bd156a40b781daca9d3e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:37:39Z"
+    },
+    "2b22e75b3bfa8acd9622": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:37:40Z"
+    },
+    "6d452737958e98373e3d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:37:41Z"
+    },
+    "216cea8033e1c9a45285": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:37:44Z"
+    },
+    "9ab77a90a9cb5f6dd768": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:37:57Z"
+    },
+    "423f019c11046ad93062": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:23Z"
+    },
+    "6d533309fb59477237f4": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:24Z"
+    },
+    "08781e2a50e11820dbbd": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:40Z"
+    },
+    "726b80554ab43e4d258f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:41Z"
+    },
+    "c301bc566c9eabf70375": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:56Z"
+    },
+    "927625cf3b970699d964": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:56Z"
+    },
+    "c5bd74708506782a5f1d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:57Z"
+    },
+    "c10aab947c8302ce93c6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:58Z"
+    },
+    "f910c56c1ce3411dcaa7": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:38:59Z"
+    },
+    "b0753f4f7d9b5ff2c0c7": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:39:13Z"
+    },
+    "793a5fa4c998fdd94c9a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:39:14Z"
+    },
+    "bede5c68f9dfcf6ca644": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "andy-beshear",
+      "processedAt": "2026-12-11T01:39:17Z"
+    },
+    "35e78e94fb1572ecf7cd": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:14Z"
+    },
+    "e515577f4c92c6ba4abb": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:16Z"
+    },
+    "d1893072a2083119f788": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:17Z"
+    },
+    "9d2cddc2dabfe3d5f8c7": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:17Z"
+    },
+    "6c4a6a416da25335753a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:18Z"
+    },
+    "38346176e50b1e00eb9b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:21Z"
+    },
+    "e5155a61cec6efdd927c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:21Z"
+    },
+    "78d16545fe8820181e28": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:22Z"
+    },
+    "c3b268cca694cac817b0": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:22Z"
+    },
+    "1ab74686e31dc028125e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:23Z"
+    },
+    "0d9c5a8605612d9bbbe2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:23Z"
+    },
+    "8c05337699848b624025": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:25Z"
+    },
+    "8e98c8c917759d91431a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:25Z"
+    },
+    "ad1493448b8aed83650e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:25Z"
+    },
+    "34a7c327fb8789433ccb": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:27Z"
+    },
+    "fb04ed118738eb4eaff3": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:27Z"
+    },
+    "47a91643f09fe16caa7d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:30Z"
+    },
+    "6fef07c250d041dbee4a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:30Z"
+    },
+    "56089d378cc6058c5842": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:30Z"
+    },
+    "d11c5721528d1ee9b578": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:31Z"
+    },
+    "941d51f21d42ba18b36c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:32Z"
+    },
+    "14b4285de02b6288474c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:34Z"
+    },
+    "ea309d0d446742e6fd43": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:35Z"
+    },
+    "929aef60e06b5e801116": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:37Z"
+    },
+    "521be487b4e23282d9a8": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:38Z"
+    },
+    "315d2a8a114ecad4662c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:39Z"
+    },
+    "c5e593195b410dd5e4d1": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:39Z"
+    },
+    "4ab9d38e19e4b2741b2a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:40Z"
+    },
+    "dbcd01ba97b3e123d38d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:40Z"
+    },
+    "4a22648291d32db182e5": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:41Z"
+    },
+    "0c1aa229f5833ec6cc02": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:43Z"
+    },
+    "730fa933c4f9bbcc1669": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:43Z"
+    },
+    "7f9f1f9ec89ae274fe1f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:44Z"
+    },
+    "090d1789eacc0ec17e39": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:45Z"
+    },
+    "2d532c1b989ad1bf4dc1": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:46Z"
+    },
+    "f9fa471856e2b4423ebf": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:47Z"
+    },
+    "b6e37152a52c6e929760": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:48Z"
+    },
+    "14119a93d773e620f7f2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:48Z"
+    },
+    "a2825b17abcfacb961ac": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:50Z"
+    },
+    "76c331e5c9fb11e70762": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:51Z"
+    },
+    "0dd082536bc821ce5a2e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:52Z"
+    },
+    "77c14ab9b49502944090": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:53Z"
+    },
+    "421f1998e299396f8a2f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:53Z"
+    },
+    "c545e2df7f24e9f5b712": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:55Z"
+    },
+    "35b4cfd46b0139ce4dc3": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:56Z"
+    },
+    "f243aa4ab2b6b439aa84": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:57Z"
+    },
+    "a7e5f1d6964b9d03c4b1": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:57Z"
+    },
+    "c77585a93b854972b6d8": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:46:59Z"
+    },
+    "4d3a6b5481d0e6f6a846": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:00Z"
+    },
+    "c9f8e0dc248cea4e6f6b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:01Z"
+    },
+    "99c06ebb5e77e77f4e68": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:02Z"
+    },
+    "a9ea445d958c7f1553dd": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:03Z"
+    },
+    "36c35c1833aa433f5d1a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:04Z"
+    },
+    "63f20419fafc1626b4d7": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:04Z"
+    },
+    "133547973dddbba81b06": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:10Z"
+    },
+    "28bb329b41075fb98bc2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:13Z"
+    },
+    "205570dc161739309504": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:14Z"
+    },
+    "61e413676742f6f5231b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:15Z"
+    },
+    "48903e68f60edb6a7fb3": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:15Z"
+    },
+    "22cdf4ce08c764ab050d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:16Z"
+    },
+    "5fa60290a7d8c62ddc41": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:17Z"
+    },
+    "5931826f571400a2b285": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:18Z"
+    },
+    "08ff547ec526f2c2c873": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:19Z"
+    },
+    "1b4a35d112df19d2e792": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:19Z"
+    },
+    "959f9b61c12fb68a3e33": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:20Z"
+    },
+    "d4b8f0d36c3965418fd2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:21Z"
+    },
+    "acd2c1d458256fe68ea3": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:22Z"
+    },
+    "77f6517af853a776d591": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:23Z"
+    },
+    "616ce65b7e9c1178e8c7": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:24Z"
+    },
+    "1612ed6e33f832f8cb37": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:25Z"
+    },
+    "21ac54478aaa28701876": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:26Z"
+    },
+    "e8d7606bd2d4f2b0c07d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:27Z"
+    },
+    "b0e853cce688fe34e230": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:27Z"
+    },
+    "b09c90ab04fada9fc060": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:29Z"
+    },
+    "6880bfdf0e5bc23f6a71": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:30Z"
+    },
+    "a082d743be125540bab6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:31Z"
+    },
+    "1e7c523f7e180d279ea2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:31Z"
+    },
+    "543ddb4029caeb2382a5": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:32Z"
+    },
+    "56aee8a354ad437ef332": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:33Z"
+    },
+    "6df98d3b651e0dff5a95": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:33Z"
+    },
+    "4678ff48e317e6fce19e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:34Z"
+    },
+    "e9249707b13fba4e9c9f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:35Z"
+    },
+    "6f77a14c90f68043eb5a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:35Z"
+    },
+    "af1ca20cafe1702cfaca": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:36Z"
+    },
+    "80e728e7c940128daec7": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:40Z"
+    },
+    "43053bd102c920fa2552": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:40Z"
+    },
+    "ce65ee1669bfd15d2311": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:41Z"
+    },
+    "1155382161203b680a24": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:41Z"
+    },
+    "02a2a7e1954656ad4831": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:42Z"
+    },
+    "5e6e8ca4bafb4cbfcfd2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:44Z"
+    },
+    "00efde258879fe536f05": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:45Z"
+    },
+    "2b8e36d6c18a7e045e43": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:45Z"
+    },
+    "6178a578d5745ccc13e9": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:48Z"
+    },
+    "1b62f51f0e1300ec21a0": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:49Z"
+    },
+    "460cf63d2e542aa3addd": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:51Z"
+    },
+    "6ab380a7279ff4961ff6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:51Z"
+    },
+    "f14362cdd7762abf5a47": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:54Z"
+    },
+    "517bdd65ed36c14dab71": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:57Z"
+    },
+    "a5dc6beb50d9c35974cb": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:47:59Z"
+    },
+    "eed0827f0bef414ee329": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:02Z"
+    },
+    "9c877b012b6e5e662586": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:03Z"
+    },
+    "60c261773ba5986d3854": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:03Z"
+    },
+    "5271e3c4506b63993d97": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:05Z"
+    },
+    "f3686830b73c196975cd": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:05Z"
+    },
+    "42d57b22c1091c08d87b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:08Z"
+    },
+    "8591c4536020e462a88f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:10Z"
+    },
+    "f6259deddc88b7091ff6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:11Z"
+    },
+    "8cdac25f6b173e87fc22": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:12Z"
+    },
+    "112f03153e51b9f43200": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:14Z"
+    },
+    "526bdd8e288eeda08bbe": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:14Z"
+    },
+    "09602c9f9a3123d1cd23": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:15Z"
+    },
+    "c6f28b00142b47975171": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:15Z"
+    },
+    "991036d783f3c003e76c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:17Z"
+    },
+    "c0fad9b643ef46279479": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:18Z"
+    },
+    "dfcde84e51b09b62d5c6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:19Z"
+    },
+    "394b82aa50bd55e1d7d1": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:25Z"
+    },
+    "b97860336a70a0253406": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:26Z"
+    },
+    "418a8eb370e178939fee": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:26Z"
+    },
+    "82acdf74481f0bad619f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:30Z"
+    },
+    "8b887ab3758cd62454b0": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:30Z"
+    },
+    "5a10b296510108157d9f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:33Z"
+    },
+    "bf859663a9bb95a0cebf": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:35Z"
+    },
+    "55dfdf588b886f6d1442": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:37Z"
+    },
+    "a33b30fec983d1df5955": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:38Z"
+    },
+    "d274965422e8db789dae": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:38Z"
+    },
+    "394ec4082ceface7c175": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:40Z"
+    },
+    "5e5d9d3b2b1336453514": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:41Z"
+    },
+    "b4e4f9b8a73028fe7f78": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:41Z"
+    },
+    "c077ce2068cf2d4a9192": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:45Z"
+    },
+    "324f03b8b8765479dbf3": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:47Z"
+    },
+    "22262b5d9dbf6187c579": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:50Z"
+    },
+    "fa01361e974995258740": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:51Z"
+    },
+    "36a1e54f9ccc9c936ab6": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:52Z"
+    },
+    "06bd76d66b978b9c0a6a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:53Z"
+    },
+    "ff7f8223e4278a9869b1": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:55Z"
+    },
+    "e03b1688c34e40952ba2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:56Z"
+    },
+    "20a0dca10e050311238f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:57Z"
+    },
+    "c6ee24af0e0f4170fd53": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:57Z"
+    },
+    "64ed98dc08168766a890": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:48:59Z"
+    },
+    "391fe5de4fb8190066d8": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:01Z"
+    },
+    "af882211d439a924ed90": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:01Z"
+    },
+    "93d32ed98fb55d614d5a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:02Z"
+    },
+    "24d292e7187e6009270a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:02Z"
+    },
+    "c89f2ec5b7180f1938cb": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:04Z"
+    },
+    "82197e90c2ce7ebf6950": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:05Z"
+    },
+    "27ed9c64399ab9e1c3ee": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:06Z"
+    },
+    "79fe7378c45ddae11721": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:06Z"
+    },
+    "0a3df00cfa971d08a54e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:07Z"
+    },
+    "2cf6a931ff27e70fa4f4": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:07Z"
+    },
+    "d74947ce58055d60f656": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:09Z"
+    },
+    "f7b096de3f29bfdce5ae": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:11Z"
+    },
+    "d030f194ee0b7f278930": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:13Z"
+    },
+    "0343964b40324669ec3c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:13Z"
+    },
+    "43bdc62f9f022d804bb9": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:14Z"
+    },
+    "73a0fd546d277fda3c6b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:15Z"
+    },
+    "cfc3df7443194ebb12bb": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:17Z"
+    },
+    "70049e97767333431870": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:17Z"
+    },
+    "8cd7b802c153eccf38a3": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:18Z"
+    },
+    "5f4b52a39670b9dd7037": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:19Z"
+    },
+    "ab999af6eefd68278efd": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:20Z"
+    },
+    "95b64cf59f3c5419cfba": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:23Z"
+    },
+    "8489a9cae0df1d6413cc": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:23Z"
+    },
+    "2d28998c7e010b6525db": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:25Z"
+    },
+    "347345b8e36e98dc7989": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:25Z"
+    },
+    "aa974b36422a84ec25ff": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:25Z"
+    },
+    "5ca5077740afdced4c64": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:27Z"
+    },
+    "81aab558c7ac16b3a2ce": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:28Z"
+    },
+    "f5c37a3537ed1c86d001": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:29Z"
+    },
+    "9847f52b8704c35a1c60": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:32Z"
+    },
+    "10d85544c513027e243c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:33Z"
+    },
+    "62f01f67cee0bcb98337": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:35Z"
+    },
+    "629de058d9dfe175e039": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:36Z"
+    },
+    "35da7c54db020e1b30e7": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:37Z"
+    },
+    "8b64c1cac87ac4772b10": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:38Z"
+    },
+    "e04d91798f4af06c0032": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:39Z"
+    },
+    "31d226013f0b40bb6005": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:39Z"
+    },
+    "784d62b56fa1b0b0a51c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:40Z"
+    },
+    "5b32ab9de18442e7ce00": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:41Z"
+    },
+    "8c7e97a2ee7c760b2334": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:41Z"
+    },
+    "9fc992ba223441cbb092": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:42Z"
+    },
+    "c1f614ee27ce50477809": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:43Z"
+    },
+    "0543d0e2cbc5174569bb": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:44Z"
+    },
+    "0818992493d74cd14265": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:45Z"
+    },
+    "42b4080cc8552d28456b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:46Z"
+    },
+    "9a196f417216c9b2d7a0": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:47Z"
+    },
+    "0f180a844ef277d50a9e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:48Z"
+    },
+    "dc683cfd77033cd93e3c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:49Z"
+    },
+    "4839b5e438f365f83d4a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:50Z"
+    },
+    "d823e68ddeb2f6fe7c3d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:50Z"
+    },
+    "ca308a67349c31dd08bc": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:51Z"
+    },
+    "9131d10a36ecf68c296b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:51Z"
+    },
+    "988ebdc89bddbdcce80b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:54Z"
+    },
+    "0ab945cf03b0c602608b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:55Z"
+    },
+    "e9b8682c421188183a3e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:49:59Z"
+    },
+    "8cc87a94ef4bff3cc65d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:03Z"
+    },
+    "dd130677f4a544928adc": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:04Z"
+    },
+    "62f98d5707f339009c3f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:04Z"
+    },
+    "6ac3ecef5331edc8de13": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:05Z"
+    },
+    "b5ad367d9a71bd516393": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:05Z"
+    },
+    "be8944ec1feb1686b555": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:05Z"
+    },
+    "aab0f30fe2a083aeb932": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:06Z"
+    },
+    "9af4d506e4bfe0c8882e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:06Z"
+    },
+    "6b7a60d4aa9163253430": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:07Z"
+    },
+    "aea3e0c778301ec29ca5": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:08Z"
+    },
+    "a40ddd5f0c084bd51710": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:09Z"
+    },
+    "c224dfbe8976d16d011a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:09Z"
+    },
+    "10bab28cdc5623d155f5": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:12Z"
+    },
+    "cc55dd330ac26691cfd2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:15Z"
+    },
+    "a2b9c6d610a88d10af1a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:16Z"
+    },
+    "560632966b1108437008": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:17Z"
+    },
+    "76b28e13d33d2d82dd52": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:17Z"
+    },
+    "fa7cc15dd077480776aa": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:18Z"
+    },
+    "4dadca6e3da358118708": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:19Z"
+    },
+    "136797a1e4dd6d7c8327": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:19Z"
+    },
+    "29b96012b6d6c3d70afc": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:20Z"
+    },
+    "1072b7bdc952d64eb10a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:21Z"
+    },
+    "07fc9aa081f8c8cce3d4": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:21Z"
+    },
+    "a7c4db3f0064363929f5": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:24Z"
+    },
+    "dd27e6776a83cb615d34": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:25Z"
+    },
+    "18c4363df303f2896c1e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:26Z"
+    },
+    "5da2393034d613378205": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:27Z"
+    },
+    "eba9a43cc4110e2cf25a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:28Z"
+    },
+    "f9e4d41f093490524b2a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:29Z"
+    },
+    "2725ca0090d5d9273b1f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:32Z"
+    },
+    "90cd4cb9b382ab741830": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:33Z"
+    },
+    "bc7d14d457767e7dd86b": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:34Z"
+    },
+    "a7c11922d45875f456b7": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:36Z"
+    },
+    "5391484ff0e5ef338fb9": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:36Z"
+    },
+    "090128d898c92508fa06": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:37Z"
+    },
+    "6e3f8cc050205e819234": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:38Z"
+    },
+    "9e47dda5c4837cc78efe": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:38Z"
+    },
+    "ebd4e179d4802b13836e": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:39Z"
+    },
+    "b5c9a4a19b82b3f71c02": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:40Z"
+    },
+    "345107010ad8d73d154a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:41Z"
+    },
+    "c2984ab250eb0cd9d31c": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:44Z"
+    },
+    "c051ae5a53a14fe1e2cd": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:45Z"
+    },
+    "a86d439ca28fc70c54e2": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:45Z"
+    },
+    "ffe09a642f27f32e9970": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:46Z"
+    },
+    "c7e88a09363730e67526": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:48Z"
+    },
+    "aac50bf898fee50cfef7": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:49Z"
+    },
+    "62f78128e7c11bdd4981": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:50Z"
+    },
+    "c3fb7c02e7b8ff89735d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:50Z"
+    },
+    "43e0e50f4e698295faa0": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:51Z"
+    },
+    "60cd5ff8093a00e6503d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:52Z"
+    },
+    "176afe601083823e77a7": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:57Z"
+    },
+    "b73222b06159a9ebd775": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:58Z"
+    },
+    "312e4c0447bdb1a9b583": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:50:58Z"
+    },
+    "fe874d0f7b3d1dba9b9a": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:51:00Z"
+    },
+    "c8ec360fbd37200a174d": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:51:01Z"
+    },
+    "54042d94397da4977754": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:51:02Z"
+    },
+    "fa47f6a1b0929401bf3f": {
+      "status": "processed",
+      "nlpRuleVersion": "pef-nlp-rules-v5",
+      "needsReprocess": false,
+      "candidateId": "jd-vance",
+      "processedAt": "2026-12-11T01:51:06Z"
     }
   },
   "stats": {
-    "tasksComplete": 1,
-    "tasksPending": 103,
+    "tasksComplete": 11,
+    "tasksPending": 93,
     "articlesRetrieved": 0,
     "articlesCachedReused": 0,
     "verifiedEvents": 0,
