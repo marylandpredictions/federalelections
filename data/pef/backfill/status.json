@@ -1,12 +1,12 @@
 {
   "startedAt": "2026-12-10T23:02:56Z",
-  "updatedAt": "2026-12-11T00:12:34Z",
+  "updatedAt": "2026-12-11T00:27:05Z",
   "completedAt": "2026-12-10T23:02:56Z",
-  "status": "complete",
+  "status": "running",
   "completedSteps": [
-    "candidate_discovery",
     "candidate_timelines",
-    "feature_initialization"
+    "feature_initialization",
+    "candidate_discovery"
   ],
   "candidateIds": [
     "jd-vance",
@@ -27,7 +27,6 @@
     "andy-beshear"
   ],
   "completedCandidateBackfills": [
-    "jd-vance",
     "gavin-newsom",
     "gretchen-whitmer",
     "josh-shapiro",
@@ -44,10 +43,14 @@
     "chris-murphy",
     "andy-beshear"
   ],
-  "partialCandidateBackfills": [],
+  "partialCandidateBackfills": [
+    "jd-vance"
+  ],
   "failedCandidateBackfills": [],
   "rateLimitedCandidates": [],
-  "candidateStatuses": {},
+  "candidateStatuses": {
+    "jd-vance": "partial"
+  },
   "national": {
     "status": "not_started",
     "windowsCompleted": [],
@@ -71,12 +74,12 @@
     }
   },
   "calendar": {
-    "status": "partial",
+    "status": "complete",
     "sources": {
       "fec_election_dates": {
-        "ok": false,
-        "error": "offline",
-        "updatedAt": "2026-12-11T00:12:34Z"
+        "ok": true,
+        "error": null,
+        "updatedAt": "2026-12-11T00:20:29Z"
       }
     }
   },
