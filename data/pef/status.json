@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-11T23:06:09Z",
-  "forecastId": "6d550c8f-b320-4560-bf74-0717f3dddb51",
+  "updatedAt": "2026-12-11T23:58:23Z",
+  "forecastId": "26403961-fddf-4938-9712-d2e73a0c6372",
   "modelVersion": "pef-hazard-v2.0",
   "forecastStatus": "experimental_dynamic_forecast",
   "candidateCount": 16,
   "backfill": {
     "startedAt": "2026-12-10T23:02:56Z",
-    "updatedAt": "2026-12-11T23:05:52Z",
+    "updatedAt": "2026-12-11T23:58:04Z",
     "completedAt": "2026-12-10T23:02:56Z",
     "status": "partial",
     "completedSteps": [
@@ -69,7 +69,7 @@
         "fec_election_dates": {
           "ok": true,
           "error": null,
-          "updatedAt": "2026-12-11T22:38:30Z"
+          "updatedAt": "2026-12-11T23:30:41Z"
         }
       }
     },
@@ -79,15 +79,15 @@
       "candidateCount": 16,
       "timelines": 16,
       "partialTimelines": 16,
-      "tasksAttempted": 113177,
+      "tasksAttempted": 104719,
       "tasksCompleted": 6,
-      "articlesRetrieved": 10,
-      "cachedArticlesReused": 0,
+      "articlesRetrieved": 2,
+      "cachedArticlesReused": 209420,
       "eventsExtracted": 0,
       "rateLimitedSkips": 0,
       "queue": {
-        "tasksComplete": 17,
-        "tasksPending": 251,
+        "tasksComplete": 23,
+        "tasksPending": 244,
         "articlesRetrieved": 0,
         "articlesCachedReused": 0,
         "verifiedEvents": 0,
@@ -96,26 +96,26 @@
       },
       "budget": {
         "label": "pef",
-        "elapsedSeconds": 1640.7,
-        "remainingTotalSeconds": 879.3,
-        "remainingResearchSeconds": 39.3,
+        "elapsedSeconds": 1641.0,
+        "remainingTotalSeconds": 879.0,
+        "remainingResearchSeconds": 39.0,
         "researchExhausted": false,
         "totalSeconds": 2520.0,
         "researchSeconds": 1680.0
       },
       "coverageNote": "Stopped early to reserve time for forecast publication",
       "irrelevantArticles": 0,
-      "duplicateArticles": 0,
-      "rssTasks": 113177,
-      "officialTasks": 0,
+      "duplicateArticles": 209420,
+      "rssTasks": 0,
+      "officialTasks": 104719,
       "mediacloudEnabled": false,
       "stopReason": "job_budget_reserved_for_forecast",
       "verificationExamined": 50,
       "verificationPromoted": 0,
-      "verificationRejected": 2,
+      "verificationRejected": 0,
       "coverage": {
-        "taskCount": 268,
-        "retiredArchiveCount": 22,
+        "taskCount": 267,
+        "retiredArchiveCount": 23,
         "bySource": {
           "mediacloud": {
             "pending": 0,
@@ -130,35 +130,35 @@
             "other": 0
           },
           "rss": {
-            "pending": 1,
+            "pending": 0,
             "complete": 6,
             "rate_limited": 0,
             "other": 0
           },
           "official": {
-            "pending": 11,
-            "complete": 0,
+            "pending": 0,
+            "complete": 6,
             "rate_limited": 0,
-            "other": 1
+            "other": 6
           }
         },
         "byPartyProxy": {
           "D": 2,
           "R": 2,
           "O": 2,
-          "ALL": 27
+          "ALL": 26
         },
         "migration": {
           "retiredSuperseded": 0,
           "retiredArchiveCount": 22,
-          "updatedAt": "2026-12-11T22:38:32Z"
+          "updatedAt": "2026-12-11T23:30:43Z"
         }
       },
       "sourceHealth": {
         "updatedAt": null,
         "enabled": 20,
-        "ok": 14,
-        "cooling": 6,
+        "ok": 15,
+        "cooling": 5,
         "error": 0,
         "neverContacted": 3,
         "sources": [
@@ -211,9 +211,9 @@
             "publisher": "Federal Election Commission",
             "method": "page_monitor",
             "enabled": true,
-            "status": "cooling",
-            "lastSuccessAt": null,
-            "lastError": "HTTP 404: Not Found",
+            "status": "ok",
+            "lastSuccessAt": "2026-12-11T23:30:48Z",
+            "lastError": null,
             "relevantArticles": 0,
             "verifiedDevelopments": 0
           },
@@ -278,9 +278,9 @@
             "method": "page_monitor",
             "enabled": true,
             "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:01Z",
+            "lastSuccessAt": "2026-12-11T23:30:47Z",
             "lastError": null,
-            "relevantArticles": 3,
+            "relevantArticles": 6,
             "verifiedDevelopments": 0
           },
           {
@@ -300,7 +300,7 @@
             "method": "page_monitor",
             "enabled": true,
             "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:01Z",
+            "lastSuccessAt": "2026-12-11T23:30:47Z",
             "lastError": null,
             "relevantArticles": 0,
             "verifiedDevelopments": 0
@@ -311,7 +311,7 @@
             "method": "page_monitor",
             "enabled": true,
             "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:01Z",
+            "lastSuccessAt": "2026-12-11T23:30:46Z",
             "lastError": null,
             "relevantArticles": 0,
             "verifiedDevelopments": 0
@@ -322,9 +322,9 @@
             "method": "page_monitor",
             "enabled": true,
             "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:00Z",
+            "lastSuccessAt": "2026-12-11T23:30:45Z",
             "lastError": null,
-            "relevantArticles": 3,
+            "relevantArticles": 6,
             "verifiedDevelopments": 0
           },
           {
@@ -377,7 +377,7 @@
             "method": "page_monitor",
             "enabled": true,
             "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:02Z",
+            "lastSuccessAt": "2026-12-11T23:30:47Z",
             "lastError": null,
             "relevantArticles": 0,
             "verifiedDevelopments": 0
@@ -388,7 +388,7 @@
             "method": "page_monitor",
             "enabled": true,
             "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:00Z",
+            "lastSuccessAt": "2026-12-11T23:30:44Z",
             "lastError": null,
             "relevantArticles": 0,
             "verifiedDevelopments": 0
@@ -410,18 +410,18 @@
             "method": "page_monitor",
             "enabled": true,
             "status": "ok",
-            "lastSuccessAt": "2026-12-11T02:34:02Z",
+            "lastSuccessAt": "2026-12-11T23:30:47Z",
             "lastError": null,
             "relevantArticles": 1,
             "verifiedDevelopments": 0
           }
         ]
       },
-      "tasksSkipped": 113171,
-      "httpRequests": 6,
+      "tasksSkipped": 0,
+      "httpRequests": 11,
       "httpNotModified": 0,
-      "httpFailures": 0,
-      "newArticlesDiscovered": 79,
+      "httpFailures": 3,
+      "newArticlesDiscovered": 0,
       "quotaLedger": {
         "mediacloud": {
           "attempted": 0,
@@ -447,14 +447,17 @@
           "failed": 6,
           "runAttempted": 0
         }
-      }
+      },
+      "researchAttempts": 104719,
+      "schedulerSelections": 104719,
+      "schedulerSkips": 0
     }
   },
-  "lastForecastAttemptedAt": "2026-12-11T23:30:39Z",
-  "lastForecastSuccessfulAt": "2026-12-11T23:06:09Z",
+  "lastForecastAttemptedAt": "2026-12-11T23:58:23Z",
+  "lastForecastSuccessfulAt": "2026-12-11T23:58:23Z",
   "nlpRuleVersion": "pef-nlp-rules-v7",
-  "health": "running",
-  "computeHost": "github-actions",
+  "health": "limited_historical_coverage",
+  "computeHost": "github-actions-or-local",
   "announcementSequence": 1,
   "componentHealth": {
     "nationalNewsIngestion": "not_started",
@@ -470,8 +473,8 @@
     "performanceEvaluation": "healthy"
   },
   "researchQueue": {
-    "tasksComplete": 17,
-    "tasksPending": 251,
+    "tasksComplete": 23,
+    "tasksPending": 244,
     "articlesRetrieved": 0,
     "articlesCachedReused": 0,
     "verifiedEvents": 0,
