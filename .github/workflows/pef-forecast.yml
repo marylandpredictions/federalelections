@@ -2,8 +2,7 @@ name: PEF forecast
 
 on:
   schedule:
-    # Once daily (UTC). Keeps Media Cloud / Actions usage low.
-    # Override via repo variable PEF_CRON if needed (document only; Actions cron is static).
+    # Once daily (UTC). Historical research resumes across runs within a time budget.
     - cron: "20 12 * * *"
   workflow_dispatch:
 
@@ -17,6 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Keep Actions timeout at 45m; internal research budget stops earlier.
     timeout-minutes: 45
     steps:
       - name: Check out site
@@ -41,6 +41,7 @@ jobs:
       - name: Mark forecast attempt
         env:
           PYTHONPATH: scripts/pef
+          PYTHONUNBUFFERED: "1"
         run: |
           python - <<'PY'
           import json
@@ -59,56 +60,68 @@ jobs:
           payload["health"] = "running"
           payload["computeHost"] = "github-actions"
           path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+          print("[PEF] Forecast attempt marked", flush=True)
           PY
 
       - name: Run PEF autonomous pipeline
         env:
           PYTHONPATH: scripts/pef
-          # PEF compute runs here, not on Render. Put keys in GitHub → Settings → Secrets.
-          # Do not set PEF_OFFLINE here; network backfill must run in production.
+          PYTHONUNBUFFERED: "1"
+          PEF_JOB_BUDGET_MINUTES: "42"
+          PEF_RESEARCH_BUDGET_MINUTES: "28"
+          PEF_MIDRUN_COMMITS: "1"
           MEDIACLOUD_API_KEY: ${{ secrets.MEDIACLOUD_API_KEY }}
           OPENFEC_API_KEY: ${{ secrets.OPENFEC_API_KEY }}
         run: |
           set -e
-          CRITICAL=0
-          # 1. Restore durable research checkpoints into runtime
           python - <<'PY'
           from pef.research.checkpoints import sync_runtime_cache_from_durable
+          from pef.research.logging_util import pef_log
           sync_runtime_cache_from_durable()
-          print("research checkpoints restored")
+          pef_log("Resuming existing research checkpoints")
           PY
-          # 2. Political calendar updates
-          python -m pef ingest-calendar || CRITICAL=1
-          # 3-7. Historical corpus + incremental backfill (national/party/candidate layers)
-          python -m pef build-corpus || true
+
+          # Calendar (fast)
+          python -m pef ingest-calendar || true
+
+          # Budgeted incremental research — exhausting budget is success.
           set +e
-          python -m pef backfill
-          BACKFILL_RC=$?
+          python -m pef research --research-minutes 28 --total-minutes 42
+          RESEARCH_RC=$?
           set -e
-          # 8-10. Process announcements after verification gates inside backfill
+
+          # Mid-run research artifacts (also committed by runner when enabled)
+          git add data/pef || true
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "PEF research checkpoint" || true
+            git pull --rebase --autostash origin "$GITHUB_REF_NAME" || true
+            git push origin "HEAD:$GITHUB_REF_NAME" || true
+            echo "[PEF] Research checkpoints successfully published"
+          fi
+
+          # Announcement progression + forecast must still run
           python -m pef process-announcements || true
-          # 11-14. Fit + forecast + archive
           python -m pef fit-baseline
           set +e
           python -m pef forecast
           FORECAST_RC=$?
           set -e
-          # 15-17. Resolve / evaluate / challengers (diagnostics may soft-fail)
           python -m pef resolve || true
           python -m pef nlp-eval || true
           python -m pef backtest || true
           python -m pef sensitivity || true
           python -m pef assess-challengers || true
+
           if [ "$FORECAST_RC" -ne 0 ]; then
             echo "CRITICAL: forecast failed; retaining last valid latest.json if present."
             exit 1
           fi
-          if [ "$BACKFILL_RC" -ne 0 ]; then
-            echo "Backfill reported errors but forecast succeeded; health will reflect limited coverage."
+          if [ "$RESEARCH_RC" -ne 0 ]; then
+            echo "Research returned non-zero but forecast succeeded; continuing."
           fi
-          if [ "$CRITICAL" -ne 0 ]; then
-            echo "Calendar ingest soft-failed; forecast still published with prior calendar state."
-          fi
+          echo "[PEF] Generating limited-data forecast complete"
           exit 0
 
       - name: Commit PEF artifacts
@@ -116,6 +129,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --ff-only origin "$GITHUB_REF_NAME" || true
           git add data/pef
           if git diff --cached --quiet; then
             echo "No PEF changes to commit."

@@ -89,16 +89,35 @@ RELATIVE_DATE = re.compile(
 ABSOLUTE_DATE = re.compile(
     r"\b((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})\b"
 )
-PRIMARY_DATE = re.compile(
-    r"\b((?:Democratic|Republican|GOP)?\s*(?:presidential\s+)?(?:primary|caucus)(?:\s+date)?|"
-    r"Super Tuesday|first[- ]in[- ]the[- ]nation)\b",
+# Require explicit US presidential nomination context — bare "debate"/"primary" is insufficient.
+PRESIDENTIAL_PRIMARY_EVENT = re.compile(
+    r"\b("
+    r"(?:Democratic|Republican|GOP)\s+presidential\s+(?:primary|caucus)|"
+    r"presidential\s+(?:primary|caucus)(?:\s+date|\s+calendar)?|"
+    r"Super Tuesday|"
+    r"Iowa\s+(?:Democratic|Republican|GOP)?\s*caucuses?|"
+    r"New Hampshire\s+presidential\s+primary|"
+    r"first[- ]in[- ]the[- ]nation\s+(?:primary|caucus)"
+    r")\b",
     re.I,
 )
-DEBATE_DATE = re.compile(
-    r"\b((?:presidential\s+)?(?:primary\s+)?debate(?:s)?|"
-    r"debate\s+(?:qualification|qualifying)\s+(?:threshold|deadline|rules?))\b",
+PRESIDENTIAL_DEBATE_EVENT = re.compile(
+    r"\b("
+    r"(?:Democratic|Republican|GOP|CNN|Fox|ABC|NBC|CBS|RNC|DNC)?\s*"
+    r"(?:presidential|primary)\s+debate(?:s)?|"
+    r"debate\s+(?:qualification|qualifying)\s+(?:threshold|deadline|rules?|requirements?)|"
+    r"(?:first|second|third|next)\s+presidential\s+debate|"
+    r"primary\s+debate\s+(?:stage|schedule|night)"
+    r")\b",
     re.I,
 )
+DEBATE_SCHEDULE_CUE = re.compile(
+    r"\b(schedul(?:e|ed|ing)|will (?:be )?held|set for|slated|qualification|qualifying|"
+    r"polling threshold|donor threshold|moderat(?:e|or)|debate stage)\b",
+    re.I,
+)
+PRIMARY_DATE = PRESIDENTIAL_PRIMARY_EVENT
+DEBATE_DATE = PRESIDENTIAL_DEBATE_EVENT
 BALLOT_DEADLINE = re.compile(
     r"\b((?:ballot\s+(?:access|filing)|filing\s+deadline|petition\s+deadline|"
     r"candidate\s+filing)\b.{0,40}\b(?:primary|presidential|president))\b",
@@ -117,6 +136,29 @@ PROPOSED_STATUS = re.compile(r"\b(proposed|tentative|considering|may (?:hold|sch
 CONFIRMED_STATUS = re.compile(r"\b(officially scheduled|confirmed|set for|will be held)\b", re.I)
 CANCELLED_STATUS = re.compile(r"\b(cancelled|canceled|called off|postponed indefinitely)\b", re.I)
 RESCHEDULED_STATUS = re.compile(r"\b(rescheduled|moved (?:to|from)|changed (?:to|from))\b", re.I)
+FOREIGN_POLITICS = re.compile(
+    r"\b(NATO|Germany|German|Hungary|Hungarian|Brussels|European Union|EU\b|Merz|"
+    r"Chancellor|Bundestag|Westminster|Parliament|Kremlin|Beijing|Ukraine war|"
+    r"spousal splitting|tech decoupling|Reddit)\b",
+    re.I,
+)
+POLICY_DEBATE = re.compile(
+    r"\b(policy debate|public debate|congressional debate|floor debate|"
+    r"intervention debate|automotive debate|online debate|debate with|"
+    r"engage(?:s|d|ing)? in debates|worth watching)\b",
+    re.I,
+)
+US_NOMINATION_CONTEXT = re.compile(
+    r"\b(U\.?S\.?|United States|American|Democratic|Republican|GOP|DNC|RNC|"
+    r"presidential|White House|2028|2024 primary|nomination|Iowa|New Hampshire|"
+    r"South Carolina|Nevada|Super Tuesday)\b",
+    re.I,
+)
+PRIMARY_SCHOOL_OR_OTHER = re.compile(
+    r"\b(primary school|primary objective|primary care|primary reason|"
+    r"primary source|primary concern)\b",
+    re.I,
+)
 
 MONTHS = {
     "january": 1,
@@ -333,20 +375,34 @@ def extract_events(
                 verification = "needs_corroboration"
                 reliability = "direct_or_reported"
         elif DEBATE_DATE.search(sentence) and not ANNOUNCE.search(sentence):
+            # Reject foreign/policy/generic debates; require US nomination + schedule cue.
+            if (
+                FOREIGN_POLITICS.search(sentence)
+                or POLICY_DEBATE.search(sentence)
+                or not US_NOMINATION_CONTEXT.search(sentence)
+                or not DEBATE_SCHEDULE_CUE.search(sentence)
+            ):
+                continue
             if re.search(r"qualification|qualifying|threshold", sentence, re.I):
-                event_type, rule_id = "debate_qualification_rule", "debate-qual-v1"
+                event_type, rule_id = "debate_qualification_rule", "debate-qual-v2"
             else:
-                event_type, rule_id = "primary_debate_schedule", "debate-date-v1"
+                event_type, rule_id = "primary_debate_schedule", "debate-date-v2"
             confidence = "medium" if calendar_status in {"confirmed", "officially_scheduled"} else "low"
             verification = "calendar_extracted"
         elif PRIMARY_DATE.search(sentence) and not ANNOUNCE.search(sentence):
+            if PRIMARY_SCHOOL_OR_OTHER.search(sentence) or FOREIGN_POLITICS.search(sentence):
+                continue
+            if not US_NOMINATION_CONTEXT.search(sentence):
+                continue
             if re.search(r"\bcaucus\b", sentence, re.I):
-                event_type, rule_id = "presidential_caucus_date", "caucus-date-v1"
+                event_type, rule_id = "presidential_caucus_date", "caucus-date-v2"
             else:
-                event_type, rule_id = "presidential_primary_date", "primary-date-v1"
+                event_type, rule_id = "presidential_primary_date", "primary-date-v2"
             confidence = "medium" if calendar_status in {"confirmed", "officially_scheduled"} else "low"
             verification = "calendar_extracted"
         elif BALLOT_DEADLINE.search(sentence):
+            if not US_NOMINATION_CONTEXT.search(sentence):
+                continue
             event_type, rule_id = "ballot_access_deadline", "ballot-deadline-v1"
             confidence = "medium"
             verification = "calendar_extracted"
@@ -355,6 +411,8 @@ def extract_events(
             confidence = "medium"
             verification = "calendar_extracted"
         elif PARTY_CALENDAR.search(sentence):
+            if FOREIGN_POLITICS.search(sentence):
+                continue
             event_type, rule_id = "party_calendar_development", "party-calendar-v1"
             confidence = "low"
             verification = "calendar_extracted"

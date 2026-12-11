@@ -11,6 +11,25 @@ BLOCKED_SCHEMES = {"file", "ftp", "data", "javascript"}
 MAX_BYTES = 1_500_000
 
 
+def _is_public_host(host: str) -> bool:
+    host = (host or "").lower().strip(".")
+    if not host or host in {"localhost", "127.0.0.1", "0.0.0.0", "::1"}:
+        return False
+    if host.endswith(".local") or host.endswith(".internal"):
+        return False
+    # Block obvious private / link-local literals.
+    if host.startswith("10.") or host.startswith("192.168.") or host.startswith("169.254."):
+        return False
+    if host.startswith("172."):
+        try:
+            second = int(host.split(".")[1])
+            if 16 <= second <= 31:
+                return False
+        except (IndexError, ValueError):
+            pass
+    return True
+
+
 def _safe_url(url: str) -> bool:
     try:
         parsed = urlparse(url)
@@ -20,12 +39,10 @@ def _safe_url(url: str) -> bool:
         return False
     if parsed.scheme.lower() in BLOCKED_SCHEMES:
         return False
-    host = (parsed.hostname or "").lower()
-    if not host or host in {"localhost", "127.0.0.1", "0.0.0.0"}:
+    # Strip credentials from consideration; never log userinfo.
+    if parsed.username or parsed.password:
         return False
-    if host.startswith("10.") or host.startswith("192.168.") or host.endswith(".local"):
-        return False
-    return True
+    return _is_public_host(parsed.hostname or "")
 
 
 def extract_with_trafilatura(html: str, url: str | None = None) -> str | None:

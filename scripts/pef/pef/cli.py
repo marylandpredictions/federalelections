@@ -25,7 +25,10 @@ from pef.historical.build_corpus import build as build_historical_corpus
 from pef.model.challenger import run_challenger_assessment
 from pef.model.hazard import fit_baseline, generate_forecast, load_announcements
 from pef.nlp.pipeline import evaluate_labeled_examples, extract_events
+from pef.research.budget import ExecutionBudget
 from pef.research.checkpoints import load_research_state, sync_runtime_cache_from_durable
+from pef.research.logging_util import pef_log
+from pef.research.runner import migrate_legacy_research, reprocess_legacy_events, run_research
 
 
 def _load_candidates() -> list[dict]:
@@ -54,8 +57,32 @@ def cmd_status(_: argparse.Namespace) -> int:
 
 
 def cmd_backfill(args: argparse.Namespace) -> int:
-    state = run_initial_backfill(resume=not args.fresh)
-    print(json.dumps(state, indent=2))
+    """Legacy entrypoint — delegates to budgeted research runner."""
+    return cmd_research(args)
+
+
+def cmd_research(args: argparse.Namespace) -> int:
+    ensure_directories()
+    sync_runtime_cache_from_durable()
+    budget = ExecutionBudget.from_env(
+        total_minutes=getattr(args, "total_minutes", None),
+        research_minutes=getattr(args, "research_minutes", None),
+    )
+    pef_log(f"Starting budgeted research (research={budget.research_seconds/60:.0f}m total={budget.total_seconds/60:.0f}m)")
+    if getattr(args, "migrate_only", False):
+        result = migrate_legacy_research()
+        print(json.dumps(result, indent=2))
+        return 0
+    if getattr(args, "reprocess_vance", False):
+        result = reprocess_legacy_events("jd-vance")
+        print(json.dumps(result, indent=2))
+        return 0
+    result = run_research(budget=budget)
+    # Keep legacy initialize path available for seed pool bootstrap if pool missing.
+    if not (DATA_DIR / "candidates" / "2028-pool.json").exists():
+        run_initial_backfill(resume=True)
+    print(json.dumps(result, indent=2))
+    # Exhausting research budget is success.
     return 0
 
 
@@ -208,6 +235,11 @@ def cmd_forecast(args: argparse.Namespace) -> int:
         "componentHealth": components,
         "computeHost": "github-actions-or-local",
         "backfill": research,
+        "researchQueue": (
+            json.loads((DATA_DIR / "research" / "task-queue.json").read_text(encoding="utf-8")).get("stats")
+            if (DATA_DIR / "research" / "task-queue.json").exists()
+            else None
+        ),
     }
     status_path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
     print(
@@ -409,6 +441,13 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("status")
     p_backfill = sub.add_parser("backfill")
     p_backfill.add_argument("--fresh", action="store_true")
+    p_backfill.add_argument("--research-minutes", type=float, default=None)
+    p_backfill.add_argument("--total-minutes", type=float, default=None)
+    p_research = sub.add_parser("research")
+    p_research.add_argument("--research-minutes", type=float, default=None)
+    p_research.add_argument("--total-minutes", type=float, default=None)
+    p_research.add_argument("--migrate-only", action="store_true")
+    p_research.add_argument("--reprocess-vance", action="store_true")
     sub.add_parser("fit-baseline")
     p_forecast = sub.add_parser("forecast")
     p_forecast.add_argument("--as-of", default=None)
@@ -438,6 +477,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = {
         "status": cmd_status,
         "backfill": cmd_backfill,
+        "research": cmd_research,
         "fit-baseline": cmd_fit_baseline,
         "forecast": cmd_forecast,
         "nlp-eval": cmd_nlp_eval,

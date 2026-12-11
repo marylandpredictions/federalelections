@@ -18,7 +18,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from ..config import RUNTIME_DIR, ensure_directories
+from ..config import DATA_DIR, RUNTIME_DIR, ensure_directories
 from .sources import _cache_get, _cache_set, slug_id
 
 US_NATIONAL_COLLECTION = 34412234
@@ -46,13 +46,34 @@ def _week_monday(day: date | None = None) -> date:
 
 
 def _quota_path() -> Path:
+    """Prefer durable data/pef path so quotas survive separate Actions runners."""
     ensure_directories()
-    return RUNTIME_DIR / "cache" / "mediacloud-quota.json"
+    durable = DATA_DIR / "research" / "mediacloud-quota.json"
+    durable.parent.mkdir(parents=True, exist_ok=True)
+    runtime = RUNTIME_DIR / "cache" / "mediacloud-quota.json"
+    if durable.exists():
+        return durable
+    if runtime.exists() and not durable.exists():
+        try:
+            durable.write_text(runtime.read_text(encoding="utf-8"), encoding="utf-8")
+        except Exception:
+            return runtime
+    return durable
 
 
 def _budget_path() -> Path:
     ensure_directories()
-    return RUNTIME_DIR / "cache" / "mediacloud-budget.json"
+    durable = DATA_DIR / "research" / "mediacloud-budget.json"
+    durable.parent.mkdir(parents=True, exist_ok=True)
+    runtime = RUNTIME_DIR / "cache" / "mediacloud-budget.json"
+    if durable.exists():
+        return durable
+    if runtime.exists() and not durable.exists():
+        try:
+            durable.write_text(runtime.read_text(encoding="utf-8"), encoding="utf-8")
+        except Exception:
+            return runtime
+    return durable
 
 
 def quota_exhausted() -> dict[str, Any] | None:

@@ -33,7 +33,28 @@ def resolve_open_forecasts(*, today: str | None = None) -> dict[str, Any]:
 
     resolved_pairs: list[tuple[float, int]] = []
     baseline_pairs: list[tuple[float, int]] = []
+    by_horizon: dict[str, dict[str, list[tuple[float, int]]]] = {}
     rows: list[dict[str, Any]] = []
+
+    # Monitoring coverage gate for negative resolutions.
+    research = {}
+    research_path = DATA_DIR / "research" / "checkpoints.json"
+    if research_path.exists():
+        try:
+            research = json.loads(research_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            research = {}
+    coverage_ok = (research.get("status") in {"complete", "partial"}) and not (
+        (research.get("summary") or {}).get("offlineTimelines")
+    )
+    status_path = DATA_DIR / "status.json"
+    if status_path.exists():
+        try:
+            st = json.loads(status_path.read_text(encoding="utf-8"))
+            if st.get("health") in {"failed", "degraded"}:
+                coverage_ok = False
+        except json.JSONDecodeError:
+            pass
 
     for record in read_ledger():
         forecast = record.get("forecast") or {}
@@ -55,6 +76,18 @@ def resolve_open_forecasts(*, today: str | None = None) -> dict[str, Any]:
             if p is None:
                 continue
             outcome = resolve_horizon(as_of, days, float(p), actual, today)
+            # Do not score negative outcomes during significant source outages / no coverage.
+            if (
+                outcome.get("eligible")
+                and outcome.get("outcome") == 0
+                and not coverage_ok
+            ):
+                outcome = {
+                    **outcome,
+                    "eligible": False,
+                    "status": "deferred",
+                    "reason": "insufficient_monitoring_coverage",
+                }
             row = {
                 "forecastId": record.get("forecastId"),
                 "horizon": key,
@@ -65,15 +98,19 @@ def resolve_open_forecasts(*, today: str | None = None) -> dict[str, Any]:
             rows.append(row)
             if outcome.get("eligible") and outcome.get("outcome") is not None:
                 resolved_pairs.append((float(p), int(outcome["outcome"])))
+                by_horizon.setdefault(key, {"model": [], "baseline": []})
+                by_horizon[key]["model"].append((float(p), int(outcome["outcome"])))
                 bp = base_horizons.get(key)
                 if bp is not None:
                     baseline_pairs.append((float(bp), int(outcome["outcome"])))
+                    by_horizon[key]["baseline"].append((float(bp), int(outcome["outcome"])))
 
     summary = summarize_performance(
         resolved_pairs,
         baseline_pairs,
         distinct_announcements=len({a.get("announced") for a in announcements if a.get("announced")}),
         thresholds=config.publication_thresholds,
+        by_horizon=by_horizon,
     )
     out = {
         "updatedAt": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),

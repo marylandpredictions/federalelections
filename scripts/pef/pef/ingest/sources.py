@@ -112,8 +112,10 @@ def fetch_gdelt_docs(
         articles = payload.get("articles") or []
         _cache_set(key, articles)
         return articles
-    except Exception:
-        _cache_set(key, [])
+    except Exception as error:
+        # Do not cache empty results for rate limits / transient failures.
+        if "429" in str(error) or "rate" in str(error).lower():
+            raise
         raise
 
 
@@ -172,12 +174,12 @@ def fetch_gdelt_historical(
     }
 
 
-def fetch_openfec_filings(name: str, *, cycle: int = 2028, api_key: str = "DEMO_KEY") -> list[dict]:
-    key = f"fec_{cycle}_" + slug_id(name)[:40]
+def fetch_openfec_candidate_search(name: str, *, cycle: int = 2028, api_key: str = "DEMO_KEY") -> list[dict]:
+    """OpenFEC candidate search hits — NOT proof of a presidential campaign filing."""
+    key = f"fec_search_{cycle}_" + slug_id(name)[:40]
     cached = _cache_get(key, max_age_seconds=6 * 3600)
     if cached is not None:
         return cached
-    # OpenFEC candidate search — DEMO_KEY is rate-limited; production can set OPENFEC_API_KEY.
     import os
 
     api_key = os.environ.get("OPENFEC_API_KEY") or api_key
@@ -195,6 +197,56 @@ def fetch_openfec_filings(name: str, *, cycle: int = 2028, api_key: str = "DEMO_
     except Exception:
         _cache_set(key, [])
         raise
+
+
+def fetch_openfec_filings(name: str, *, cycle: int = 2028, api_key: str = "DEMO_KEY") -> list[dict]:
+    """Retrieve filings only after resolving a presidential candidate id.
+
+    Candidate search results alone are never returned as filings.
+    """
+    key = f"fec_filings_{cycle}_" + slug_id(name)[:40]
+    cached = _cache_get(key, max_age_seconds=6 * 3600)
+    if cached is not None:
+        return cached
+    import os
+
+    api_key = os.environ.get("OPENFEC_API_KEY") or api_key
+    matches = fetch_openfec_candidate_search(name, cycle=cycle, api_key=api_key)
+    filings: list[dict] = []
+    for match in matches[:3]:
+        cand_id = match.get("candidate_id")
+        office = (match.get("office") or match.get("office_full") or "").upper()
+        if not cand_id:
+            continue
+        # Require presidential office when the field is present.
+        if office and office not in {"P", "PRESIDENT", ""} and "PRESIDENT" not in office:
+            continue
+        url = (
+            f"https://api.open.fec.gov/v1/candidate/{cand_id}/filings/"
+            f"?cycle={cycle}&api_key={api_key}&per_page=20"
+        )
+        try:
+            payload = _http_get_json(url)
+            for row in payload.get("results") or []:
+                form_type = str(row.get("form_type") or "")
+                # Keep only forms commonly associated with candidacy registration.
+                if form_type and not form_type.upper().startswith(("F1", "F2")):
+                    continue
+                filings.append(
+                    {
+                        **row,
+                        "candidate_id": cand_id,
+                        "candidate_name": match.get("name"),
+                        "fec_form_type": form_type,
+                        "is_presidential_filing": True,
+                        "source_note": "openfec_filings_endpoint",
+                    }
+                )
+            time.sleep(0.25)
+        except Exception:
+            continue
+    _cache_set(key, filings)
+    return filings
 
 
 def fetch_rss_items(feed_url: str, *, limit: int = 40) -> list[dict]:

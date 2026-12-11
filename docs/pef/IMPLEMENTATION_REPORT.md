@@ -2,10 +2,12 @@
 
 Date: 2026-12-10  
 Model version: `pef-hazard-v2.0`  
-NLP rules: `pef-nlp-rules-v4`  
+NLP rules: `pef-nlp-rules-v5`  
 Backtest schema: `pef-backtest-v2`
 
-This report answers the rehabilitation questions with **measured artifacts** under `data/pef/` and tested code paths. It distinguishes implemented code from production-network execution. No production network backfill was run in this rehabilitation pass (`PEF_OFFLINE=1` for local validation).
+This report answers the rehabilitation questions with **measured artifacts** under `data/pef/` and tested code paths. It distinguishes implemented code from production-network execution.
+
+**First network Actions run** (cancelled at ~45m): see `docs/pef/PRODUCTION_RUN_RECOVERY.md` for recovery, resumable queues, debate FP quarantine (**110** rejected / **64** kept), and budgeted research.
 
 ---
 
