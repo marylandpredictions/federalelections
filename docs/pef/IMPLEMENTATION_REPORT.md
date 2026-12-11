@@ -1,193 +1,264 @@
-# PEF Research Optimization — Implementation Report
+# PEF Autonomous Research Source Expansion — Implementation Report
 
 Date: 2026-12-10 (America/New_York)  
-Model version: `pef-hazard-v2.0`  
+Model version: `pef-hazard-v2.0` (unchanged)  
 NLP rules: `pef-nlp-rules-v6`  
-Quota ledger: `pef-quota-ledger-v1`  
-Prior research checkpoint: `186f00cd` · Forecast update: `d58992ac`
+Source registry: `pef-source-registry-v1`  
+Quota ledger: `pef-quota-ledger-v1`
 
-This report covers the post–first-network-run optimization. Claims below are from **offline local execution and tests**. Distinguishes implemented code from independently demonstrated network production behavior.
-
----
-
-## Final checklist answers (brief §51)
-
-### 1. Why Media Cloud account-level usage may differ from the internal counter
-
-**Likely causes (investigation without live diagnostic requests):**
-
-- Each `SearchApi.story_list()` **page** is one provider hit; pagination multiplies quota.
-- Failed requests and client/network retries can consume quota while older PEF code only recorded **successful** pages after completion (`mediacloud-budget.json` showed `used: 4` while `source-quotas` recorded **11** MC successes across mechanisms).
-- Prior executions and non-PEF tools sharing the same API key are invisible to local counters.
-- Response caching avoids repeats only when the local cache key hits; cache misses still bill.
-- Provider dashboard weekly windows may not match PEF’s Monday-keyed local week exactly.
-
-**Conclusion:** one application `story_list()` call ≠ reliably one dashboard unit without HTTP-layer observation. Local accounting is now **conservative and marked uncertain**.
-
-### 2. Whether underlying HTTP requests are now accounted for
-
-**Partially.** Unified `quota_ledger` reserves **before** each Media Cloud page attempt and commits attempted/succeeded/failed/cached/retried counters. The Python client’s internal HTTP is not instrumented packet-by-packet (no live probing). Accounting assumes **≥1 unit per page attempt**, including failures.
-
-### 3. Whether per-run and weekly limits are genuinely enforced
-
-**Yes, locally.** Defaults after reenable: **50/week**, **5/run**, **1 page** per ordinary query. `reserve()` blocks when either cap is exhausted. Cumulative across the whole execution (`runAttempted`), not per-call resets. Env overrides: `PEF_MEDIACLOUD_WEEKLY_BUDGET`, `PEF_MEDIACLOUD_PER_RUN_BUDGET`. Regression: `test_quota_ledger_cumulative_per_run`.
-
-### 4. Whether Media Cloud is disabled by default pending review
-
-**Yes.** `PEF_MEDIACLOUD_ENABLED` unset/false → ingestion skipped; forecast and other sources continue. Workflow does **not** set the enable flag. Reenable: `PEF_MEDIACLOUD_ENABLED=1`.
-
-### 5. Which alternative data sources were implemented
-
-| Source | Status |
-| --- | --- |
-| GDELT | Existing; remains primary live search |
-| OpenFEC | Existing |
-| Public politics RSS (FEC, White House, Ballotpedia) | Implemented in `ingest/free_sources.py` (metadata harvest) |
-| Official page bookmarks (DNC, RNC, FEC, Green Papers) | Catalogued for verification/calendar; not auto-scraped past robots/terms |
-| FEA polling reuse | Inspected; avoid duplicate downloads — reuse when present |
-
-Media Cloud is **supplementary** and paused.
-
-### 6. How interrupted search and article processing now resume
-
-Durable **search manifests** (`data/pef/research/manifests/`) store query, window, article URLs/titles/dates, pagination token, and per-article terminal status. Resume loads the manifest and processes pending articles **without repeating the provider search**.
-
-### 7. Whether historical search windows remain stable
-
-**Yes.** `stable_month_windows()` anchors to calendar month starts (default 3-month partitions). Task ids stay stable as `as_of` advances; only new trailing months append.
-
-### 8. How cumulative political events are preserved
-
-Canonical JSONL store: `data/pef/events/canonical-events.jsonl` via `events/store.py`. `upsert_events` merges by stable `event_id`. Public `verified-developments.json` is rebuilt from the store (verified bucket only). Candidate timelines are **derived views**.
-
-### 9. How previously committed article bodies are being addressed
-
-- Ran `python -m pef redact-articles`: **1003** scanned, **807** redacted to ≤480-char excerpts + content hash, **196** already safe.
-- Future `save_article()` redacts full text by default (`allow_full_text=False`).
-- **No git history rewrite / force-push.** Cleanup is forward-looking file edits; prior commits may still contain full text until a deliberate authorized history cleanup.
-
-### 10. How many existing extracted events were reprocessed
-
-Vance timeline reprocess with NLP v6: examined legacy events → **kept 2**, **rejected 171**, **unresolved 1**. Canonical bootstrap currently holds **345** records (merge of prior developments + timelines).
-
-### 11. How many false positives were rejected
-
-**171** quarantined on Vance reprocess (v6). Additional NLP guards reject court/admin “decisions,” primary polling-as-date, and congressional/policy endorsements (regression-tested).
-
-### 12. How many developments were genuinely verified
-
-**0.** Empty verified feed is intentional and valid. No manufactured verifications.
-
-### 13. Whether the public verified-events fallback was removed
-
-**Yes.** `buildPefEventsBundle()` returns verified-only; empty file → empty state. No timeline substitution.
-
-### 14. Whether candidate timelines correctly reflect new evidence
-
-Timelines are rebuilt from the canonical store; **stale `reprocessedAt` feature override removed**. Features recompute from verified events only.
-
-### 15. What political calendar integrations are operational
-
-- FEC election-dates ingest (best-effort)
-- Stub production calendar reduced to **confirmed election day only** (placeholder FEC “example” deadline removed)
-- Public API filters historical training + past + placeholder rows
-- Upcoming primary/debate dates: **none confirmed** (honest empty state)
-
-### 16. Whether forecast timezone handling was corrected
-
-**Yes.** Default `asOf` uses `America/New_York` via `public_as_of_date()`. Forecast also emits `asOfTimezone`, `generatedAt` (UTC), `publishedAtLocal`.
-
-### 17. What the historical weekday distribution shows
-
-From 128 verified announcements (`data/pef/performance/weekday-effects.json`):
-
-| Weekday | Count | Share |
-| --- | ---: | ---: |
-| Monday | 29 | 22.7% |
-| Tuesday | 21 | 16.4% |
-| Wednesday | 17 | 13.3% |
-| Thursday | 29 | 22.7% |
-| Friday | 10 | 7.8% |
-| Saturday | 9 | 7.0% |
-| Sunday | 13 | 10.2% |
-
-Weekend share ≈ **17.2%**. χ² vs uniform ≈ 23.0 → worth experimental evaluation; **not** applied in production.
-
-### 18. Whether weekday adjustments improve out-of-sample performance
-
-**Not yet evaluated in a production challenger bake-off.** Recommendation: `evaluate_as_experimental_challenger`. `weekdayEffectsInProduction: false`.
-
-### 19. Which statistical coefficients remain unfitted
-
-- Feature logistic coefficients: **unfitted** (fixed priors)
-- Office-class participation priors: **not genuinely fitted** (announcer-heavy pools; heavily shrunk defaults)
-- Weekday multipliers: **not in production**
-
-Fitted: historical timing baseline; next-announcement gaps.
-
-### 20. What forecasting configuration is currently selected
-
-Unified cross-party discrete-time hazard (`pef-hazard-v2.0`) with mixture-cure participation weights. Latest offline status: **`historical_baseline_with_priors`** / public label **“Preliminary forecast”** (seed features no longer trigger `model_forecast`).
-
-### 21. Which public-facing design improvements were implemented
-
-Compact FiveThirtyEight-inspired editorial layout (not a copy): sections A–I, compact typography, synced chart timeframes (3mo/6mo/1y/full), weekly interval labels, candidate axis/residual fixes, verified-only news empty state, ops behind expandable “Data and research status,” plain-language maturity labels.
-
-### 22. Which desktop and mobile screenshots were inspected
-
-Inspected local Node server (`http://127.0.0.1:8000/presidential-entry-forecast`) with real PEF JSON:
-
-- Desktop dark theme: preliminary badge, plain-language 50% headline, At a glance, weekly chart with `Dec. 14–20` style intervals, candidate odds axis, verified-empty and calendar-empty states.
-- Mobile emulation (390×844): same hierarchy loads; chart/timeframe controls remain usable.
-
-Production CDN visual sign-off still pending after deploy.
-
-### 23. Actual regression test results
-
-Offline suite (research optimization + prior PEF suites): **pass** after updating two tests for MC-off defaults and public text redaction. Frontend PEF tests: **5/5 pass**.
-
-### 24. Whether the system can successfully forecast with Media Cloud disabled
-
-**Yes (demonstrated offline).** `python -m pef forecast --as-of 2026-12-10` with MC disabled produced a publishable forecast (`historical_baseline_with_priors`).
-
-### 25. Remaining production-readiness limitations
-
-- Media Cloud quota vs dashboard still **uncertain** until a careful reenable + reconciliation
-- **0** verified contemporary developments
-- Feature coefficients / true participation priors unfitted
-- Weekday effects experimental only
-- Prospective pools still announcer-heavy
-- Full-text may remain in **older git commits** (no history rewrite)
-- Official calendar coverage for 2028 primaries/debates still empty
-- UI visual QA on production CDN pending
-- Do **not** launch unrestricted Media Cloud backfill
+This report answers the §34 checklist for the free-source expansion. Claims distinguish **implemented code**, **offline regression tests**, and **bounded live network probes**. No Media Cloud requests were made during this work.
 
 ---
 
-## Priority completion summary
+## 1. Why did the previous research pass terminate after 11.5 seconds?
 
-| Priority | Focus | Status |
+The production run (`48697246583`) attempted one GDELT task, received HTTP 429, entered GDELT cooldown, and then had **no eligible non-GDELT tasks**. Media Cloud was disabled. The scheduler only queued GDELT/Media Cloud work. The status text incorrectly said “Research budget exhausted” because pending tasks remained while the stop path reused that message.
+
+**Root cause:** source monoculture + inaccurate stop-reason mapping — not an actual 28-minute budget exhaustion.
+
+**Fix:** RSS and official page-monitor tasks are created every run; GDELT quota failures mark provider cooldown and the runner continues with free sources; stop reasons are explicit (`all_available_sources_rate_limited_or_disabled`, `research_budget_exhausted`, `no_eligible_research_tasks`, etc.).
+
+---
+
+## 2. Which free sources are now operational?
+
+| Source | Method | Operational after live probe? |
 | --- | --- | --- |
-| P1 | Pause MC + quota ledger + budgets | Done |
-| P2 | Manifests, stable windows, event store, redact full text | Done |
-| P3 | NLP v6 FPs, verification buckets, verified API | Done (0 verified) |
-| P4 | Free RSS / official source catalog | Done (partial harvest) |
-| P5 | Timezone, weekday study, maturity labels | Done |
-| P6 | Editorial UI redesign | Done (code + unit tests) |
-| P7 | Regression tests + this report | Done |
+| NPR Politics | RSS | **Yes** (200, parseable items) |
+| PBS NewsHour Politics | RSS | **Yes** |
+| The Hill | RSS | **Yes** |
+| Politico Politics | RSS | **Yes** |
+| ABC News Politics | RSS | **Yes** |
+| CBS News Politics | RSS | **Yes** |
+| DNC site | page_monitor | **Yes** (hash + relevant excerpts) |
+| FEC election dates | page_monitor | **Yes** (page retrieved) |
+| FEC dates/deadlines | page_monitor | **Yes** |
+| The Green Papers | page_monitor | **Yes** |
+| FEC press | page_monitor | Converted from dead RSS; not re-probed as page in same batch |
+| OpenFEC | API | Existing; unchanged |
+| GDELT | API | Optional; frequently 429 on Actions IPs |
+| Media Cloud | API | **Disabled** by default |
+
+Catalog-only / not operational after probe: White House briefing RSS (404, disabled), Ballotpedia elections RSS (202 empty, disabled), RNC site (403), Iowa SOS (403), NH SOS (403). Those remain catalogued with health status; not claimed operational.
 
 ---
 
-## Operator notes before next network run
+## 3. Which RSS feeds were actually tested?
 
-1. Leave `PEF_MEDIACLOUD_ENABLED` unset until quota reconciliation.
-2. If reenabling: start at 50/week, 5/run, 1 page; watch provider dashboard vs `data/pef/research/quota-ledger.json`.
-3. Prefer GDELT + RSS + official pages for live monitoring.
-4. Expect empty verified developments until evidence clears verification gates.
-5. Public label should remain **Preliminary forecast** until verified dynamics and fitted coefficients exist.
+Bounded live probe (`data/pef/research/bounded-source-probe.json`):
+
+| Feed ID | HTTP | Usable items |
+| --- | ---: | ---: |
+| npr-politics | 200 | 8 |
+| pbs-newshour-politics | 200 | 8 |
+| the-hill-news | 200 | 8 |
+| politico-politics | 200 | 8 |
+| abc-politics | 200 | 8 |
+| cbs-politics | 200 | 8 |
+| fec-press (old RSS URL) | 404 | 0 → switched to page_monitor |
+| whitehouse-briefing | 404 | 0 → disabled |
+| ballotpedia-elections | 202 | 0 → disabled |
+
+A subsequent short research pass completed **7 RSS tasks** through the main runner (not only the probe script).
 
 ---
 
-## Appendix — prior rehabilitation findings
+## 4. Which official political sources are actively monitored?
 
-See git history of this file and `docs/pef/PRODUCTION_RUN_RECOVERY.md` for the election-date backtest bug (invalid 504-day MAE), corrected LOCO/chronological errors (~106 / ~42 days), Vance recovery, and first Actions run notes.
+Actively retrieved in the live probe / research pass:
+
+- Democrats.org (DNC)
+- FEC election-dates page
+- FEC dates-and-deadlines page
+- The Green Papers
+
+Candidate official monitors (curated, hash-based): CA/PA/MI governor pages and White House VP page (`data/pef/research/candidate-official-sources.json`). These are scheduled as `page_monitor` tasks when enabled in the registry.
+
+Not successfully retrieved this session: RNC (403), Iowa SOS (403), NH SOS (403). Retained for retry/cooldown — not permanently deleted after one failure.
+
+---
+
+## 5. Which sources support historical research?
+
+| Source | Historical capability |
+| --- | --- |
+| GDELT | Windowed Doc API (optional; rate-limited) |
+| Media Cloud | Windowed API (**disabled**) |
+| OpenFEC | Filings / bulk |
+| Official pages | Limited; content-hash change detection only |
+| RSS feeds | **Recent only** — insufficient alone for Nov 2024→present backfill |
+| FEA / local datasets | Reuse existing polling and announcement corpora |
+
+Historical tasks remain GDELT-window based with durable manifests; free sources cover live/contemporary monitoring.
+
+---
+
+## 6. Can research continue when GDELT is unavailable?
+
+**Yes.** Demonstrated:
+
+1. Offline: `test_rss_runs_when_gdelt_fails` — RSS/official complete after mocked GDELT 429; stopReason ≠ budget exhausted; cooling includes `gdelt`.
+2. Live short pass: 7 RSS + 13 official tasks completed; one GDELT cooldown skip; `stopReason=all_available_sources_rate_limited_or_disabled` with research budget remaining.
+
+---
+
+## 7. Are source quotas accurately accounted for?
+
+Unified `data/pef/research/quota-ledger.json` now records RSS, official, GDELT, and Media Cloud attempts. Failed GDELT attempts are committed (not refunded). Regression: `test_failed_gdelt_attempt_counted`.
+
+`source-quotas.json` remains the **cooldown/throttle state** file used by `rate_limit.py`. Attempt totals belong in the quota ledger. Media Cloud stays disabled; conservative MC budgets preserved for future reenablement.
+
+---
+
+## 8. How many unnecessary legacy tasks were retired?
+
+Queue migration on production `task-queue.json`:
+
+- Before: **104** tasks (33 Media Cloud / 71 GDELT)
+- Retired superseded / disabled-source: **22**
+- After: **82** tasks (11 completed Media Cloud retained for audit; pending MC removed)
+- Retired tasks archived under `retiredTasks` (audit preserved)
+
+Further RSS/official tasks are added idempotently on each research run.
+
+---
+
+## 9. How much genuine research was preserved?
+
+- Canonical event store: **345→346** records retained
+- Vance quarantine / rejected decisions sticky via `verificationLocked`
+- Search manifests, article fingerprints, feed checkpoints, official page hashes preserved
+- 11 completed historical Media Cloud windows kept; pending MC not re-run
+
+---
+
+## 10. How are provisional events independently verified?
+
+`events/verify_queue.py` + `promote_with_evidence()`:
+
+- Enqueues provisional/unresolved claims
+- Requires presidential-cycle context
+- Rejects speculative language (`reportedly`, etc.) and historical-cycle false positives
+- Promotes only with official host and/or direct quote for interest/decline/exploratory claims
+- Formal announcements require stronger official confirmation
+- Does **not** use Media Cloud for routine verification
+
+---
+
+## 11. How many previously collected events were reassessed?
+
+`python -m pef reassess-events --limit 400`:
+
+- Examined **235** provisional/speculative on first pass; later passes examined remaining needs-evidence set
+- After tightening verification rules and correcting two premature promotions: store buckets ≈ **verified 0 / provisional 61 / speculative 20 / rejected 264**
+
+---
+
+## 12. How many false positives were rejected?
+
+- Prior Vance reprocess quarantine: **171** (now represented in rejected bucket after bootstrap)
+- Additional reassess rejects from retained archive: on the order of **~90+** beyond the original quarantine (total rejected **264**)
+- Temporary mistaken promotions (2) from overly loose rules were **force-corrected** after speculation/history guards were added
+
+---
+
+## 13. How many contemporary developments were genuinely verified?
+
+**0.**
+
+Empty verified feed is intentional. Two premature “verified” rows from loose rules were corrected back to speculative/rejected. Standards were not weakened to force a milestone.
+
+---
+
+## 14. Were previously quarantined events correctly preserved?
+
+**Yes.** Bootstrap imports `quarantined-events.json` / `quarantinedEvents` as `rejected` + `verificationLocked`. `merge_event` refuses restoration to provisional without `forceVerificationUpdate`. Regression: `test_rejected_not_restored_by_legacy_provisional`.
+
+---
+
+## 15. Which political calendar integrations are operational?
+
+- FEC election-dates / deadlines page monitors (live retrieval OK; few presidential keyword excerpts yet)
+- Green Papers page monitor (relevant excerpts found)
+- Existing `ingest-calendar` CLI path
+- Confirmed upcoming 2028 primary/debate dates: still **none** (honest empty state)
+
+Iowa/NH SOS pages returned 403 from this environment — not claimed operational.
+
+---
+
+## 16. Does candidate discovery use actual newly retrieved evidence?
+
+Infrastructure: candidate official source registry + polling signal fields on seed candidates. Discovery still requires attributable presidential evidence before pool expansion. No automatic promotion from name mentions. Short live pass extracted 1 provisional-class event; no new seed candidates auto-added.
+
+---
+
+## 17. Does the workflow remain functional with Media Cloud disabled?
+
+**Yes.** Workflow keeps `PEF_MEDIACLOUD_ENABLED` unset. Tests assert MC fetch returns disabled with `callsUsed=0`. Forecast generation succeeds with optional sources unavailable. Workflow now also runs `bootstrap-events`, `reassess-events`, and `source-health` around research.
+
+---
+
+## 18. What were the actual test results?
+
+Offline:
+
+- `tests.pef.test_source_expansion` + `test_research_optimization` + `test_rehab_integrity`: **36 tests OK**
+
+Covered behaviors include: RSS/official task creation, GDELT failure isolation, MC off, quota failed attempts, sticky rejected/verified, feed checkpoints, MC task retirement, stop-reason contract, speculation not verified.
+
+---
+
+## 19. What network integrations were independently demonstrated?
+
+1. Bounded RSS/official probe (no MC, no GDELT flood) — results in `bounded-source-probe.json`
+2. Short live `pef research` (~18s elapsed of 2-minute budget): **22 articles retrieved**, **7 RSS tasks**, **13 official tasks**, verification examined 50, stopReason accurate, MC off
+3. No Media Cloud HTTP calls during development probes
+
+---
+
+## 20. What remains incomplete?
+
+- Still **0** verified contemporary developments (evidence quality, not plumbing)
+- GDELT remains unreliable on shared Actions IPs (optional only)
+- Several official sites block automation (403) — need polite alternate endpoints or accept gaps
+- Historical Nov 2024→present backfill still limited without a healthy index provider
+- Candidate discovery not yet expanding the seed pool from live evidence
+- Party coverage imbalance disclosure is tracked in coverage stats but not yet a prominent public callout
+- FEC press page monitor needs a dedicated live confirmation after RSS→page switch
+- Production CDN UI QA after deploy
+- Do **not** reenable Media Cloud until quota reconciliation
+
+---
+
+## Production-readiness criteria (honest)
+
+| Criterion | Status |
+| --- | --- |
+| Several independent working free sources | **Met** (6 RSS + multiple official pages) |
+| RSS executes in main research runner | **Met** |
+| Official monitoring in scheduled pipeline | **Met** |
+| Research continues after GDELT failure | **Met** |
+| No Media Cloud quota consumption | **Met** |
+| Persistent cumulative research | **Met** |
+| Meaningful candidate/party coverage | **Partial** (sources exist; verified events still empty) |
+| Genuine verification process | **Met** (queue + standards; 0 promotions this pass) |
+| Accurate operational reporting | **Met** |
+
+**Verdict:** PEF now has a diversified free research foundation that can operate with Media Cloud disabled and GDELT rate-limited. It is **not** yet a fully evidence-rich contemporary research system, because verification correctly refuses to invent verified developments.
+
+---
+
+## Operator notes
+
+1. Leave Media Cloud disabled.
+2. Treat GDELT as optional; free sources run first (priority 8–9).
+3. Inspect `source-health` / `research/source-registry.json` after each Actions run.
+4. Expect `stopReason` values other than budget exhaustion when providers cool.
+5. Keep public forecast labeled **Preliminary forecast**.
+
+---
+
+## Appendix — prior reports
+
+Earlier Media Cloud pause / NLP v6 / editorial UI findings remain valid; this document supersedes free-source operational claims from the previous optimization report where they conflict.

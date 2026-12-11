@@ -1,25 +1,103 @@
-"""Fair research scheduling across layers, parties, and candidates."""
+"""Fair research scheduling across layers, parties, candidates, and free sources."""
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Any
 
 from ..ingest.mediacloud import mediacloud_enabled
 from ..ingest.queries import QUERY_FAMILIES, candidate_queries
+from ..ingest.source_registry import enabled_sources
 from .queue import stable_month_windows, task_id, upsert_task
 
 
 PRIORITY = {
+    # Free sources first so GDELT/Media Cloud unavailability cannot starve research.
+    "rss_live": 8,
+    "official_monitor": 9,
     "formal_announcement": 10,
+    "verification": 16,
     "calendar": 20,
     "national_recent": 30,
     "party_recent": 35,
     "candidate_recent": 40,
-    "verification": 25,
     "candidate_historical": 60,
     "party_historical": 65,
     "national_historical": 70,
 }
+
+
+def _owner_key(task: dict) -> str:
+    return task.get("candidateId") or task.get("party") or task.get("layer") or task.get("source") or "national"
+
+
+def migrate_legacy_queue(queue: dict[str, Any]) -> dict[str, Any]:
+    """Retire superseded overlapping historical tasks without deleting audit history."""
+    tasks = queue.setdefault("tasks", {})
+    retired = 0
+    archived = queue.setdefault("retiredTasks", {})
+    # Group candidate historical windows by candidate+source overlapping ranges.
+    by_key: dict[str, list[dict]] = {}
+    for task in tasks.values():
+        if task.get("layer") != "candidate":
+            continue
+        if not task.get("windowStart") or not task.get("windowEnd"):
+            continue
+        # Live daily windows (start==end) are not historical.
+        if task.get("windowStart") == task.get("windowEnd"):
+            continue
+        key = f"{task.get('candidateId')}|{task.get('source')}"
+        by_key.setdefault(key, []).append(task)
+
+    for group in by_key.values():
+        # Prefer completed stableWindow tasks; retire incomplete overlapping non-stable duplicates.
+        completed_stable = [t for t in group if t.get("status") == "complete" and t.get("stableWindow")]
+        for task in group:
+            if task.get("status") == "complete":
+                continue
+            if task.get("stableWindow"):
+                continue
+            # If any completed stable window covers this range, retire the legacy pending task.
+            ws, we = task.get("windowStart"), task.get("windowEnd")
+            covered = False
+            for done in completed_stable:
+                if done.get("windowStart") <= ws and done.get("windowEnd") >= we:
+                    covered = True
+                    break
+            # Also retire mediacloud pending when MC disabled.
+            if task.get("source") == "mediacloud" and not mediacloud_enabled():
+                covered = True
+            if covered or (task.get("source") == "mediacloud" and not mediacloud_enabled()):
+                tid = task["taskId"]
+                archived[tid] = {
+                    **task,
+                    "status": "retired_superseded",
+                    "retiredAt": datetime.now(timezone.utc)
+                    .replace(microsecond=0)
+                    .isoformat()
+                    .replace("+00:00", "Z"),
+                }
+                del tasks[tid]
+                retired += 1
+    # Mark disabled-source pending mediacloud tasks as retired even without overlap.
+    for tid, task in list(tasks.items()):
+        if task.get("source") == "mediacloud" and not mediacloud_enabled() and task.get("status") != "complete":
+            archived[tid] = {
+                **task,
+                "status": "retired_source_disabled",
+                "retiredAt": datetime.now(timezone.utc)
+                .replace(microsecond=0)
+                .isoformat()
+                .replace("+00:00", "Z"),
+            }
+            del tasks[tid]
+            retired += 1
+    queue["migration"] = {
+        "retiredSuperseded": retired,
+        "retiredArchiveCount": len(archived),
+        "updatedAt": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+    }
+    return {"retired": retired, "archived": len(archived)}
 
 
 def build_research_tasks(
@@ -31,34 +109,82 @@ def build_research_tasks(
     include_historical: bool = True,
     enable_mediacloud: bool | None = None,
 ) -> int:
-    """Ensure the queue contains fair, prioritized tasks. Idempotent via task ids.
-
-    Historical windows use stable month partitions so advancing `as_of` by one day
-    does not rewrite window boundaries or task ids.
-    """
+    """Ensure the queue contains fair, prioritized tasks. Idempotent via task ids."""
     created = 0
     mc_on = mediacloud_enabled() if enable_mediacloud is None else bool(enable_mediacloud)
+    migrate_legacy_queue(queue)
 
     def add(task: dict[str, Any]) -> None:
         nonlocal created
         before = (queue.get("tasks") or {}).get(task["taskId"])
-        # Skip scheduling Media Cloud tasks when MC is disabled (preserve existing).
         if task.get("source") == "mediacloud" and not mc_on:
-            if before is None:
-                return
+            return
         upsert_task(queue, task)
-        after = (queue.get("tasks") or {})[task["taskId"]]
-        if before is None:
+        if before is None and task["taskId"] in (queue.get("tasks") or {}):
             created += 1
-        elif before.get("status") != after.get("status") and after.get("status") == "pending":
-            pass
 
-    # Persist round-robin cursor for fairness across runs.
     rr = queue.setdefault("roundRobin", {"candidateOffset": 0, "ownerCursor": {}})
 
-    # 1. Formal announcement / discovery searches (recent).
+    # 0. RSS live monitoring tasks — one per enabled feed per day (independent of GDELT).
+    for feed in enabled_sources(method="rss"):
+        fid = feed["id"]
+        tid = task_id(
+            layer="rss",
+            source="rss",
+            query=fid,
+            window_start=as_of[:10],
+            window_end=as_of[:10],
+            page=1,
+        )
+        add(
+            {
+                "taskId": tid,
+                "layer": "rss",
+                "source": "rss",
+                "feedId": fid,
+                "query": fid,
+                "windowStart": as_of[:10],
+                "windowEnd": as_of[:10],
+                "priority": PRIORITY["rss_live"],
+                "status": "pending",
+            }
+        )
+
+    # 0b. Official page monitors.
+    for page in enabled_sources(method="page_monitor"):
+        pid = page["id"]
+        tid = task_id(
+            layer="official",
+            source="official",
+            query=pid,
+            window_start=as_of[:10],
+            window_end=as_of[:10],
+            page=1,
+        )
+        add(
+            {
+                "taskId": tid,
+                "layer": "official",
+                "source": "official",
+                "feedId": pid,
+                "query": pid,
+                "windowStart": as_of[:10],
+                "windowEnd": as_of[:10],
+                "priority": PRIORITY["official_monitor"],
+                "status": "pending",
+            }
+        )
+
+    # 1. Formal announcement / discovery searches (recent) via GDELT when available.
     for query in (QUERY_FAMILIES.get("formal_announcement") or [])[:2]:
-        tid = task_id(layer="national", source="gdelt", query=query, window_start=as_of[:10], window_end=as_of[:10], page=1)
+        tid = task_id(
+            layer="national",
+            source="gdelt",
+            query=query,
+            window_start=as_of[:10],
+            window_end=as_of[:10],
+            page=1,
+        )
         add(
             {
                 "taskId": tid,
@@ -75,7 +201,13 @@ def build_research_tasks(
     # 2. Calendar-oriented searches.
     for family in ("debate_calendar", "primary_calendar", "ballot_access"):
         for query in (QUERY_FAMILIES.get(family) or [])[:1]:
-            tid = task_id(layer="calendar", source="gdelt", query=query, window_start=as_of[:10], window_end=as_of[:10])
+            tid = task_id(
+                layer="calendar",
+                source="gdelt",
+                query=query,
+                window_start=as_of[:10],
+                window_end=as_of[:10],
+            )
             add(
                 {
                     "taskId": tid,
@@ -92,7 +224,14 @@ def build_research_tasks(
     # 3. Party recent.
     for party, family in (("D", "democratic"), ("R", "republican"), ("O", "third_party")):
         for query in (QUERY_FAMILIES.get(family) or [])[:1]:
-            tid = task_id(layer="party", source="gdelt", query=query, party=party, window_start=as_of[:10], window_end=as_of[:10])
+            tid = task_id(
+                layer="party",
+                source="gdelt",
+                query=query,
+                party=party,
+                window_start=as_of[:10],
+                window_end=as_of[:10],
+            )
             add(
                 {
                     "taskId": tid,
@@ -107,9 +246,7 @@ def build_research_tasks(
                 }
             )
 
-    # 4/5. Candidate recent + stable historical windows.
     windows = stable_month_windows(backfill_start, as_of, months_per_window=3) if include_historical else []
-    # Newest windows first for live relevance; older remain pending.
     windows_newest_first = list(reversed(windows))
 
     offset = int(rr.get("candidateOffset") or 0) % max(1, len(candidates) or 1)
@@ -119,7 +256,6 @@ def build_research_tasks(
         cid = candidate["id"]
         name = candidate.get("name") or cid
         aliases = list(candidate.get("aliases") or [])
-        # Recent live monitoring — one high-precision query per candidate per day.
         recent_q = candidate_queries(name, aliases=aliases)[0]
         tid = task_id(
             layer="candidate",
@@ -145,9 +281,7 @@ def build_research_tasks(
         )
 
         for w_i, (w_start, w_end) in enumerate(windows_newest_first):
-            # Media Cloud only when explicitly enabled; otherwise GDELT-only historical.
             source = "mediacloud" if (mc_on and w_i % 4 == 0) else "gdelt"
-            # Use a single high-precision historical query (not broad OR campaign).
             q = candidate_queries(name, aliases=aliases)[0]
             tid = task_id(
                 layer="candidate",
@@ -178,12 +312,16 @@ def build_research_tasks(
     return created
 
 
-def select_next_tasks(queue: dict[str, Any], *, limit: int = 1, cooling_sources: set[str] | None = None) -> list[dict]:
-    """Fair selection: priority first, then round-robin by candidate/party; skip cooling sources entirely."""
-    cooling_sources = cooling_sources or set()
-    # When Media Cloud disabled, never select MC tasks.
+def select_next_tasks(
+    queue: dict[str, Any],
+    *,
+    limit: int = 1,
+    cooling_sources: set[str] | None = None,
+) -> list[dict]:
+    """Fair selection across owners; skip cooling/disabled sources without starving others."""
+    cooling_sources = set(cooling_sources or set())
     if not mediacloud_enabled():
-        cooling_sources = set(cooling_sources) | {"mediacloud"}
+        cooling_sources.add("mediacloud")
 
     eligible = [
         t
@@ -192,35 +330,29 @@ def select_next_tasks(queue: dict[str, Any], *, limit: int = 1, cooling_sources:
         and t.get("source") not in cooling_sources
         and int(t.get("retries") or 0) < 6
     ]
-    eligible.sort(key=lambda t: (int(t.get("priority") or 99), t.get("updatedAt") or "", t.get("taskId") or ""))
-
-    selected: list[dict] = []
-    seen_owners: set[str] = set()
     rr = queue.setdefault("roundRobin", {"ownerCursor": {}})
     owner_cursor = rr.setdefault("ownerCursor", {})
-
-    # Prefer owners with older last-selected timestamps (anti-starvation).
-    def owner_key(task: dict) -> str:
-        return task.get("candidateId") or task.get("party") or task.get("layer") or "national"
 
     eligible.sort(
         key=lambda t: (
             int(t.get("priority") or 99),
-            owner_cursor.get(owner_key(t) or "", ""),
+            owner_cursor.get(_owner_key(t) or "", ""),
             t.get("updatedAt") or "",
             t.get("taskId") or "",
         )
     )
 
+    selected: list[dict] = []
+    seen_owners: set[str] = set()
     for task in eligible:
-        owner = owner_key(task)
+        owner = _owner_key(task)
         if owner in seen_owners:
             continue
         selected.append(task)
         seen_owners.add(owner)
-        from datetime import datetime, timezone
-
-        owner_cursor[owner] = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        owner_cursor[owner] = (
+            datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        )
         if len(selected) >= limit:
             return selected
     for task in eligible:
@@ -230,3 +362,29 @@ def select_next_tasks(queue: dict[str, Any], *, limit: int = 1, cooling_sources:
         if len(selected) >= limit:
             break
     return selected
+
+
+def coverage_stats(queue: dict[str, Any]) -> dict[str, Any]:
+    tasks = list((queue.get("tasks") or {}).values())
+    by_source: dict[str, dict[str, int]] = {}
+    by_party = {"D": 0, "R": 0, "O": 0, "ALL": 0}
+    for task in tasks:
+        src = task.get("source") or "unknown"
+        bucket = by_source.setdefault(src, {"pending": 0, "complete": 0, "rate_limited": 0, "other": 0})
+        st = task.get("status") or "other"
+        if st in bucket:
+            bucket[st] += 1
+        else:
+            bucket["other"] += 1
+        party = task.get("party")
+        if party in by_party:
+            by_party[party] += 1
+        elif task.get("layer") in {"national", "rss", "calendar", "official"}:
+            by_party["ALL"] += 1
+    return {
+        "taskCount": len(tasks),
+        "retiredArchiveCount": len(queue.get("retiredTasks") or {}),
+        "bySource": by_source,
+        "byPartyProxy": by_party,
+        "migration": queue.get("migration"),
+    }

@@ -50,21 +50,25 @@ class MediaCloudGuards(unittest.TestCase):
             ):
                 import pef.config as cfg
 
+                prev = cfg.DATA_DIR
                 cfg.DATA_DIR = Path(tmp)
-                (Path(tmp) / "research").mkdir(parents=True, exist_ok=True)
-                quota_ledger.reset_run_counters()
-                total = 0
-                for _ in range(8):
-                    r = quota_ledger.reserve("mediacloud", 1)
-                    if r.get("ok"):
-                        quota_ledger.commit_attempt("mediacloud", reserved=1, success=True)
-                        total += 1
-                    else:
-                        break
-                self.assertEqual(total, 5)
-                rem = quota_ledger.remaining("mediacloud")
-                self.assertEqual(rem["runRemaining"], 0)
-                self.assertFalse(rem["allowed"])
+                try:
+                    (Path(tmp) / "research").mkdir(parents=True, exist_ok=True)
+                    quota_ledger.reset_run_counters()
+                    total = 0
+                    for _ in range(8):
+                        r = quota_ledger.reserve("mediacloud", 1)
+                        if r.get("ok"):
+                            quota_ledger.commit_attempt("mediacloud", reserved=1, success=True)
+                            total += 1
+                        else:
+                            break
+                    self.assertEqual(total, 5)
+                    rem = quota_ledger.remaining("mediacloud")
+                    self.assertEqual(rem["runRemaining"], 0)
+                    self.assertFalse(rem["allowed"])
+                finally:
+                    cfg.DATA_DIR = prev
 
 
 class ManifestResume(unittest.TestCase):
@@ -73,28 +77,32 @@ class ManifestResume(unittest.TestCase):
             import pef.config as cfg
             from pef.research import manifests as m
 
+            prev = cfg.DATA_DIR
             cfg.DATA_DIR = Path(tmp)
-            (Path(tmp) / "research" / "manifests").mkdir(parents=True, exist_ok=True)
-            task = {
-                "taskId": "cand:gdelt:abc:p1",
-                "source": "gdelt",
-                "query": "test",
-                "windowStart": "2024-01-01",
-                "windowEnd": "2024-03-31",
-                "candidateId": "jane",
-            }
-            articles = [
-                {"url": "https://example.test/1", "title": "Jane runs for president", "published_at": "2024-01-02"},
-                {"url": "https://example.test/2", "title": "Unrelated sports", "published_at": "2024-01-03"},
-            ]
-            manifest = create_manifest_from_search(task, articles=articles, pagination_complete=True)
-            self.assertTrue(manifest["searchRequestCompleted"])
-            self.assertEqual(len(pending_articles(manifest)), 2)
-            set_article_status(manifest, url=articles[0]["url"], fingerprint="f1", status="processed")
-            set_article_status(manifest, url=articles[1]["url"], fingerprint="f2", status="irrelevant")
-            reloaded = load_manifest(task["taskId"])
-            self.assertTrue(manifest_complete_for_task(reloaded))
-            self.assertEqual(len(pending_articles(reloaded)), 0)
+            try:
+                (Path(tmp) / "research" / "manifests").mkdir(parents=True, exist_ok=True)
+                task = {
+                    "taskId": "cand:gdelt:abc:p1",
+                    "source": "gdelt",
+                    "query": "test",
+                    "windowStart": "2024-01-01",
+                    "windowEnd": "2024-03-31",
+                    "candidateId": "jane",
+                }
+                articles = [
+                    {"url": "https://example.test/1", "title": "Jane runs for president", "published_at": "2024-01-02"},
+                    {"url": "https://example.test/2", "title": "Unrelated sports", "published_at": "2024-01-03"},
+                ]
+                manifest = create_manifest_from_search(task, articles=articles, pagination_complete=True)
+                self.assertTrue(manifest["searchRequestCompleted"])
+                self.assertEqual(len(pending_articles(manifest)), 2)
+                set_article_status(manifest, url=articles[0]["url"], fingerprint="f1", status="processed")
+                set_article_status(manifest, url=articles[1]["url"], fingerprint="f2", status="irrelevant")
+                reloaded = load_manifest(task["taskId"])
+                self.assertTrue(manifest_complete_for_task(reloaded))
+                self.assertEqual(len(pending_articles(reloaded)), 0)
+            finally:
+                cfg.DATA_DIR = prev
 
 
 class StableWindows(unittest.TestCase):

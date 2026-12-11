@@ -22,7 +22,8 @@ from typing import Any
 import numpy as np
 
 from .. import MODEL_VERSION
-from ..config import DATA_DIR, PefConfig
+from .. import config as pef_config
+from ..config import PefConfig
 
 
 ELECTION_DATES = {
@@ -158,7 +159,7 @@ class BaselineFit:
 
 
 def load_announcements(path: Path | None = None) -> list[dict]:
-    path = path or DATA_DIR / "historical" / "announcements-verified.json"
+    path = path or pef_config.DATA_DIR / "historical" / "announcements-verified.json"
     payload = json.loads(path.read_text(encoding="utf-8"))
     return list(payload.get("announcements") or [])
 
@@ -176,7 +177,7 @@ def fit_office_priors(
     """
     rows = announcements if announcements is not None else load_announcements()
     excluded = exclude_cycles or set()
-    pools_path = pools_path or DATA_DIR / "historical" / "prospective-pools.json"
+    pools_path = pools_path or pef_config.DATA_DIR / "historical" / "prospective-pools.json"
     pools: dict[str, Any] = {}
     if pools_path.exists():
         pools = json.loads(pools_path.read_text(encoding="utf-8")).get("pools") or {}

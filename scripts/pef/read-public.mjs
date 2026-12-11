@@ -186,11 +186,11 @@ export async function buildPefCalendarBundle(root) {
 }
 
 export async function buildPefOpsBundle(root) {
-  const [status, backfill, events, allDev, nlp, performance, index, calendar, research, announcements, historical, latestForecast] =
+  const [status, backfill, events, allDev, nlp, performance, index, calendar, research, announcements, historical, latestForecast, sourceRegistry, quotaLedger] =
     await Promise.all([
       readPefJson(root, "status.json", {}),
       readPefJson(root, "backfill/status.json", {}),
-      readPefJson(root, "events/verified-developments.json", { count: 0, events: [] }),
+      readPefJson(root, "events/verified-developments.json", { count: 0, items: [] }),
       readPefJson(root, "events/developments-all.json", null),
       readPefJson(root, "performance/nlp-evaluation.json", null),
       readPefJson(root, "performance/latest.json", null),
@@ -200,7 +200,10 @@ export async function buildPefOpsBundle(root) {
       readPefJson(root, "historical/announcements-verified.json", { announcements: [] }),
       readPefJson(root, "historical/prospective-pools.json", { pools: {} }),
       readPefJson(root, "forecasts/latest.json", {}),
+      readPefJson(root, "research/source-registry.json", null),
+      readPefJson(root, "research/quota-ledger.json", null),
     ]);
+  const researchSummary = research?.summary || {};
   const summary = backfill?.summary || {};
   const buckets = allDev?.buckets || summary.bucketCounts || {};
   const eventCount = events?.count ?? (events?.events || []).length;
@@ -213,6 +216,10 @@ export async function buildPefOpsBundle(root) {
     return n + cands.filter((c) => !c.eventuallyAnnounced && !c.actualAnnouncementDate).length;
   }, 0);
   const flags = latestForecast?.methodologyFlags || {};
+  const registrySources = Object.values(sourceRegistry?.sources || {});
+  const enabledSources = registrySources.filter((s) => s.enabled !== false).map((s) => s.id);
+  const okSources = registrySources.filter((s) => s.status === "ok").map((s) => s.id);
+  const coolingSources = registrySources.filter((s) => s.status === "cooling" || s.status === "error").map((s) => s.id);
   return {
     ok: true,
     ops: {
@@ -220,27 +227,37 @@ export async function buildPefOpsBundle(root) {
       historicalAnnouncements: (announcements.announcements || []).length,
       historicalNonRunningProspects: nonRunners,
       historicalArticlesRetrieved: summary.articleLikeRecords ?? 0,
-      contemporaryArticlesRetrieved: summary.articleLikeRecords ?? 0,
-      articlesProcessed: summary.articleLikeRecords ?? 0,
+      contemporaryArticlesRetrieved: researchSummary.articlesRetrieved ?? summary.articleLikeRecords ?? 0,
+      articlesProcessed: researchSummary.articlesRetrieved ?? summary.articleLikeRecords ?? 0,
       fullTextArticles: summary.fullTextArticles ?? 0,
       headlineOnlyRecords: summary.headlineOnlyRecords ?? 0,
-      verifiedEvents: summary.verifiedEvents ?? eventCount,
+      verifiedEvents: buckets.verified ?? eventCount,
+      rejectedEvents: buckets.rejected ?? 0,
       unresolvedEvents: buckets.unresolved ?? 0,
       provisionalEvents: buckets.provisional ?? 0,
       speculativeEvents: buckets.speculative ?? 0,
-      duplicatesRemoved: summary.duplicatesRemoved ?? 0,
+      duplicatesRemoved: researchSummary.duplicateArticles ?? summary.duplicatesRemoved ?? 0,
+      irrelevantArticles: researchSummary.irrelevantArticles ?? 0,
       politicalCalendarEvents: calendar.count ?? calEvents.length,
       confirmedCalendarEvents: confirmedCal,
       tentativeCalendarEvents: tentativeCal,
       calendarRevisions: calEvents.reduce((n, e) => n + ((e.revisionHistory || []).length), 0),
       historicalWindowsCompleted: summary.completeTimelines ?? (research?.completedCandidateBackfills || []).length,
       historicalWindowsPending: summary.partialTimelines ?? (research?.partialCandidateBackfills || []).length,
-      activeSources: backfill?.status === "complete" ? ["gdelt", "openfec", "mediacloud_optional", "fec_calendar"] : ["seed", "fec_calendar_stub"],
-      backfillCoverage: summary.coverageNote || backfill?.status || research?.status || "unknown",
+      activeSources: enabledSources.length
+        ? enabledSources
+        : ["rss", "official", "openfec", "gdelt_optional", "mediacloud_disabled"],
+      sourcesOk: okSources,
+      sourcesUnavailable: coolingSources,
+      researchStopReason: researchSummary.stopReason || null,
+      researchCoverageNote: researchSummary.coverageNote || null,
+      quotaLedger: quotaLedger?.sources || null,
+      backfillCoverage: researchSummary.coverageNote || summary.coverageNote || backfill?.status || research?.status || "unknown",
       researchStatus: research?.status || backfill?.status || "unknown",
+      forecastHealth: status.health || (status.lastForecastSuccessfulAt ? "ok" : "unknown"),
       componentHealth: status.componentHealth || null,
       lastVerifiedDevelopment: latestEvent?.event_date || latestEvent?.eventDate || null,
-      lastNewsIngestion: backfill?.updatedAt || backfill?.completedAt || null,
+      lastNewsIngestion: research?.updatedAt || backfill?.updatedAt || backfill?.completedAt || null,
       lastFecIngestion: backfill?.updatedAt || backfill?.completedAt || null,
       lastNlpProcessing: nlp?.nlpRuleVersion ? status.updatedAt || null : null,
       lastForecastAttemptedAt: status.lastForecastAttemptedAt || status.updatedAt || null,

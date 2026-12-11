@@ -90,11 +90,17 @@ jobs:
           # Calendar (fast)
           python -m pef ingest-calendar || true
 
-          # Budgeted incremental research — exhausting budget is success.
+          # Bootstrap sticky rejected/quarantined into canonical store; reassess provisional archive.
+          python -m pef bootstrap-events || true
+          python -m pef reassess-events --limit 400 || true
+
+          # Budgeted incremental research (RSS + official + optional GDELT). Media Cloud off.
+          # Exhausting budget is success; GDELT 429 must not abort free-source stages.
           set +e
           python -m pef research --research-minutes 28 --total-minutes 42
           RESEARCH_RC=$?
           set -e
+          python -m pef source-health || true
 
           # Mid-run research artifacts — only report success after push verifies.
           git add data/pef || true

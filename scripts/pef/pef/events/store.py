@@ -7,8 +7,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from ..config import DATA_DIR, ensure_directories
-from .verification import classify_extraction, dedupe_syndicated, partition_events
+from .. import config as pef_config
+from ..config import ensure_directories
+from .verification import (
+    classify_extraction,
+    dedupe_syndicated,
+    merge_verification_state,
+    partition_events,
+)
 
 
 def _utc_now() -> str:
@@ -17,13 +23,13 @@ def _utc_now() -> str:
 
 def store_path() -> Path:
     ensure_directories()
-    path = DATA_DIR / "events" / "canonical-events.jsonl"
+    path = pef_config.DATA_DIR / "events" / "canonical-events.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
 
 
 def index_path() -> Path:
-    return DATA_DIR / "events" / "canonical-index.json"
+    return pef_config.DATA_DIR / "events" / "canonical-index.json"
 
 
 def load_all_events() -> list[dict[str, Any]]:
@@ -48,21 +54,54 @@ def merge_event(existing: dict[str, Any] | None, incoming: dict[str, Any]) -> di
         row.setdefault("createdAt", _utc_now())
         row["updatedAt"] = _utc_now()
         row.setdefault("revisionHistory", [])
+        row.setdefault("verification_bucket", classify_extraction(row))
+        if row.get("quarantined") or row.get("rejection_reason"):
+            row["verification_bucket"] = "rejected"
+            row["verificationLocked"] = True
         return row
     merged = dict(existing)
     history = list(existing.get("revisionHistory") or [])
     changed = False
     for key, value in incoming.items():
-        if key in {"revisionHistory", "createdAt"}:
+        if key in {"revisionHistory", "createdAt", "verification_bucket"}:
             continue
         if value is None:
             continue
         if existing.get(key) != value and key not in {"updatedAt"}:
-            if key in {"verification_bucket", "verification_status", "event_type", "event_date"}:
+            if key in {"verification_status", "event_type", "event_date"}:
                 history.append({"at": _utc_now(), "field": key, "from": existing.get(key), "to": value})
                 changed = True
             merged[key] = value
             changed = True
+    # Sticky verification transitions.
+    new_bucket = merge_verification_state(existing, incoming)
+    if new_bucket != existing.get("verification_bucket"):
+        history.append(
+            {
+                "at": _utc_now(),
+                "field": "verification_bucket",
+                "from": existing.get("verification_bucket"),
+                "to": new_bucket,
+            }
+        )
+        merged["verification_bucket"] = new_bucket
+        changed = True
+    else:
+        merged["verification_bucket"] = existing.get("verification_bucket") or new_bucket
+    if incoming.get("forceVerificationUpdate"):
+        # Documented correction path may change lock / terminal bucket.
+        merged["verificationLocked"] = bool(incoming.get("verificationLocked"))
+        if incoming.get("verification_bucket"):
+            merged["verification_bucket"] = incoming["verification_bucket"]
+        merged.pop("forceVerificationUpdate", None)
+    elif existing.get("verificationLocked"):
+        merged["verificationLocked"] = True
+    if (existing.get("quarantined") or incoming.get("quarantined")) and not incoming.get(
+        "forceVerificationUpdate"
+    ):
+        merged["quarantined"] = True
+        merged["verification_bucket"] = "rejected"
+        merged["verificationLocked"] = True
     if changed:
         merged["revisionHistory"] = history[-40:]
         merged["updatedAt"] = _utc_now()
@@ -101,7 +140,9 @@ def upsert_events(events: list[dict[str, Any]]) -> dict[str, Any]:
     # Rebuild public verified feed from canonical store only.
     verified = buckets.get("verified") or []
     verified.sort(key=lambda e: str(e.get("event_date") or e.get("publication_date") or ""), reverse=True)
-    (DATA_DIR / "events" / "verified-developments.json").write_text(
+    events_dir = pef_config.DATA_DIR / "events"
+    events_dir.mkdir(parents=True, exist_ok=True)
+    (events_dir / "verified-developments.json").write_text(
         json.dumps(
             {
                 "updatedAt": _utc_now(),
@@ -114,7 +155,7 @@ def upsert_events(events: list[dict[str, Any]]) -> dict[str, Any]:
         + "\n",
         encoding="utf-8",
     )
-    (DATA_DIR / "events" / "developments-all.json").write_text(
+    (events_dir / "developments-all.json").write_text(
         json.dumps(
             {
                 "updatedAt": _utc_now(),
@@ -139,16 +180,21 @@ def events_for_candidate(candidate_id: str) -> list[dict[str, Any]]:
 
 def bootstrap_from_timelines_and_developments() -> dict[str, Any]:
     """One-time / idempotent import of existing timeline and developments files."""
+    import hashlib
+
     events: list[dict] = []
-    all_path = DATA_DIR / "events" / "developments-all.json"
+    all_path = pef_config.DATA_DIR / "events" / "developments-all.json"
     if all_path.exists():
         payload = json.loads(all_path.read_text(encoding="utf-8"))
         for bucket, rows in (payload.get("events") or {}).items():
             for row in rows or []:
                 item = dict(row)
-                item.setdefault("verification_bucket", bucket if bucket != "events" else classify_extraction(item))
+                item.setdefault(
+                    "verification_bucket",
+                    bucket if bucket != "events" else classify_extraction(item),
+                )
                 events.append(item)
-    backfill = DATA_DIR / "backfill"
+    backfill = pef_config.DATA_DIR / "backfill"
     if backfill.exists():
         for path in backfill.glob("*/timeline.json"):
             timeline = json.loads(path.read_text(encoding="utf-8"))
@@ -161,14 +207,21 @@ def bootstrap_from_timelines_and_developments() -> dict[str, Any]:
             for event in timeline.get("quarantinedEvents") or []:
                 row = dict(event)
                 row["verification_bucket"] = "rejected"
+                row["verificationLocked"] = True
+                row["quarantined"] = True
                 row.setdefault("candidateId", timeline.get("candidateId"))
+                events.append(row)
+        for path in backfill.glob("*/quarantined-events.json"):
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            for event in payload.get("events") or []:
+                row = dict(event)
+                row["verification_bucket"] = "rejected"
+                row["verificationLocked"] = True
+                row["quarantined"] = True
                 events.append(row)
     events, _ = dedupe_syndicated(events)
     for event in events:
         if not event.get("event_id"):
-            # Stable-ish fallback id
-            import hashlib
-
             key = f"{event.get('event_type')}|{event.get('candidateId')}|{(event.get('excerpt') or '')[:120]}"
             event["event_id"] = "evt_" + hashlib.sha256(key.encode()).hexdigest()[:16]
     return upsert_events(events)

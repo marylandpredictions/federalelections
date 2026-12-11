@@ -1,6 +1,6 @@
 {
   "startedAt": "2026-12-10T23:02:56Z",
-  "updatedAt": "2026-12-11T02:20:53Z",
+  "updatedAt": "2026-12-11T02:36:08Z",
   "completedAt": "2026-12-10T23:02:56Z",
   "status": "partial",
   "completedSteps": [
@@ -63,7 +63,7 @@
       "fec_election_dates": {
         "ok": true,
         "error": null,
-        "updatedAt": "2026-12-11T02:20:41Z"
+        "updatedAt": "2026-12-11T01:23:32Z"
       }
     }
   },
@@ -73,15 +73,15 @@
     "candidateCount": 16,
     "timelines": 16,
     "partialTimelines": 16,
-    "tasksAttempted": 1,
-    "tasksCompleted": 0,
-    "articlesRetrieved": 0,
-    "cachedArticlesReused": 0,
-    "eventsExtracted": 0,
+    "tasksAttempted": 15,
+    "tasksCompleted": 14,
+    "articlesRetrieved": 1,
+    "cachedArticlesReused": 5,
+    "eventsExtracted": 6,
     "rateLimitedSkips": 1,
     "queue": {
-      "tasksComplete": 11,
-      "tasksPending": 260,
+      "tasksComplete": 15,
+      "tasksPending": 167,
       "articlesRetrieved": 0,
       "articlesCachedReused": 0,
       "verifiedEvents": 0,
@@ -90,16 +90,282 @@
     },
     "budget": {
       "label": "pef",
-      "elapsedSeconds": 11.5,
-      "remainingTotalSeconds": 2508.5,
-      "remainingResearchSeconds": 1668.5,
+      "elapsedSeconds": 1.2,
+      "remainingTotalSeconds": 598.8,
+      "remainingResearchSeconds": 298.8,
       "researchExhausted": false,
-      "totalSeconds": 2520.0,
-      "researchSeconds": 1680.0
+      "totalSeconds": 600,
+      "researchSeconds": 300
     },
-    "coverageNote": "Research budget exhausted; progress persisted for resume",
+    "coverageNote": "All currently available research sources are rate-limited or disabled; pending tasks preserved for later",
     "irrelevantArticles": 0,
     "duplicateArticles": 0,
-    "mediacloudEnabled": false
+    "rssTasks": 6,
+    "officialTasks": 8,
+    "mediacloudEnabled": false,
+    "stopReason": "all_available_sources_rate_limited_or_disabled",
+    "verificationExamined": 1,
+    "verificationPromoted": 0,
+    "verificationRejected": 0,
+    "coverage": {
+      "taskCount": 182,
+      "retiredArchiveCount": 0,
+      "bySource": {
+        "mediacloud": {
+          "pending": 0,
+          "complete": 1,
+          "rate_limited": 0,
+          "other": 0
+        },
+        "rss": {
+          "pending": 0,
+          "complete": 6,
+          "rate_limited": 0,
+          "other": 0
+        },
+        "official": {
+          "pending": 0,
+          "complete": 8,
+          "rate_limited": 0,
+          "other": 0
+        },
+        "gdelt": {
+          "pending": 166,
+          "complete": 0,
+          "rate_limited": 1,
+          "other": 0
+        }
+      },
+      "byPartyProxy": {
+        "D": 1,
+        "R": 1,
+        "O": 1,
+        "ALL": 18
+      },
+      "migration": {
+        "retiredSuperseded": 0,
+        "retiredArchiveCount": 0,
+        "updatedAt": "2026-12-11T02:36:07Z"
+      }
+    },
+    "sourceHealth": {
+      "updatedAt": null,
+      "enabled": 16,
+      "ok": 0,
+      "cooling": 0,
+      "error": 0,
+      "neverContacted": 19,
+      "sources": [
+        {
+          "id": "npr-politics",
+          "publisher": "NPR",
+          "method": "rss",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "pbs-newshour-politics",
+          "publisher": "PBS NewsHour",
+          "method": "rss",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "the-hill-news",
+          "publisher": "The Hill",
+          "method": "rss",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "politico-politics",
+          "publisher": "Politico",
+          "method": "rss",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "fec-press",
+          "publisher": "Federal Election Commission",
+          "method": "page_monitor",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "whitehouse-briefing",
+          "publisher": "White House",
+          "method": "rss",
+          "enabled": false,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "ballotpedia-elections",
+          "publisher": "Ballotpedia",
+          "method": "rss",
+          "enabled": false,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "gdelt",
+          "publisher": "GDELT Project",
+          "method": "api",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "mediacloud",
+          "publisher": "Media Cloud",
+          "method": "api",
+          "enabled": false,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "openfec",
+          "publisher": "OpenFEC / FEC API",
+          "method": "api",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "dnc-site",
+          "publisher": "Democratic National Committee",
+          "method": "page_monitor",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "rnc-site",
+          "publisher": "Republican National Committee",
+          "method": "page_monitor",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "fec-election-dates",
+          "publisher": "FEC election dates",
+          "method": "page_monitor",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "fec-deadlines",
+          "publisher": "FEC dates and deadlines",
+          "method": "page_monitor",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "green-papers",
+          "publisher": "The Green Papers",
+          "method": "page_monitor",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "iowa-sos",
+          "publisher": "Iowa Secretary of State",
+          "method": "page_monitor",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "nh-sos",
+          "publisher": "New Hampshire Secretary of State",
+          "method": "page_monitor",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "abc-politics",
+          "publisher": "ABC News",
+          "method": "rss",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        },
+        {
+          "id": "cbs-politics",
+          "publisher": "CBS News",
+          "method": "rss",
+          "enabled": true,
+          "status": "never_contacted",
+          "lastSuccessAt": null,
+          "lastError": null,
+          "relevantArticles": 0,
+          "verifiedDevelopments": 0
+        }
+      ]
+    }
   }
 }

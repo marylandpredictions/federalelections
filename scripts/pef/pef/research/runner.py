@@ -8,15 +8,18 @@ from typing import Any
 
 from .. import NLP_RULE_VERSION
 from ..config import DATA_DIR, PefConfig, ensure_directories
+from ..events.store import upsert_events
 from ..events.verification import classify_extraction, dedupe_syndicated, partition_events
-from ..ingest.article_text import fetch_article_text
+from ..events.verify_queue import enqueue_provisional, process_verification_batch
 from ..ingest import quota_ledger
+from ..ingest.article_text import fetch_article_text
 from ..ingest.mediacloud import (
     fetch_mediacloud_stories,
     mediacloud_configured,
     mediacloud_enabled,
     quota_exhausted,
 )
+from ..ingest.official_monitor import monitor_official_page
 from ..ingest.rate_limit import (
     is_cooling_down,
     load_source_state,
@@ -25,9 +28,10 @@ from ..ingest.rate_limit import (
     parse_retry_after,
     throttle_wait,
 )
+from ..ingest.rss_fetch import fetch_feed_conditional
+from ..ingest.source_registry import enabled_sources, load_registry, public_health_summary, record_attempt
 from ..ingest.sources import fetch_gdelt_docs
 from ..nlp.pipeline import extract_events
-from ..events.store import upsert_events
 from .article_store import (
     article_fingerprint,
     import_timeline_articles,
@@ -52,7 +56,7 @@ from .queue import (
     reset_interrupted,
     save_queue,
 )
-from .scheduler import build_research_tasks, select_next_tasks
+from .scheduler import build_research_tasks, coverage_stats, select_next_tasks
 
 
 def _utc_now() -> str:
@@ -296,19 +300,89 @@ def _fetch_task_articles(task: dict[str, Any], *, config: PefConfig) -> tuple[li
     """Return (articles, error_info)."""
     source = task.get("source")
     query = task.get("query") or ""
+
+    if source == "rss":
+        feed_id = task.get("feedId") or query
+        cool = is_cooling_down("rss")
+        if cool:
+            return [], {"quota": True, "error": f"rss cooldown until {cool.get('until')}"}
+        reserved = quota_ledger.reserve("rss", 1)
+        if not reserved.get("ok"):
+            return [], {"quota": True, "error": reserved.get("reason") or "rss_budget"}
+        registry = load_registry()
+        feed = (registry.get("sources") or {}).get(feed_id)
+        if not feed:
+            feeds = {f["id"]: f for f in enabled_sources(method="rss")}
+            feed = feeds.get(feed_id)
+        if not feed:
+            quota_ledger.commit_attempt("rss", reserved=1, success=False)
+            return [], {"error": f"unknown_rss_feed:{feed_id}"}
+        try:
+            result = fetch_feed_conditional(feed, limit=40)
+        except Exception as error:
+            quota_ledger.commit_attempt("rss", reserved=1, success=False)
+            record_attempt(feed_id, success=False, error=str(error), cooldown_seconds=300)
+            return [], {"error": str(error)}
+        if not result.get("ok"):
+            quota_ledger.commit_attempt("rss", reserved=1, success=False)
+            if result.get("status") in {429, 503}:
+                mark_rate_limited("rss", retry_after=900, reason=str(result.get("error")))
+                return [], {"quota": True, "error": result.get("error")}
+            return [], {"error": result.get("error") or "rss_fetch_failed"}
+        quota_ledger.commit_attempt("rss", reserved=1, success=True)
+        mark_success("rss")
+        # Prefer newly seen items; still process metadata for NLP screening.
+        items = [i for i in (result.get("items") or []) if i.get("isNew")] or list(result.get("items") or [])
+        return items, None
+
+    if source == "official":
+        page_id = task.get("feedId") or query
+        cool = is_cooling_down("official")
+        if cool:
+            return [], {"quota": True, "error": f"official cooldown until {cool.get('until')}"}
+        reserved = quota_ledger.reserve("official", 1)
+        if not reserved.get("ok"):
+            return [], {"quota": True, "error": reserved.get("reason") or "official_budget"}
+        registry = load_registry()
+        page = (registry.get("sources") or {}).get(page_id)
+        if not page:
+            pages = {p["id"]: p for p in enabled_sources(method="page_monitor")}
+            page = pages.get(page_id)
+        if not page:
+            quota_ledger.commit_attempt("official", reserved=1, success=False)
+            return [], {"error": f"unknown_official_page:{page_id}"}
+        try:
+            result = monitor_official_page(page)
+        except Exception as error:
+            quota_ledger.commit_attempt("official", reserved=1, success=False)
+            record_attempt(page_id, success=False, error=str(error), cooldown_seconds=600)
+            return [], {"error": str(error)}
+        if not result.get("ok"):
+            quota_ledger.commit_attempt("official", reserved=1, success=False)
+            return [], {"error": result.get("error") or "official_monitor_failed"}
+        quota_ledger.commit_attempt("official", reserved=1, success=True)
+        mark_success("official")
+        return list(result.get("items") or []), None
+
     if source == "gdelt":
         cool = is_cooling_down("gdelt")
         if cool:
             return [], {"quota": True, "error": f"cooldown until {cool.get('until')}"}
+        reserved = quota_ledger.reserve("gdelt", 1)
+        if not reserved.get("ok"):
+            mark_rate_limited("gdelt", retry_after=600, reason=str(reserved.get("reason")))
+            return [], {"quota": True, "error": reserved.get("reason") or "gdelt_budget"}
         try:
-            throttle_wait("gdelt", min_interval=1.25)
+            throttle_wait("gdelt", min_interval=2.0)
             rows = fetch_gdelt_docs(
                 query.replace('"', ""),
                 maxrecords=25,
                 start=task.get("windowStart"),
                 end=task.get("windowEnd"),
             )
+            quota_ledger.commit_attempt("gdelt", reserved=1, success=True)
             mark_success("gdelt")
+            record_attempt("gdelt", success=True, relevant_articles=len(rows or []))
             articles = []
             for row in rows:
                 published = row.get("seendate") or row.get("published_at")
@@ -325,9 +399,12 @@ def _fetch_task_articles(task: dict[str, Any], *, config: PefConfig) -> tuple[li
                 )
             return articles, None
         except Exception as error:
-            retry_after = parse_retry_after(error)
+            # Failed attempts still count — GDELT 429s consume operational budget.
+            quota_ledger.commit_attempt("gdelt", reserved=1, success=False)
+            record_attempt("gdelt", success=False, error=str(error), cooldown_seconds=1800)
+            retry_after = parse_retry_after(error) or (1800 if "429" in str(error) else None)
             if retry_after or "429" in str(error):
-                mark_rate_limited("gdelt", retry_after=retry_after, reason=str(error))
+                mark_rate_limited("gdelt", retry_after=retry_after or 1800, reason=str(error))
                 return [], {"quota": True, "error": str(error)}
             return [], {"error": str(error)}
 
@@ -623,25 +700,54 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
         "rateLimitedSkips": 0,
         "irrelevantArticles": 0,
         "duplicateArticles": 0,
+        "rssTasks": 0,
+        "officialTasks": 0,
         "mediacloudEnabled": mediacloud_enabled(config),
+        "stopReason": None,
     }
     all_new_events: list[dict] = []
+    stop_reason = None
 
     while budget.can_start_research_task(40):
         state = load_source_state()
         cooling = {s for s, b in (state.get("sources") or {}).items() if is_cooling_down(s, state)}
         if not mediacloud_enabled(config):
             cooling.add("mediacloud")
+        if not quota_ledger.source_enabled("gdelt"):
+            cooling.add("gdelt")
+        if not quota_ledger.source_enabled("rss"):
+            cooling.add("rss")
+        if not quota_ledger.source_enabled("official"):
+            cooling.add("official")
+        # Prefer free sources when GDELT is cooling — never stall the whole pass.
         batch = select_next_tasks(queue, limit=1, cooling_sources=cooling)
         if not batch:
-            pef_log("No eligible research tasks remaining (or all sources cooling down)")
+            # Distinguish "all cooling" from "nothing left".
+            pending_any = [
+                t
+                for t in (queue.get("tasks") or {}).values()
+                if t.get("status") in {"pending", "interrupted", "failed", "rate_limited"}
+            ]
+            if pending_any and cooling:
+                stop_reason = "all_available_sources_rate_limited_or_disabled"
+                pef_log(
+                    f"No eligible tasks among available sources "
+                    f"(cooling/disabled={sorted(cooling)}); pending={len(pending_any)} preserved"
+                )
+            else:
+                stop_reason = "no_eligible_research_tasks"
+                pef_log("No eligible research tasks remaining")
             break
         task = batch[0]
         tid = task["taskId"]
         mark_task(queue, tid, status="running")
         save_queue(queue)
         stats["tasksAttempted"] += 1
-        owner = task.get("candidateId") or task.get("party") or task.get("layer")
+        if task.get("source") == "rss":
+            stats["rssTasks"] += 1
+        if task.get("source") == "official":
+            stats["officialTasks"] += 1
+        owner = task.get("candidateId") or task.get("party") or task.get("feedId") or task.get("layer")
         pef_log(
             f"Task {stats['tasksAttempted']}: {owner} / {task.get('source')} "
             f"{task.get('windowStart')}→{task.get('windowEnd')} "
@@ -662,6 +768,10 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
                     pef_log(f"{task.get('source')} disabled; leaving task pending")
                 elif err.get("quota"):
                     stats["rateLimitedSkips"] += 1
+                    # Ensure provider-level cooldown even when the fetch helper
+                    # returned quota without mutating source state (or under mocks).
+                    src = str(task.get("source") or "unknown")
+                    mark_rate_limited(src, retry_after=1800, reason=str(err.get("error") or "quota"))
                     mark_task(
                         queue,
                         tid,
@@ -669,7 +779,7 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
                         lastError=err.get("error"),
                         retries=int(task.get("retries") or 0) + 1,
                     )
-                    pef_log(f"{task.get('source')} rate limited; switching sources")
+                    pef_log(f"{src} rate limited; switching sources")
                 else:
                     mark_task(
                         queue,
@@ -689,6 +799,13 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
                 search_ok=True,
             )
 
+        # Official page monitors may return zero items when unchanged — still complete.
+        if task.get("source") == "official" and not articles:
+            mark_task(queue, tid, status="complete", articlesProcessed=0, articlesTotal=0)
+            stats["tasksCompleted"] += 1
+            save_queue(queue)
+            continue
+
         result = _process_articles_for_task(
             task,
             articles,
@@ -703,9 +820,12 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
         stats["irrelevantArticles"] += int(result.get("irrelevant") or 0)
         stats["duplicateArticles"] += int(result.get("duplicates") or 0)
         all_new_events.extend(result["events"])
+        # Persist extracted events incrementally so interruption cannot lose work.
+        if result["events"]:
+            upsert_events(result["events"])
+            enqueue_provisional(result["events"])
 
         total = int(result.get("articlesTotal") or len(articles))
-        # Incomplete article batch → interrupted so remaining articles resume from manifest.
         if not result.get("manifestComplete") and not budget.can_start_research_task(20):
             mark_task(
                 queue,
@@ -715,6 +835,7 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
                 articlesTotal=total,
                 articleFingerprints=result["articleFingerprints"],
             )
+            stop_reason = "research_budget_exhausted"
             pef_log("Research budget reached mid-task; search manifest preserved for resume")
             save_queue(queue)
             break
@@ -740,7 +861,7 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
             )
         save_queue(queue)
 
-        if stats["tasksCompleted"] % 5 == 0:
+        if stats["tasksCompleted"] % 5 == 0 and stats["tasksCompleted"]:
             pef_log(
                 f"Progress: tasks completed={stats['tasksCompleted']} "
                 f"articles retrieved={stats['articlesRetrieved']} "
@@ -760,6 +881,34 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
                     pef_log(f"Checkpoint publish incomplete: {pub.get('error')}")
             except Exception:
                 pass
+    else:
+        # while-else: loop ended because can_start_research_task became false
+        if stop_reason is None:
+            stop_reason = (
+                "research_budget_exhausted"
+                if budget.research_exhausted()
+                else "job_budget_reserved_for_forecast"
+            )
+
+    if stop_reason is None:
+        stop_reason = "research_pass_finished"
+    stats["stopReason"] = stop_reason
+
+    # Verification pass (independent of GDELT / Media Cloud).
+    if budget.can_start_research_task(30):
+        vresult = process_verification_batch(limit=50)
+        stats["verificationExamined"] = vresult.get("examined")
+        stats["verificationPromoted"] = len(vresult.get("verified") or [])
+        stats["verificationRejected"] = len(vresult.get("rejected") or [])
+        verified_rows = list(vresult.get("verified") or []) + list(vresult.get("rejected") or [])
+        if verified_rows:
+            upsert_events(verified_rows)
+            all_new_events.extend(verified_rows)
+        pef_log(
+            f"Verification: examined={vresult.get('examined')} "
+            f"verified={len(vresult.get('verified') or [])} "
+            f"rejected={len(vresult.get('rejected') or [])}"
+        )
 
     # Persist developments from this run + reprocessed timelines.
     _publish_events_and_features(candidates, all_new_events)
@@ -767,26 +916,46 @@ def run_research(*, budget: ExecutionBudget | None = None, config: PefConfig | N
     save_queue(queue)
     pending = int((queue.get("stats") or {}).get("tasksPending") or 0)
     research = load_research_state()
-    research["status"] = "partial" if pending > 0 or budget.research_exhausted() else "complete"
+    research["status"] = "partial" if pending > 0 or stop_reason not in {
+        "no_eligible_research_tasks",
+        "research_pass_finished",
+    } else ("complete" if pending == 0 else "partial")
+    if stop_reason == "all_available_sources_rate_limited_or_disabled":
+        research["status"] = "partial_sources_unavailable"
     research["summary"] = {
         **(research.get("summary") or {}),
         **stats,
         "queue": queue.get("stats"),
+        "coverage": coverage_stats(queue),
+        "sourceHealth": public_health_summary(),
         "budget": budget.snapshot(),
-        "coverageNote": (
-            "Research budget exhausted; progress persisted for resume"
-            if budget.research_exhausted() or pending > 0
-            else "Research pass finished eligible work"
-        ),
+        "stopReason": stop_reason,
+        "coverageNote": {
+            "research_budget_exhausted": "Research budget exhausted; progress persisted for resume",
+            "job_budget_reserved_for_forecast": "Stopped early to reserve time for forecast publication",
+            "all_available_sources_rate_limited_or_disabled": (
+                "All currently available research sources are rate-limited or disabled; "
+                "pending tasks preserved for later"
+            ),
+            "no_eligible_research_tasks": "No eligible research tasks remaining",
+            "research_pass_finished": "Research pass finished eligible work",
+        }.get(stop_reason, stop_reason),
     }
     research["updatedAt"] = _utc_now()
     save_research_state(research)
     pef_log(
         f"Research pass done: completed={stats['tasksCompleted']} "
         f"pending={queue.get('stats', {}).get('tasksPending')} "
+        f"stopReason={stop_reason} "
         f"budget_exhausted={budget.research_exhausted()}"
     )
-    return {"ok": True, "stats": stats, "budget": budget.snapshot(), "researchStatus": research["status"]}
+    return {
+        "ok": True,
+        "stats": stats,
+        "budget": budget.snapshot(),
+        "researchStatus": research["status"],
+        "stopReason": stop_reason,
+    }
 
 
 def _publish_events_and_features(candidates: list[dict], new_events: list[dict]) -> None:

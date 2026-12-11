@@ -45,10 +45,25 @@ DEFAULTS = {
         "enabledDefault": False,
     },
     "gdelt": {
-        "weeklyBudget": 2000,
-        "perRunBudget": 80,
-        "minIntervalSeconds": 1.5,
+        # Conservative: shared Actions IPs are frequently 429'd by GDELT.
+        "weeklyBudget": 400,
+        "perRunBudget": 20,
+        "minIntervalSeconds": 2.0,
         "enabledEnv": "PEF_GDELT_ENABLED",
+        "enabledDefault": True,
+    },
+    "rss": {
+        "weeklyBudget": 2000,
+        "perRunBudget": 120,
+        "minIntervalSeconds": 0.5,
+        "enabledEnv": "PEF_RSS_ENABLED",
+        "enabledDefault": True,
+    },
+    "official": {
+        "weeklyBudget": 500,
+        "perRunBudget": 40,
+        "minIntervalSeconds": 1.0,
+        "enabledEnv": "PEF_OFFICIAL_ENABLED",
         "enabledDefault": True,
     },
 }

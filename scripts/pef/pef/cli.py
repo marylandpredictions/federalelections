@@ -456,6 +456,20 @@ def cmd_bootstrap_events(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_reassess_events(args: argparse.Namespace) -> int:
+    from pef.events.reassess import reassess_provisional_archive
+
+    print(json.dumps(reassess_provisional_archive(limit=int(args.limit)), indent=2))
+    return 0
+
+
+def cmd_source_health(_: argparse.Namespace) -> int:
+    from pef.ingest.source_registry import public_health_summary
+
+    print(json.dumps(public_health_summary(), indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pef", description="Presidential Entry Forecast CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -498,6 +512,9 @@ def main(argv: list[str] | None = None) -> int:
     p_redact.add_argument("--dry-run", action="store_true")
     sub.add_parser("weekday-effects")
     sub.add_parser("bootstrap-events")
+    p_reassess = sub.add_parser("reassess-events")
+    p_reassess.add_argument("--limit", type=int, default=500)
+    sub.add_parser("source-health")
 
     args = parser.parse_args(argv)
     commands = {
@@ -518,6 +535,8 @@ def main(argv: list[str] | None = None) -> int:
         "redact-articles": cmd_redact_articles,
         "weekday-effects": cmd_weekday_effects,
         "bootstrap-events": cmd_bootstrap_events,
+        "reassess-events": cmd_reassess_events,
+        "source-health": cmd_source_health,
     }
     return commands[args.command](args)
 
