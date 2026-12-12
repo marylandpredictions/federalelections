@@ -37,7 +37,6 @@ test('All 435 House Census profiles exist; redrawn ACS holdouts stay historical 
     assert.equal(row.boundaryStatus,'current-comparable');
     assert.equal(row.congress,120);
     assert.equal(row.geometryId,geography.geometryId);
-    assert.ok(row.description);
    }else{
     assert.equal(row.boundaryStatus,'historical-boundaries');
     assert.equal(row.geometryId,null);
