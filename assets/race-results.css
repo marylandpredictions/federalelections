@@ -163,6 +163,10 @@ html body.results-board.race-page.has-site-header.has-status-rail {
 .results-board.race-page .board-overflow { position: relative; top: auto; right: auto; }
 .results-board.race-page .board-overflow > button { width: 40px; height: 40px; box-shadow: none; }
 
+/* Standalone runoff pages: no chamber jump into the national midterms board. */
+.results-board.race-page-runoff .board-top-controls { display: none; }
+.results-board.race-page-runoff .race-top { justify-content: flex-end; }
+
 .results-board.race-page .race-page-head { margin: 18px 0 14px; color: var(--text-primary); }
 .results-board.race-page .race-page-kicker {
   display: flex;

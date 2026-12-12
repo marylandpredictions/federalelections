@@ -1004,6 +1004,9 @@ window.FEAEnhanceBoard = function (Page) {
     const statusInk=window.FEADeskTheme?.foreground(window.FEADeskTheme.resolved.tokens.watch)||'#172638';
     const atlas = this.isAtlasPage;
     const fullyCounted = Number.isFinite(reporting) && reporting >= 99.95;
+    const rosterReady = (row.candidates || []).length > 0;
+    // Zeroed live rosters (e.g. runoff night before returns) should show 0 / 0.0%, not n/a.
+    const showZeros = !total && rosterReady;
     const statusLabel = call
       ? atlas ? (fullyCounted ? "Winner" : "Called") : projectionSource(call) + " PROJECTS"
       : total
@@ -1013,13 +1016,15 @@ window.FEAEnhanceBoard = function (Page) {
       ? `<strong>${percent(reporting)}<small>${atlas ? " counted" : " expected vote in"}</small></strong><i aria-hidden="true" style="--reporting:${Math.max(0,Math.min(100,reporting))}%"></i>`
       : atlas && total && fullyCounted
         ? `<strong>Final<small> returns</small></strong>`
+        : showZeros && Number.isFinite(reporting)
+          ? `<strong>${percent(reporting)}<small>${atlas ? " counted" : " expected vote in"}</small></strong><i aria-hidden="true" style="--reporting:${Math.max(0,Math.min(100,reporting))}%"></i>`
         : "";
     const status=`<div class="desk-result-status${!total&&!call?' is-awaiting':''}" style="--status-ink:${statusInk}"><span>${statusLabel}</span>${reportingBlock}</div>`;
     const max=Math.max(0,...(row.candidates||[]).map(c=>c.votes)),tied=(row.candidates||[]).filter(c=>c.votes===max).length>1;
     return `${status}<table class="selected-race-table"><thead><tr><th>Candidate</th><th>Votes</th><th>Vote %</th></tr></thead><tbody>${(window.FEAResultsUI?.orderCandidates||window.FEACandidateOrder?.orderCandidates||(rows=>[...rows].sort((a,b)=>(b.votes||0)-(a.votes||0))))(row.candidates || [])
       .map(
         (c) =>
-          `<tr class="${call?.candidate === c.name ? "is-projected" : ""}" style="--candidate-color:${window.FEADeskTheme?.candidateColor(c,row.candidates)||color(c)};--candidate-ink:${window.FEADeskTheme?.foreground(window.FEADeskTheme.candidateColor(c,row.candidates))||'#ffffff'}"><td><span class="selected-party-rail" style="background:${window.FEADeskTheme?.candidateColor(c,row.candidates)||color(c)}"></span><strong>${esc(c.name)} ${window.FEAResultsUI?.partyTagHtml?.(c)||""} ${!call&&total&&c.votes===max?`<span class="desk-leader-tag">${tied?"Tied":"Leading"}</span>`:""} ${call?.candidate === c.name ? '<span class="winner-check" aria-label="Projected winner">✓</span>' : ""}</strong><small>${esc(c.partyLabels?.length?c.partyLabels.join(" / "):partyLabel(party(c)))}${c.writeIn?" · Write-in":""}${c.ballotStatus?" · "+esc(c.ballotStatus):""}</small>${total?`<span class="desk-candidate-track" aria-hidden="true"><i data-bar-id="${esc(c.id||c.name)}" style="width:${Math.max(0,Math.min(100,c.votes/total*100))}%;background:${window.FEADeskTheme?.candidateColor(c,row.candidates)||color(c)}"></i></span>`:''}</td><td data-number="${esc(c.name)}-votes">${total ? fmt(c.votes) : "n/a"}</td><td data-number="${esc(c.name)}-share">${total ? percent((c.votes / total) * 100) : "n/a"}</td></tr>`,
+          `<tr class="${call?.candidate === c.name ? "is-projected" : ""}" style="--candidate-color:${window.FEADeskTheme?.candidateColor(c,row.candidates)||color(c)};--candidate-ink:${window.FEADeskTheme?.foreground(window.FEADeskTheme.candidateColor(c,row.candidates))||'#ffffff'}"><td><span class="selected-party-rail" style="background:${window.FEADeskTheme?.candidateColor(c,row.candidates)||color(c)}"></span><strong>${esc(c.name)} ${window.FEAResultsUI?.partyTagHtml?.(c)||""} ${!call&&total&&c.votes===max?`<span class="desk-leader-tag">${tied?"Tied":"Leading"}</span>`:""} ${call?.candidate === c.name ? '<span class="winner-check" aria-label="Projected winner">✓</span>' : ""}</strong><small>${esc(c.partyLabels?.length?c.partyLabels.join(" / "):partyLabel(party(c)))}${c.writeIn?" · Write-in":""}${c.ballotStatus?" · "+esc(c.ballotStatus):""}</small>${total?`<span class="desk-candidate-track" aria-hidden="true"><i data-bar-id="${esc(c.id||c.name)}" style="width:${Math.max(0,Math.min(100,c.votes/total*100))}%;background:${window.FEADeskTheme?.candidateColor(c,row.candidates)||color(c)}"></i></span>`:''}</td><td data-number="${esc(c.name)}-votes">${total || showZeros ? fmt(c.votes || 0) : "n/a"}</td><td data-number="${esc(c.name)}-share">${total ? percent((c.votes / total) * 100) : showZeros ? percent(Number.isFinite(c.percent) ? c.percent : 0) : "n/a"}</td></tr>`,
       )
       .join("")}</tbody></table>`;
   };

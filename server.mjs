@@ -53,7 +53,7 @@ const overlayConfigPath = resolve(root, "data", "overlay-config.json");
 const predictionsPath = resolve(root, "data", "predictions");
 const predictionDraftsPath = resolve(predictionsPath, "drafts");
 const predictionHistoryPath = resolve(predictionsPath, "history");
-const RACE_RESULT_ID = /^(?:house|senate|governor)-[A-Z]{2}(?:-(?:\d{1,2}|AL))?$/;
+const RACE_RESULT_ID = /^(?:house|senate|governor)-[A-Z]{2}(?:-(?:\d{1,2}|AL))?(?:-runoff)?$/;
 const adminPath = `/${String(process.env.ADMIN_PATH || "1234ab").replace(/^\/+/, "")}`;
 const adminSecret = process.env.ADMIN_SECRET || process.env.ADMIN_PASSWORD || "";
 const maxBodyBytes = 8 * 1024 * 1024;
@@ -428,6 +428,18 @@ async function handleLiveResultRace(request, response, url) {
     liveResultsCache=null;await currentPublicResults();
   }
   const race=resultsFeed.current.races.get(id);
+  // Standalone runoff pages are not on the national board feed; serve their race files directly.
+  if(!race && String(id).endsWith("-runoff") && RACE_RESULT_ID.test(id)){
+    const detail=await readPersistedRaceDetail(resolve(root, "data", "live-results-races"), id);
+    if(!detail?.id){sendJson(response,404,{error:"Unknown race"});return;}
+    const version=String(detail.detailVersion || `${id}:file`);
+    if(request.headers["if-none-match"]==='"'+version+'"'){sendLive(request,response,{},'"'+version+'"');return;}
+    if(fips){sendLive(request,response,{raceId:id,fips,version,voteHistory:countyHistory.read(id,fips)},'"'+version+':'+fips+'"');return;}
+    const publicDetail={...detail};
+    delete publicDetail.providerCall; delete publicDetail.callState; delete publicDetail.sourceUrl; delete publicDetail.providerRaceId;
+    sendLive(request,response,{...publicDetail,version},'"'+version+'"');
+    return;
+  }
   if(!race){sendJson(response,404,{error:"Unknown race"});return;}
   if(request.headers["if-none-match"]==='"'+race.version+'"'){sendLive(request,response,{},'"'+race.version+'"');return;}
   if(fips){sendLive(request,response,{raceId:id,fips,version:race.version,voteHistory:countyHistory.read(id,fips)},'"'+race.version+':'+fips+'"');return;}

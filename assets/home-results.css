@@ -386,6 +386,20 @@ body.home-page::before {
   text-shadow: none;
 }
 .home-hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.home-hero-runoffs { margin-top: 0.55rem; }
+.home-btn-runoff {
+  background: color-mix(in srgb, var(--home-dem) 14%, transparent);
+  color: inherit;
+  border: 1px solid color-mix(in srgb, var(--home-dem) 42%, transparent);
+}
+.home-btn-runoff:hover {
+  background: color-mix(in srgb, var(--home-dem) 24%, transparent);
+  border-color: color-mix(in srgb, var(--home-dem) 62%, transparent);
+}
+:root[data-theme="light"] .home-btn-runoff {
+  background: color-mix(in srgb, var(--home-dem) 8%, #fff);
+  color: #12315f;
+}
 
 .home-hero-map {
   margin: 0;

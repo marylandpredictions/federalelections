@@ -2,15 +2,20 @@
    and race pages (/2026-results/<raceId>) lay the board's renderers out as a
    document instead of a floating window. Results, calls and map math are unchanged. */
 (function (root) {
-  const RACE_ID = /^(?:house|senate|governor)-[A-Z]{2}(?:-(?:\d{1,2}|AL))?$/;
+  const RACE_ID = /^(?:house|senate|governor)-[A-Z]{2}(?:-(?:\d{1,2}|AL))?(?:-runoff)?$/;
   const OFFICES = { house: "House", senate: "Senate", governor: "Governor" };
   const OFFICE_PLURAL = { house: "House", senate: "Senate", governor: "Governors" };
+  const RUNOFF_SIBLINGS = ["house-LA-6-runoff", "house-LA-5-runoff"];
 
   function raceIdFromPath(pathname) {
     const match = String(pathname || "").match(/^\/2026-results\/([^/?#]+)\/?$/);
     let id = "";
     try { id = match ? decodeURIComponent(match[1]) : ""; } catch { id = ""; }
     return RACE_ID.test(id) ? id : "";
+  }
+
+  function isRunoffRaceId(id) {
+    return String(id || "").endsWith("-runoff");
   }
 
   function raceUrl(id, view = {}) {
@@ -37,7 +42,7 @@
     return { previous: ordered[index - 1] || null, next: ordered[index + 1] || null };
   }
 
-  const api = { RACE_ID, raceIdFromPath, raceUrl, officeUrl, siblingRaces };
+  const api = { RACE_ID, raceIdFromPath, raceUrl, officeUrl, siblingRaces, isRunoffRaceId };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.FEARaceRoutes = api;
   if (typeof document === "undefined") return;
@@ -48,7 +53,10 @@
   const signed = (value) => Number.isFinite(value) ? `${value >= 0 ? "D" : "R"} +${Math.abs(value).toFixed(1)}` : "—";
   const lastName = (name) => String(name || "").replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i, "").trim().split(/\s+/).at(-1) || name;
   const stateName = (race) => (typeof STATE_NAMES !== "undefined" && STATE_NAMES[race.state]) || race.state;
-  const raceTitle = (race) => root.FEAResultsUI?.raceLabel?.({ ...race, stateName: stateName(race) }) || race.id;
+  const raceTitle = (race) => {
+    const base = root.FEAResultsUI?.raceLabel?.({ ...race, stateName: stateName(race) }) || race.id;
+    return isRunoffRaceId(race?.id) ? `${base} runoff` : base;
+  };
   const easternTime = (value) => value && Number.isFinite(Date.parse(value))
     ? new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET"
     : "";
@@ -61,6 +69,8 @@
   const pathRace = raceIdFromPath(location.pathname);
   const isRacePage = body.classList.contains("race-page");
   const isNationalPage = body.classList.contains("national-page");
+  const isRunoffPage = isRacePage && isRunoffRaceId(pathRace);
+  if (isRunoffPage) body.classList.add("race-page-runoff");
 
   // Race pages carry the race in the path; the board reads views from the query.
   if (isRacePage && pathRace && root.FEANight?.parseView) {
@@ -151,6 +161,7 @@
   function racePage(Page) {
     const p = Page.prototype;
     const raceId = pathRace;
+    const runoffPage = isRunoffRaceId(raceId);
     const old = {
       init: p.init,
       restore: p.restoreNightView,
@@ -205,6 +216,34 @@
     };
     p.loadData = async function (...args) {
       const result = await old.data.apply(this, args);
+      if (runoffPage) {
+        const detail = await this.loadLiveRaceDetail(raceId);
+        if (!detail) {
+          renderMissing();
+          return result;
+        }
+        const normalize = typeof normalizeElectionRace === "function"
+          ? normalizeElectionRace
+          : (race) => race;
+        const geography = this.districtGeography?.districts || {};
+        const siblings = [];
+        for (const id of RUNOFF_SIBLINGS) {
+          const row = id === raceId ? detail : await this.loadLiveRaceDetail(id);
+          if (!row) continue;
+          const race = normalize(row);
+          const geo = geography[root.FEAResultsUI?.districtId?.(race)];
+          if (geo?.currentComparable) race.geometryId = geo.geometryId;
+          if (geo && !geo.currentComparable) race.geometryReviewRequired = true;
+          race.watch = this.watchlist?.get?.(id);
+          siblings.push(race);
+        }
+        this.runoffRaces = siblings;
+        this.dataByMode.house = siblings.filter((race) => race.type === "house");
+        this.dataByMode.senate = [];
+        this.dataByMode.governor = [];
+        this.liveRaceIndex = siblings;
+        this.callTracker?.observe?.(siblings);
+      }
       if (statewide && raceState !== "AK") this.loadCountyFeatures(raceState).catch(() => {});
       return result;
     };
@@ -238,6 +277,7 @@
     };
     p.selectRace = function (race, ...args) {
       if (this.raceReady && race && race.id !== raceId) {
+        if (runoffPage && !isRunoffRaceId(race.id)) return Promise.resolve();
         location.assign(raceUrl(race.id));
         return Promise.resolve();
       }
@@ -248,9 +288,12 @@
         document.getElementById("race-page-head")?.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
+      if (runoffPage && !isRunoffRaceId(id)) return;
       if (RACE_ID.test(String(id || ""))) location.assign(raceUrl(id));
     };
     p.switchMode = function (mode, ...args) {
+      // Runoff pages are standalone — do not jump into the national board.
+      if (runoffPage) return Promise.resolve();
       if (this.raceReady) {
         location.assign(officeUrl(mode));
         return Promise.resolve();
@@ -314,6 +357,14 @@
     };
 
     p.bindRacePage = function () {
+      if (runoffPage) {
+        const menu = document.getElementById("board-menu");
+        if (menu) menu.innerHTML = `<a href="/">Return to main site</a><a href="/2026-results/house-LA-6-runoff">LA-6 runoff</a><a href="/2026-results/house-LA-5-runoff">LA-5 runoff</a>`;
+        for (const tab of document.querySelectorAll(".election-mode-toggle [data-mode]")) {
+          tab.setAttribute("aria-disabled", "true");
+          tab.tabIndex = -1;
+        }
+      }
       const section = document.getElementById("race-county-section");
       const unlockCounty = (event) => {
         if (!event.target.closest("[data-unlock-county]")) return false;
@@ -419,7 +470,11 @@
       const office = OFFICES[race.type] || "Race";
       document.title = `${name} results | Federal Elections Analysis`;
       const kicker = document.getElementById("race-page-kicker");
-      if (kicker) kicker.innerHTML = `<a href="/2026-results">2026 results</a><span aria-hidden="true">/</span><a href="${officeUrl(race.type)}">${esc(OFFICE_PLURAL[race.type] || office)}</a><span aria-hidden="true">/</span><span>${esc(stateName(race))}</span>`;
+      if (kicker) {
+        kicker.innerHTML = runoffPage
+          ? `<a href="/">Home</a><span aria-hidden="true">/</span><span>Louisiana runoffs</span><span aria-hidden="true">/</span><span>${esc(stateName(race))} ${esc(String(race.district))}</span>`
+          : `<a href="/2026-results">2026 results</a><span aria-hidden="true">/</span><a href="${officeUrl(race.type)}">${esc(OFFICE_PLURAL[race.type] || office)}</a><span aria-hidden="true">/</span><span>${esc(stateName(race))}</span>`;
+      }
       const heading = document.getElementById("race-page-title");
       if (heading) heading.textContent = name;
       const call = data.calls?.[0];
@@ -439,9 +494,16 @@
         status.dataset.state = state;
         status.innerHTML = `<span class="race-status-pill">${call ? "✓ " : ""}${label}</span>${Number.isFinite(reporting) && total ? `<span class="race-status-reporting"><b>${pct(reporting)}</b> expected vote in<i style="--reporting:${Math.max(0, Math.min(100, reporting))}%"></i></span>` : ""}${watch ? `<span class="race-status-watch">${esc(watch)}</span>` : ""}<span class="race-status-updated">${esc(easternTime(data.lastUpdated || data.updatedAt) ? `Updated ${easternTime(data.lastUpdated || data.updatedAt)}` : "")}</span>`;
       }
-      const { previous, next } = siblingRaces(this.dataByMode?.[race.type], race.id);
+      const siblings = runoffPage
+        ? (this.runoffRaces || this.dataByMode?.house || [])
+        : this.dataByMode?.[race.type];
+      const { previous, next } = siblingRaces(siblings, race.id);
       const nav = document.getElementById("race-page-siblings");
-      if (nav) nav.innerHTML = `${previous ? `<a href="${esc(raceUrl(previous.id))}" rel="prev">‹ ${esc(raceTitle(previous))}</a>` : ""}<a href="${officeUrl(race.type)}">All ${esc(OFFICE_PLURAL[race.type] || office)} races</a>${next ? `<a href="${esc(raceUrl(next.id))}" rel="next">${esc(raceTitle(next))} ›</a>` : ""}`;
+      if (nav) {
+        nav.innerHTML = runoffPage
+          ? `${previous ? `<a href="${esc(raceUrl(previous.id))}" rel="prev">‹ ${esc(raceTitle(previous))}</a>` : ""}<a href="/">Home</a>${next ? `<a href="${esc(raceUrl(next.id))}" rel="next">${esc(raceTitle(next))} ›</a>` : ""}`
+          : `${previous ? `<a href="${esc(raceUrl(previous.id))}" rel="prev">‹ ${esc(raceTitle(previous))}</a>` : ""}<a href="${officeUrl(race.type)}">All ${esc(OFFICE_PLURAL[race.type] || office)} races</a>${next ? `<a href="${esc(raceUrl(next.id))}" rel="next">${esc(raceTitle(next))} ›</a>` : ""}`;
+      }
     };
 
     p.renderRaceResults = function (race) {
