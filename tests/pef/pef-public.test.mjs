@@ -24,9 +24,9 @@ test("PEF public pages and config exist", async () => {
   }
 });
 
-test("Homepage links to Presidential Entry Forecast", async () => {
+test("Homepage does not surface Presidential Entry Forecast while hidden", async () => {
   const html = await readFile(join(root, "index.html"), "utf8");
-  assert.match(html, /href="\/presidential-entry-forecast"/);
+  assert.doesNotMatch(html, /href="\/presidential-entry-forecast"/);
 });
 
 test("Historical announcement dataset has source-cited rows and explicit gaps", async () => {

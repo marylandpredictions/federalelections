@@ -1,9 +1,9 @@
 name: PEF forecast
 
 on:
-  schedule:
-    # Once daily (UTC). Historical research resumes across runs within a time budget.
-    - cron: "20 12 * * *"
+  # Daily schedule disabled while PEF is hidden from the site.
+  # schedule:
+  #   - cron: "20 12 * * *"
   workflow_dispatch:
 
 permissions:
