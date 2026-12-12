@@ -732,10 +732,9 @@ export class ResultsControl {
       generatedAt: new Date(this.now()).toISOString(),
       refreshSeconds: this.pollSeconds,
       provider: {
-        name: this.health().fallbackRaceCount ? "NBC News / CivicAPI" : "NBC News",
         ...this.health(),
-        attribution:
-          "Vote data via NBC News, with CivicAPI as a secondary source where indicated. Projections attributed to NBC; manual calls attributed to FEA.",
+        name: "FEA results",
+        attribution: "Reported returns and Federal Elections Analysis projections.",
       },
       groups: ["house", "senate", "governor"].map((type) => ({
         state: type,

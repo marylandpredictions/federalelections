@@ -152,11 +152,14 @@ test('An advancing NBC ballot can clear its anonymous write-in total while named
  assert.ok(x.control.health().quarantined.some(row => /Candidate vote reset/.test(row.reason)));
 });
 
-test('Public transport carries only safe NBC page links and unchanged races need no repeat national download',async t=>{
+test('Public transport omits provider destination links and unchanged races need no repeat national download',async t=>{
  const x=await runtime(t);await x.control.poll();const feed=new ResultsChangeFeed();const a=feed.update(x.control.results());
  x.advance();await x.control.poll();feed.update(x.control.results());assert.equal(feed.changes(a.version).races.length,0);
- const metadata=publicProvider({publicResultsPages:{house:config.publicResultsPages.house,senate:'javascript:bad',private:'secret'},publicResultsUrl:'https://evil.example',adminToken:'secret'});
- assert.deepEqual(metadata.publicResultsPages,{house:config.publicResultsPages.house});assert.equal(metadata.adminToken,undefined);assert.equal(metadata.publicResultsUrl,undefined);
+ const metadata=publicProvider({name:'NBC News / CivicAPI',publicResultsPages:{house:config.publicResultsPages.house,senate:'javascript:bad',private:'secret'},publicResultsUrl:'https://evil.example',adminToken:'secret',status:'CONNECTED',stale:false,lastUpstreamUpdate:'2026-11-04T01:00:00Z'});
+ assert.equal(metadata.name,'FEA results');
+ assert.equal(metadata.adminToken,undefined);
+ assert.equal(metadata.publicResultsUrl,undefined);
+ assert.equal(metadata.publicResultsPages,undefined);
 });
 
 

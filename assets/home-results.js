@@ -144,12 +144,7 @@
     return track;
   }
   function relativeTime(time) {
-    const minutes = Math.round((Date.now() - time) / 60000);
-    if (minutes < 1) return 'just now';
-    if (minutes < 60) return `${minutes}m ago`;
-    const hours = Math.round(minutes / 60);
-    if (hours < 48) return `${hours}h ago`;
-    return date.format(time)+' ET';
+    return date.format(time) + ' ET';
   }
   const date = new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',dateStyle:'medium',timeStyle:'short'});
   const publish = detail => document.dispatchEvent(new CustomEvent('fea-home-results',{detail}));
@@ -204,10 +199,25 @@
     }
   }
 
+  const stateNameToCode = Object.fromEntries(
+    Object.entries({
+      Alabama:'AL',Alaska:'AK',Arizona:'AZ',Arkansas:'AR',California:'CA',Colorado:'CO',Connecticut:'CT',Delaware:'DE',
+      Florida:'FL',Georgia:'GA',Hawaii:'HI',Idaho:'ID',Illinois:'IL',Indiana:'IN',Iowa:'IA',Kansas:'KS',Kentucky:'KY',
+      Louisiana:'LA',Maine:'ME',Maryland:'MD',Massachusetts:'MA',Michigan:'MI',Minnesota:'MN',Mississippi:'MS',
+      Missouri:'MO',Montana:'MT',Nebraska:'NE',Nevada:'NV','New Hampshire':'NH','New Jersey':'NJ','New Mexico':'NM',
+      'New York':'NY','North Carolina':'NC','North Dakota':'ND',Ohio:'OH',Oklahoma:'OK',Oregon:'OR',Pennsylvania:'PA',
+      'Rhode Island':'RI','South Carolina':'SC','South Dakota':'SD',Tennessee:'TN',Texas:'TX',Utah:'UT',Vermont:'VT',
+      Virginia:'VA',Washington:'WA','West Virginia':'WV',Wisconsin:'WI',Wyoming:'WY',
+    }).map(([name, code]) => [name.toLowerCase(), code])
+  );
+
   function stateCode(feature) {
-    const id = String(feature.id || feature.properties?.STATE || feature.properties?.STATEFP || '');
-    if (id.length === 2 && /^\d+$/.test(id)) return fipsToState[id] || '';
-    return feature.properties?.STUSPS || feature.properties?.postal || '';
+    const raw = feature.id ?? feature.properties?.STATE ?? feature.properties?.STATEFP ?? '';
+    const id = String(raw).padStart(2, '0');
+    if (/^\d+$/.test(String(raw)) && fipsToState[id]) return fipsToState[id];
+    const postal = feature.properties?.STUSPS || feature.properties?.postal;
+    if (postal) return postal;
+    return stateNameToCode[String(feature.properties?.name || '').toLowerCase()] || '';
   }
 
   // Drop degenerate rings (zero-area slivers). Virginia's GeoJSON includes one
@@ -292,18 +302,28 @@
   async function ensureMap() {
     if (mapPromise) return mapPromise;
     const host = $('home-hero-map');
-    if (!host || !window.d3) return null;
+    if (!host) return null;
     mapPromise = (async () => {
-      const raw = await fetch('data/result-us-states.geojson',{cache:'force-cache'}).then(r=>r.json());
+      // Defer scripts can race; wait briefly for d3 if needed.
+      for (let i = 0; i < 40 && !window.d3?.geoAlbersUsa; i++) {
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      if (!window.d3?.geoAlbersUsa) throw Error('d3 unavailable');
+      const response = await fetch('/data/result-us-states.geojson', {cache: 'force-cache'});
+      if (!response.ok) throw Error('Map geometry unavailable');
+      const raw = await response.json();
       const features = (raw.features || [])
         .map(sanitizeFeature)
         .filter(feature => {
           const code = stateCode(feature);
           return feature && code && code !== 'DC';
         });
+      if (!features.length) throw Error('No usable state geometries');
       const width = 960, height = 560;
       const projection = d3.geoAlbersUsa().fitExtent([[8,12],[width-8,height-8]], {type:'FeatureCollection',features});
       const path = d3.geoPath(projection);
+      const drawable = features.filter(feature => path(feature));
+      if (!drawable.length) throw Error('State paths failed to project');
       host.replaceChildren();
       const svg = d3.select(host).append('svg')
         .attr('viewBox', `0 0 ${width} ${height}`)
@@ -316,7 +336,7 @@
         .attr('height', height)
         .attr('fill', colors.water);
       svg.selectAll('path.state')
-        .data(features.filter(feature => path(feature)))
+        .data(drawable)
         .join('path')
         .attr('class', 'state')
         .attr('d', path)
@@ -392,7 +412,6 @@
       }));
       const stamp = Date.parse(data.provider?.lastUpstreamUpdate || updatedAt);
       lastSource = [
-        data.provider?.name || 'FEA results',
         Number.isFinite(stamp) ? date.format(stamp)+' ET' : '',
         source === 'snapshot' ? 'Recorded snapshot' : '',
         data.provider?.stale ? 'Updates may be delayed' : ''

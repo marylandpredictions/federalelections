@@ -43,8 +43,11 @@ window.FEAEnhanceBoard = function (Page) {
     window.FEADeskTheme?.candidateColor(c) || (party(c) === "D" ? "#2785ed" : party(c) === "R" ? "#e74757" : "#9a78d7");
   const time = (value) =>
     value && Number.isFinite(Date.parse(value))
-      ? new Date(value).toLocaleTimeString("en-US", {
+      ? new Date(value).toLocaleString("en-US", {
           timeZone: "America/New_York",
+          month: "short",
+          day: "numeric",
+          year: "numeric",
           hour: "numeric",
           minute: "2-digit",
         }) + " ET"
@@ -1093,16 +1096,7 @@ window.FEAEnhanceBoard = function (Page) {
           ["Shift vs 2024 president", m.shift !== null ? signed(m.shift) + " pts" : null],
           ["Votes / 2024 president total", m.turnout !== null ? percent(m.turnout) : null],
         ];
-    const attribution = atlas
-      ? (data.provider === "CivicAPI"
-          ? '<p class="race-attribution">Vote totals via <a href="https://www.civicapi.org/results/elections/november-3-2026" target="_blank" rel="noopener">CivicAPI</a>.</p>'
-          : "")
-      : data.provider === "NBC"
-        ? '<p class="race-attribution">Results via NBC News</p>'
-        : data.provider === "CivicAPI"
-          ? '<p class="race-attribution">Vote totals via <a href="https://www.civicapi.org/results/elections/november-3-2026" target="_blank" rel="noopener">CivicAPI</a> · Secondary source. NBC calls remain separate. County detail stays at its last verified update.</p>'
-          : "";
-    return `${banner}${this.candidateTable(data, call)}${this.facts(primaryFacts)}<details class="desk-advanced"${atlas ? " open" : ""}><summary>${atlas ? "More analysis" : "More metrics"}</summary>${this.facts(advancedFacts)}${!atlas && m.batchShares.length ? `<div class="vote-batch"><small>Votes added in latest update</small>${m.batchShares.map((c) => `<span>${esc(c.name)} <b>${percent(c.share)}</b></span>`).join("")}</div>` : ""}</details>${attribution}`;
+    return `${banner}${this.candidateTable(data, call)}${this.facts(primaryFacts)}<details class="desk-advanced"${atlas ? " open" : ""}><summary>${atlas ? "More analysis" : "More metrics"}</summary>${this.facts(advancedFacts)}${!atlas && m.batchShares.length ? `<div class="vote-batch"><small>Votes added in latest update</small>${m.batchShares.map((c) => `<span>${esc(c.name)} <b>${percent(c.share)}</b></span>`).join("")}</div>` : ""}</details>`;
   };
   p.countyMarkup = function (race, county) {
     const clear = race.localReporting ? 'town / city' : race.districtReporting ? 'district' : 'county';

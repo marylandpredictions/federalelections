@@ -1233,10 +1233,9 @@ export async function buildLiveResults() {
     model: "live election results",
     generatedAt: new Date().toISOString(),
     provider: {
-      name: "NBC News / CivicAPI fallback",
-      url: "https://www.nbcnews.com/politics/2026-primary-elections",
-      attribution: "Live race data is pulled from NBC News result feeds where NBC exposes a matching race. CivicAPI is used only for covered races NBC does not expose directly. Race calls are manual Federal Elections Analysis calls from local config.",
-      estimatedVoteReporting: "Estimated-in percentages come from NBC News percent-in fields or NBC statewide fallback fields where available."
+      name: "FEA results",
+      attribution: "Reported returns and Federal Elections Analysis projections.",
+      estimatedVoteReporting: "Estimated-in percentages come from upstream percent-in fields where available."
     },
     refreshSeconds: 15,
     groups,

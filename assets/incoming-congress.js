@@ -192,7 +192,6 @@
     const stamp = Date.parse(snapshot?.provider?.lastUpstreamUpdate || snapshot?.updatedAt || '');
     const coverage = snapshot?.coverage?.[office];
     const text = [!complete ? `Partial composition · ${seats.length} mapped seats` : `${seats.length} seats`,
-      snapshot?.provider?.name,
       Number.isFinite(stamp) ? (historical() ? 'Recorded ' : 'Feed updated ')+date.format(stamp)+' ET' : '',
       !phase.archive && delayed && historical() ? 'Current 2026 returns unavailable' : '',
       !historical() && (delayed || snapshot?.provider?.stale) ? 'Updates may be delayed' : '',

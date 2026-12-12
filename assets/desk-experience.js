@@ -165,8 +165,8 @@ window.FEACompleteBoard = function (Page) {
     original.status.call(this, provider);
     const notice=document.getElementById('results-provider-status'),feedLabel=document.getElementById('desk-feed-label');
     if(notice)notice.title=notice.textContent;
-    if(feedLabel)feedLabel.textContent=this.isLabPage&&this.query.get('live')!=='true'?'SIMULATED RESULTS':provider?.fallbackRaceCount?'NBC News · CivicAPI fallback active':'Reported results · NBC News';
-    // Public results menu stays FEA-only; do not surface NBC destination links.
+    if(feedLabel)feedLabel.textContent=this.isLabPage&&this.query.get('live')!=='true'?'SIMULATED RESULTS':'Reported results';
+    // Public results menu stays FEA-only; do not surface provider destination links.
     document.getElementById('desk-nbc-results')?.remove();
     if (
       !this.isLabPage &&

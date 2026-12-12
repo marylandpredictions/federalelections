@@ -1,12 +1,13 @@
 {
-  "generatedAt": "2026-12-12T01:09:00.845Z",
+  "generatedAt": "2026-12-12T03:53:10.136Z",
   "refreshSeconds": 15,
   "provider": {
-    "name": "NBC News / CivicAPI",
-    "lastAttempt": "2026-12-12T01:08:59.689Z",
+    "lastAttempt": "2026-12-12T03:53:08.667Z",
     "connection": "connected",
     "error": null,
-    "countyErrors": {},
+    "countyErrors": {
+      "house-NC-5": "No healthy NBC county results"
+    },
     "quarantined": [
       {
         "race": "governor-IA",
@@ -57,10 +58,6 @@
         "reason": "NBC race total does not match candidate votes"
       },
       {
-        "race": "house-CO-4",
-        "reason": "NBC race total does not match candidate votes"
-      },
-      {
         "race": "house-CO-5",
         "reason": "NBC race total does not match candidate votes"
       },
@@ -85,6 +82,14 @@
         "reason": "NBC race total does not match candidate votes"
       },
       {
+        "race": "house-FL-21",
+        "reason": "NBC race total does not match candidate votes"
+      },
+      {
+        "race": "house-FL-24",
+        "reason": "NBC race total does not match candidate votes"
+      },
+      {
         "race": "house-FL-25",
         "reason": "NBC race total does not match candidate votes"
       },
@@ -102,6 +107,10 @@
       },
       {
         "race": "house-IA-4",
+        "reason": "NBC race total does not match candidate votes"
+      },
+      {
+        "race": "house-IN-1",
         "reason": "NBC race total does not match candidate votes"
       },
       {
@@ -297,14 +306,6 @@
         "reason": "NBC race total does not match candidate votes"
       },
       {
-        "race": "senate-AL",
-        "reason": "NBC race total does not match candidate votes"
-      },
-      {
-        "race": "senate-CO",
-        "reason": "NBC race total does not match candidate votes"
-      },
-      {
         "race": "senate-IA",
         "reason": "NBC race total does not match candidate votes"
       },
@@ -325,7 +326,11 @@
         "reason": "NBC race total does not match candidate votes"
       },
       {
-        "race": "senate-KY",
+        "race": "house-CO-4",
+        "reason": "Stale CivicAPI result"
+      },
+      {
+        "race": "senate-CO",
         "reason": "Stale CivicAPI result"
       },
       {
@@ -333,7 +338,15 @@
         "reason": "Stale CivicAPI result"
       },
       {
-        "race": "senate-TN",
+        "race": "senate-MA",
+        "reason": "Stale CivicAPI result"
+      },
+      {
+        "race": "senate-AL",
+        "reason": "Stale CivicAPI result"
+      },
+      {
+        "race": "senate-KY",
         "reason": "Stale CivicAPI result"
       },
       {
@@ -341,11 +354,7 @@
         "reason": "Stale CivicAPI result"
       },
       {
-        "race": "senate-MA",
-        "reason": "Stale CivicAPI result"
-      },
-      {
-        "race": "senate-WY",
+        "race": "senate-TN",
         "reason": "Stale CivicAPI result"
       },
       {
@@ -353,11 +362,23 @@
         "reason": "Stale CivicAPI result"
       },
       {
+        "race": "governor-CT",
+        "reason": "Stale CivicAPI result"
+      },
+      {
+        "race": "senate-WY",
+        "reason": "Stale CivicAPI result"
+      },
+      {
+        "race": "governor-FL",
+        "reason": "Stale CivicAPI result"
+      },
+      {
         "race": "governor-ID",
         "reason": "Duplicate or incomplete CivicAPI ballot roster"
       },
       {
-        "race": "governor-CT",
+        "race": "governor-MD",
         "reason": "Stale CivicAPI result"
       },
       {
@@ -365,7 +386,7 @@
         "reason": "Duplicate or incomplete CivicAPI ballot roster"
       },
       {
-        "race": "governor-MD",
+        "race": "governor-MI",
         "reason": "Stale CivicAPI result"
       },
       {
@@ -374,10 +395,6 @@
       },
       {
         "race": "governor-TX",
-        "reason": "Stale CivicAPI result"
-      },
-      {
-        "race": "governor-MI",
         "reason": "Stale CivicAPI result"
       },
       {
@@ -391,26 +408,128 @@
       {
         "race": "house-FL-5",
         "reason": "Stale CivicAPI result"
-      },
-      {
-        "race": "governor-FL",
-        "reason": "Stale CivicAPI result"
-      },
-      {
-        "race": "house-FL-19",
-        "reason": "Stale CivicAPI result"
-      },
-      {
-        "race": "house-FL-6",
-        "reason": "Stale CivicAPI result"
-      },
-      {
-        "race": "house-FL-15",
-        "reason": "Stale CivicAPI result"
       }
     ],
-    "rosterMismatchCount": 13,
+    "rosterMismatchCount": 25,
     "rosterMismatches": [
+      {
+        "race": "senate-AK",
+        "added": [
+          "Total Write-ins"
+        ],
+        "missing": [],
+        "partyChanges": []
+      },
+      {
+        "race": "senate-GA",
+        "added": [
+          "Total Write-ins"
+        ],
+        "missing": [
+          "Christina Loren Clement",
+          "Elbert Bartell",
+          "Cassandra Easton"
+        ],
+        "partyChanges": []
+      },
+      {
+        "race": "senate-IL",
+        "added": [],
+        "missing": [
+          "Whitfield Harrington Jr."
+        ],
+        "partyChanges": [
+          "Whitfield Harrington"
+        ]
+      },
+      {
+        "race": "senate-MN",
+        "added": [
+          "Total Write-ins"
+        ],
+        "missing": [
+          "Alycia Gruenhagen"
+        ],
+        "partyChanges": []
+      },
+      {
+        "race": "senate-NE",
+        "added": [],
+        "missing": [],
+        "partyChanges": [
+          "Robin Richards",
+          "Mike Marvin",
+          "Chuck Conboy"
+        ]
+      },
+      {
+        "race": "senate-NH",
+        "added": [],
+        "missing": [],
+        "partyChanges": [
+          "Edmond Laplante"
+        ]
+      },
+      {
+        "race": "senate-NJ",
+        "added": [],
+        "missing": [
+          "Eduardo Castillo"
+        ],
+        "partyChanges": [
+          "Veronica Fernandez",
+          "Joanne Kuniansky"
+        ]
+      },
+      {
+        "race": "senate-OR",
+        "added": [
+          "Total Write-ins"
+        ],
+        "missing": [],
+        "partyChanges": [
+          "Chris Henry"
+        ]
+      },
+      {
+        "race": "senate-RI",
+        "added": [
+          "Total Write-ins"
+        ],
+        "missing": [],
+        "partyChanges": []
+      },
+      {
+        "race": "senate-SC",
+        "added": [
+          "Total Write-ins"
+        ],
+        "missing": [
+          "Catherine Fleming Bruce"
+        ],
+        "partyChanges": [
+          "Mark Hackett"
+        ]
+      },
+      {
+        "race": "senate-VA",
+        "added": [
+          "Total Write-ins"
+        ],
+        "missing": [],
+        "partyChanges": []
+      },
+      {
+        "race": "senate-WV",
+        "added": [],
+        "missing": [
+          "S. Marshall Wilson",
+          "Rio Phillips"
+        ],
+        "partyChanges": [
+          "S. Wilson"
+        ]
+      },
       {
         "race": "governor-AK",
         "added": [
@@ -544,6 +663,28 @@
     "primaryConnection": "partial",
     "primaryError": null,
     "lastHealthyRaceIds": [
+      "senate-AK",
+      "senate-AR",
+      "senate-FL",
+      "senate-GA",
+      "senate-ID",
+      "senate-IL",
+      "senate-KS",
+      "senate-LA",
+      "senate-MN",
+      "senate-MS",
+      "senate-NC",
+      "senate-NE",
+      "senate-NH",
+      "senate-NJ",
+      "senate-NM",
+      "senate-OK",
+      "senate-OR",
+      "senate-RI",
+      "senate-SC",
+      "senate-SD",
+      "senate-VA",
+      "senate-WV",
       "governor-AK",
       "governor-AZ",
       "governor-AR",
@@ -569,8 +710,8 @@
       "governor-VT"
     ],
     "fallbackRaceCount": 22,
-    "lastSuccess": "2026-12-12T01:09:00.699Z",
-    "lastUpstreamUpdate": "2026-12-11T21:58:51.956Z",
+    "lastSuccess": "2026-12-12T03:53:09.972Z",
+    "lastUpstreamUpdate": "2026-12-11T21:58:53.897Z",
     "lastChangedResult": "2026-12-10T23:09:37.780Z",
     "stale": true,
     "persistenceError": null,
@@ -586,7 +727,7 @@
     "automation": "DEGRADED",
     "pollSeconds": 15,
     "graceSeconds": 30,
-    "nextAttemptAt": "2026-12-12T01:09:15.699Z",
+    "nextAttemptAt": "2026-12-12T03:53:24.972Z",
     "sources": [
       {
         "url": "https://www.nbcnews.com/firecracker/api/v2/national-results/2026-elections/house-results",
@@ -608,7 +749,8 @@
       "senate": 35,
       "governor": 36
     },
-    "attribution": "Vote data via NBC News, with CivicAPI as a secondary source where indicated. Projections attributed to NBC; manual calls attributed to FEA."
+    "name": "FEA results",
+    "attribution": "Reported returns and Federal Elections Analysis projections."
   },
   "groups": [
     {
@@ -21436,7 +21578,7 @@
             "missing": [],
             "partyChanges": []
           },
-          "detailVersion": "152c945337b897a884827454bae8eb2f26a4250341e3e152d0bd520536013e2a",
+          "detailVersion": "2059a2bd12dadca2421b94793c369183f8c2f342ba830a48da4efe9d75a49b7b",
           "countyCount": 10,
           "hasBreakdown": true,
           "electionScope": "General",

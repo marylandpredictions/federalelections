@@ -2422,7 +2422,7 @@ class ElectionNightPage {
     const expected=race.expectedVotePercent??race.estimatedVoteReporting,precincts=race.reportingPercent;
     content.innerHTML=`${callText?`<p class="race-call-banner">${escapeHtml(callText)}</p>`:""}<table class="selected-race-table"><thead><tr><th>Candidate</th><th>Votes</th><th>Vote %</th></tr></thead><tbody>${rows}</tbody></table>
       <dl class="race-facts">${expected!=null?`<div><dt>Expected vote in</dt><dd>${formatPercent(expected)}</dd></div>`:precincts!=null?`<div><dt>Precincts reporting</dt><dd>${formatPercent(precincts)}</dd></div>`:""}${Number.isFinite(currentMargin)?`<div><dt>Current margin</dt><dd>${marginText}</dd></div>`:""}${this.isComparisonActive()&&Number.isFinite(shift)?`<div><dt>Shift</dt><dd>${shift>=0?"D":"R"} +${Math.abs(shift).toFixed(1)} pts</dd></div>`:""}<div><dt>Last update</dt><dd>${race.lastUpdated||race.updatedAt?escapeHtml(formatEasternTime(race.lastUpdated||race.updatedAt)):"Awaiting results"}</dd></div></dl>
-      ${race.provider==="NBC"?'<p class="race-attribution">Results via NBC News</p>':""}`;
+      `;
     this.setFocusedUiState(true);this.positionFocusPanelForRace(race);
   }
 
