@@ -141,14 +141,32 @@
   function comparisonPlaceholders(count){
     return Array.from({length:Math.max(0,count||0)},()=>'<div class="comparison-candidate is-placeholder" aria-hidden="true"></div>').join('');
   }
-  function comparisonColumn(heading,subtitle,snapshot,theme,rows=0){
+  function historicalUnavailableReason(race, source, datasets = new Map(), countyFips = null, geography = null) {
+    if (historicalSnapshot(race, source, datasets, countyFips)) return "";
+    if (countyFips) return "No verified historical result for this reporting unit.";
+    if (race?.type !== "house" || !source) return "No verified result for these boundaries.";
+    const id = districtId(race);
+    const row = datasets.get(`${source.id}:district`)?.districts?.find((r) => r.id === id);
+    if (row?.unavailableReason) return String(row.unavailableReason);
+    const geo = geography?.districts?.[id];
+    if (geo && geo.historicalComparable === false) {
+      const year = String(source.id).match(/20\d{2}/)?.[0] || "that";
+      if (String(source.id).startsWith("house-"))
+        return `${id} was redrawn for 2026. The ${year} House election used different district lines, so those returns are not shown here.`;
+      if (String(source.id).startsWith("pres-"))
+        return `${id}’s current 2026 lines did not exist for the ${year} presidential election. No verified presidential tabulation is available for these boundaries.`;
+    }
+    return "No verified result for these boundaries.";
+  }
+  function comparisonColumn(heading,subtitle,snapshot,theme,rows=0,unavailableNote=""){
     const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const lead=snapshot?candidateLead(snapshot.candidates,snapshot.total):null;
     const ordered=snapshot?orderCandidates(snapshot.candidates):[];
+    const missing = unavailableNote || "No verified result for these boundaries.";
     return `<section class="comparison-column" aria-label="${esc(heading+' '+subtitle)}"><header><strong class="comparison-year">${esc(heading)}</strong><span>${esc(subtitle)}</span>${snapshot?.total?`<small class="comparison-reporting">${snapshot.total.toLocaleString()} votes</small>`:''}</header><div class="comparison-candidates">${snapshot?ordered.map(c=>{
       const color=theme.candidateColor(c,ordered),ink=theme.foreground(color),party=root.FEACandidateOrder?.partyTag?.(c)||c.partyCode||c.party||'O';
       return `<div class="comparison-candidate ${snapshot.total&&c.votes===Math.max(...ordered.map(r=>r.votes))?'is-history-leader':''}" style="--candidate-color:${color};--candidate-ink:${ink}"><small>${esc(party)}</small><strong title="${esc(c.name)}">${esc(c.name)}</strong><b>${snapshot.total?(c.votes/snapshot.total*100).toFixed(1)+'<em>%</em>':'—'}</b><span>${snapshot.total?Number(c.votes).toLocaleString()+' votes':'—'}</span></div>`;
-    }).join('')+comparisonPlaceholders(rows-ordered.length):`<div class="comparison-unavailable"${rows>0?` style="--comparison-span:${rows}"`:''}><strong>—</strong><span>No verified result for these boundaries</span></div>`}</div><footer><span>Lead margin</span><strong>${lead?lead.margin===0?'Even':esc(root.FEACandidateOrder?.partyTag?.({partyCode:lead.party})||lead.party)+' +'+lead.margin.toFixed(1):'—'}</strong></footer></section>`;
+    }).join('')+comparisonPlaceholders(rows-ordered.length):`<div class="comparison-unavailable"${rows>0?` style="--comparison-span:${rows}"`:''}><strong>—</strong><span>${esc(missing)}</span></div>`}</div><footer><span>Lead margin</span><strong>${lead?lead.margin===0?'Even':esc(root.FEACandidateOrder?.partyTag?.({partyCode:lead.party})||lead.party)+' +'+lead.margin.toFixed(1):'—'}</strong></footer></section>`;
   }
   function demographicProfile(row,{district=false,county=false,house=false,simulated=false}={}){
     const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -281,6 +299,7 @@
     baselineMargin,
     pastMargins,
     historicalSnapshot,
+    historicalUnavailableReason,
     comparisonColumn,
     demographicProfile,
     orderCandidates,
