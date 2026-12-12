@@ -20,6 +20,15 @@ test('Shared Census profiles preserve facts layout and county/district source sc
  const row={name:'Test',population:1000,income:50000,whiteNH:60,boundaryStatus:'historical-boundaries'};
  const county=UI.demographicProfile(row,{house:true,county:true});assert.match(county,/ACS 5-year/);assert.match(county,/Whole-county estimates/);assert.doesNotMatch(county,/Earlier district boundaries/);assert.match(county,/<dl class="race-facts"><div><dt>Population/);
  const district=UI.demographicProfile(row,{house:true,district:true});assert.match(district,/ACS 1-year/);assert.match(district,/Earlier district boundaries/);assert.match(district,/119th Congress/);
+ const redrawn=UI.demographicProfile({
+  name:'LA-05',population:776285,whiteNH:57.7,black:33.8,boundaryStatus:'current-comparable',congress:120,
+  source:'U.S. Census Bureau, 2020 Census P.L. 94-171 retabulated to Act 2 (SB 121) / 120th Congress lines',
+  description:'Redrawn for 2026 under Act 2 (SB 121).',
+ },{house:true,district:true});
+ assert.match(redrawn,/Redrawn 2026 boundaries/);
+ assert.match(redrawn,/demographic-description/);
+ assert.match(redrawn,/120th Congress/);
+ assert.doesNotMatch(redrawn,/Earlier district boundaries/);
 });
 test('NBC palette refresh upgrades old defaults while preserving customized and saved themes',()=>{
  const preset=Theme.presets.find(p=>p.id==='nbc-big-board'),old={...preset,advanced:{...preset.advanced,'map-bg':'#e1e3e5','board-bg':'#e1e3e5','map-neutral':'#b7c2ce'},partyColors:{D:'#0078bd',R:'#c8203f',I:'#8b57b5',O:'#d59119'}};

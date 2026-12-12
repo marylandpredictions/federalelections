@@ -20,8 +20,9 @@ test('Census district normalization preserves separate districts within the same
  const data=normalizeDemographics([['NAME','state','congressional district','B01003_001E','B19013_001E'],['First','01','01','750000','75000'],['Second','01','02','760000','68000']]);
  assert.equal(data['0101'].population,750000);assert.equal(data['0102'].population,760000);assert.equal(data['0102'].income,68000);assert.equal(Object.keys(data).length,2);
 });
-test('All 435 House Census profiles exist; changed-boundary profiles are explicitly historical and never receive a current geometry ID',()=>{
+test('All 435 House Census profiles exist; redrawn ACS holdouts stay historical except verified CD120 overlays',()=>{
  const data=read('data/results/district-demographics.min.json'),geo=read('data/results/district-geography.json');
+ const cd120Overlays=new Set(data.overlays?.['cd120-la-act2']?.districts||[]);
  assert.equal(Object.keys(data.districts).length,435);assert.equal(data.product,'ACS 1-year');assert.equal(data.congress,119);
  assert.equal(Object.values(geo.districts).filter(r=>r.currentComparable).length,435);
  for(const [id,row] of Object.entries(data.districts)) {
@@ -31,9 +32,22 @@ test('All 435 House Census profiles exist; changed-boundary profiles are explici
   const lf=readFileSync(geography.geometryFile,'utf8').replaceAll('\r\n','\n');
   const checkoutHashes=[lf,lf.replaceAll('\n','\r\n')].map(text=>createHash('sha256').update(text).digest('hex'));
   assert.ok(checkoutHashes.includes(geography.sha256),`Geometry content changed for ${id}`);
-  if(!geo.districts[id].historicalComparable){assert.equal(row.boundaryStatus,'historical-boundaries');assert.equal(row.geometryId,null);}
+  if(!geo.districts[id].historicalComparable){
+   if(cd120Overlays.has(id)){
+    assert.equal(row.boundaryStatus,'current-comparable');
+    assert.equal(row.congress,120);
+    assert.equal(row.geometryId,geography.geometryId);
+    assert.ok(row.description);
+   }else{
+    assert.equal(row.boundaryStatus,'historical-boundaries');
+    assert.equal(row.geometryId,null);
+   }
+  }
  }
- assert.equal(data.districts['TX-01'].boundaryStatus,'historical-boundaries');assert.equal(data.districts['CO-04'].boundaryStatus,'current-comparable');
+ assert.equal(data.districts['TX-01'].boundaryStatus,'historical-boundaries');
+ assert.equal(data.districts['CO-04'].boundaryStatus,'current-comparable');
+ assert.equal(data.districts['LA-05'].boundaryStatus,'current-comparable');
+ assert.equal(data.districts['LA-06'].population,776283);
 });
 test('All 35 Senate comparisons use the correct prior seat, including special elections and the Ossoff runoff',()=>{
  const rows=read('data/results/comparisons/senate-last-states.json').states;assert.equal(rows.length,35);

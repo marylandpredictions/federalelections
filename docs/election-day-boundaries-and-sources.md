@@ -23,7 +23,9 @@ verification are recorded separately. 2020 presidential comparisons cover 262
 districts; 2016 covers the six at-large districts. Prior House comparisons cover
 261 verified unchanged districts; an uncontested race without published vote
 totals remains blank. Old House totals are never relabeled as redrawn-district
-results. ACS estimates still describe CD119 where districts actually changed.
+results. ACS estimates still describe CD119 where districts actually changed,
+except LA-05 and LA-06, which carry verified 2020 Census population and race
+shares retabulated to Act 2 (SB 121) / CD120 lines.
 
 Rebuild using `scripts/results/build-current-house-geometry.py` (pyshp + shapely),
 then `node scripts/results/build-board-assets.mjs`, then

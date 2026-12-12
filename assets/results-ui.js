@@ -171,7 +171,23 @@
   function demographicProfile(row,{district=false,county=false,house=false,simulated=false}={}){
     const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const fmt=value=>Number(value).toLocaleString('en-US');
-    return `<h3>${esc(row.name)}</h3>${district&&row.boundaryStatus==='historical-boundaries'?'<p class="demographic-boundary-warning">Earlier district boundaries · This profile describes the 119th Congress, not the redrawn 2026 district.</p>':''}<p class="demographic-source">${simulated?'Simulated demographic fixture · Not Census data':district?'2024 ACS 1-year estimates · U.S. Census Bureau · 119th Congress':'2024 ACS 5-year estimates · U.S. Census Bureau'}</p><dl class="race-facts"><div><dt>Population</dt><dd data-number="Population">${fmt(row.population)}</dd></div>${row.income!==null&&row.income!==undefined?`<div><dt>Median household income</dt><dd data-number="Median household income">$${fmt(row.income)}</dd></div>`:''}</dl><div class="demographic-bars">${[['White, non-Hispanic',row.whiteNH],['Black alone',row.black],['Hispanic / Latino',row.hispanic],['Asian alone',row.asian],['Age 65+',row.age65],['Bachelor’s degree+',row.bachelors]].filter(([,v])=>Number.isFinite(v)).map(([label,value])=>`<div><span>${label}</span><strong>${value.toFixed(1)}%</strong><i style="--bar:${Math.min(100,value)}%"></i></div>`).join('')}</div><p class="desk-hint">Race and ethnicity overlap. Education covers adults 25+. Estimates describe residents, not party registration or voters.${county&&house?' Whole-county estimates; not a district-portion tabulation.':district?' Direct district estimates; county medians were not averaged.':''}</p>`;
+    const congress=Number(row.congress);
+    const currentRedrawn=district&&row.boundaryStatus==='current-comparable'&&congress===120;
+    const historical=district&&row.boundaryStatus==='historical-boundaries';
+    const source=simulated
+      ? 'Simulated demographic fixture · Not Census data'
+      : district
+        ? (row.source
+            ? `${row.source}${Number.isFinite(congress)?` · ${congress}th Congress`:''}`
+            : '2024 ACS 1-year estimates · U.S. Census Bureau · 119th Congress')
+        : '2024 ACS 5-year estimates · U.S. Census Bureau';
+    const warning=historical
+      ? '<p class="demographic-boundary-warning">Earlier district boundaries · This profile describes the 119th Congress, not the redrawn 2026 district.</p>'
+      : currentRedrawn
+        ? '<p class="demographic-boundary-warning">Redrawn 2026 boundaries · Population and race shares use 2020 Census counts on the current map. ACS income, age, and education estimates are not yet published for these lines.</p>'
+        : '';
+    const description=row.description?`<p class="demographic-description">${esc(row.description)}</p>`:'';
+    return `<h3>${esc(row.name)}</h3>${warning}${description}<p class="demographic-source">${esc(source)}</p><dl class="race-facts"><div><dt>Population</dt><dd data-number="Population">${fmt(row.population)}</dd></div>${row.income!==null&&row.income!==undefined?`<div><dt>Median household income</dt><dd data-number="Median household income">$${fmt(row.income)}</dd></div>`:''}</dl><div class="demographic-bars">${[['White, non-Hispanic',row.whiteNH],['Black alone',row.black],['Hispanic / Latino',row.hispanic],['Asian alone',row.asian],['Age 65+',row.age65],['Bachelor’s degree+',row.bachelors]].filter(([,v])=>Number.isFinite(v)).map(([label,value])=>`<div><span>${label}</span><strong>${value.toFixed(1)}%</strong><i style="--bar:${Math.min(100,value)}%"></i></div>`).join('')}</div><p class="desk-hint">Race and ethnicity overlap. Education covers adults 25+. Estimates describe residents, not party registration or voters.${county&&house?' Whole-county estimates; not a district-portion tabulation.':district?(currentRedrawn?' Direct district counts on verified 2026 geometry; county medians were not averaged.':' Direct district estimates; county medians were not averaged.'):''}</p>`;
   }
   function pastMargins(race, sources = [], datasets = new Map(), countyFips = null) {
     return sources.filter(s => s.id !== 'live' && s.appliesTo?.includes(race?.type)).map(source => {
