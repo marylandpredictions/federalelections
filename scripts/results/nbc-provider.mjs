@@ -297,6 +297,18 @@ export function parseNbcRunoff(data, source, catalogue, {onInvalid} = {}) {
     });
     if (new Set(counties.map((c) => c.fips)).size !== counties.length)
       throw Error("Duplicate NBC runoff county geography");
+    // Same P/W Decision Desk contract as national Firecracker: race code plus
+    // exactly one candidate isWinner. Public pages still publish as FEA projects.
+    const projection = nationalProjection(
+      {
+        callStatusCode: summary.callStatusCode,
+        candidates: summary.candidates.map((c) => ({
+          isWinner: c.isWinner === true,
+        })),
+      },
+      source,
+      candidates,
+    );
     rows.push({
       ...local,
       provider: "NBC",
@@ -305,7 +317,6 @@ export function parseNbcRunoff(data, source, catalogue, {onInvalid} = {}) {
       providerPageUrl: page,
       providerRaceId: String(mapping.providerRaceId),
       providerScope: "state-runoff",
-      providerCallVerified: false,
       electionDate,
       electionScope: "General runoff",
       candidateStatus:
@@ -318,7 +329,7 @@ export function parseNbcRunoff(data, source, catalogue, {onInvalid} = {}) {
       lastUpdated: updatedAt,
       updatedAt,
       status: "uncalled",
-      providerCall: null,
+      ...projection,
       counties,
     });
   }

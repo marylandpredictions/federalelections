@@ -63,6 +63,26 @@ test('LA runoff Firecracker feeds parse into standalone race files with county F
     assert.equal(row.counties.length, catalogue.find((r) => r.id === row.id).counties.length);
     assert.ok(row.counties.every((c) => /^\d{5}$/.test(c.fips)));
     assert.equal(row.counties[0].candidates.reduce((n, c) => n + c.votes, 0), row.candidates.reduce((n, c) => n + c.votes, 0));
+    assert.equal(row.providerCall, null);
+    assert.equal(row.providerCallVerified, false);
+  }
+});
+
+test('LA runoff feeds accept verified NBC Decision Desk P/W projections', () => {
+  for (const district of [5, 6]) {
+    const source = sources.find((s) => s.races[0].feaRaceId === `house-LA-${district}-runoff`);
+    const data = fixture(district);
+    data.races[0].summary.callStatusCode = 'P';
+    data.races[0].summary.candidates = data.races[0].summary.candidates.map((c, i) => ({
+      ...c,
+      isWinner: i === 0,
+    }));
+    const [row] = parseNbcRunoff(data, source, catalogue);
+    assert.equal(row.providerCallVerified, true);
+    assert.equal(row.providerCall?.provider, 'NBC');
+    assert.equal(row.providerCall?.status, 'projected');
+    assert.equal(row.providerCall?.candidate, row.candidates[0].name);
+    assert.ok(row.candidates.every((c) => c.isWinner === false && c.winner === false));
   }
 });
 

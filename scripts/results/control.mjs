@@ -688,11 +688,11 @@ export class ResultsControl {
       "admin",
     );
   }
-  results({ details = false, raceId } = {}) {
-    // Standalone runoff pages stay off the national board; raceId still resolves them for detail writes.
+  results({ details = false, raceId, includeRunoffs = false } = {}) {
+    // Standalone runoff pages stay off the national board; raceId / admin still resolve them.
     const catalogue = raceId
       ? this.catalogue.filter((base) => base.id === raceId)
-      : this.catalogue.filter((base) => !String(base.id).endsWith("-runoff"));
+      : this.catalogue.filter((base) => includeRunoffs || !String(base.id).endsWith("-runoff"));
     const races = catalogue.map((base) => {
       const raw = this.visible.runtime.races[base.id] || base;
       const s = this.visible.calls.races[base.id] || {};
@@ -759,7 +759,7 @@ export class ResultsControl {
         ),
       ),
       audit: this.visible.runtime.audit.slice(-500).reverse(),
-      races: this.results().groups.flatMap((g) => g.races),
+      races: this.results({ includeRunoffs: true }).groups.flatMap((g) => g.races),
     };
   }
 }
