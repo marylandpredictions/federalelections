@@ -15,13 +15,23 @@
 
   // Margin colors scale with size: 0 stays the plain text color, and the color
   // moves toward Democratic blue (positive) or Republican red (negative).
-  const NET_SCALE = 30;
+  // House margins run smaller than Trump net approval, so the scale is tighter.
+  const NET_SCALE = 10;
   function netColor(value) {
     const v = Number(value);
     if (!Number.isFinite(v)) return 'var(--ink)';
     const share = Math.min(100, (Math.abs(v) / NET_SCALE) * 100);
     const tone = v >= 0 ? 'var(--approve)' : 'var(--disapprove)';
     return `color-mix(in srgb, ${tone} ${share.toFixed(1)}%, var(--ink))`;
+  }
+
+  function resolveColor(cssColor) {
+    const probe = document.createElement('span');
+    probe.style.color = cssColor;
+    document.body.append(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    return resolved || cssColor;
   }
 
   // Vertical gradient for the net line: top of the plot is the highest value.
@@ -32,10 +42,10 @@
       gradientUnits: 'userSpaceOnUse',
       x1: 0, x2: 0, y1: y(maxY), y2: y(minY),
     });
-    const steps = 8;
+    const steps = 12;
     for (let i = 0; i <= steps; i++) {
       const value = maxY - ((maxY - minY) * i) / steps;
-      grad.append(el('stop', {offset: `${(i / steps) * 100}%`, style: `stop-color: ${netColor(value)}`}));
+      grad.append(el('stop', {offset: `${(i / steps) * 100}%`, 'stop-color': resolveColor(netColor(value))}));
     }
     defs.append(grad);
     return defs;
@@ -237,7 +247,7 @@
         const v = poll[field];
         if (!Number.isFinite(v) || v < minY || v > maxY) continue;
         const attrs = {class: `poll-dot poll-dot-${css}`, cx: x(poll.t).toFixed(2), cy: y(v).toFixed(2), r};
-        if (mode === 'net') attrs.style = `fill: ${netColor(poll.margin)}`;
+        if (mode === 'net') attrs.style = `fill: ${resolveColor(netColor(poll.margin))}`;
         dots.append(el('circle', attrs));
       }
     }
@@ -254,7 +264,7 @@
       svg.append(netGradient(y, minY, maxY));
       plot.append(el('path', {class: 'series-net', d: line('margin'), style: 'stroke: url(#approval-net-gradient)'}));
       const netLabel = endLabel('net', last.margin, 'Margin', y(last.margin));
-      netLabel.setAttribute('style', `fill: ${netColor(last.margin)}`);
+      netLabel.setAttribute('style', `fill: ${resolveColor(netColor(last.margin))}`);
       svg.append(netLabel);
     } else {
       plot.append(el('path', {class: 'series-approve', d: line('dem')}));
@@ -304,7 +314,7 @@
         markerNet.setAttribute('visibility', 'visible');
         markerNet.setAttribute('cx', xx);
         markerNet.setAttribute('cy', y(point.margin));
-        markerNet.setAttribute('style', `stroke: ${netColor(point.margin)}`);
+        markerNet.setAttribute('style', `stroke: ${resolveColor(netColor(point.margin))}`);
         markerDemocrats.setAttribute('visibility', 'hidden');
         markerRepublicans.setAttribute('visibility', 'hidden');
       } else {
@@ -380,7 +390,7 @@
   async function boot() {
     bindToggle();
     try {
-      const response = await fetch('/data/polling/generic-ballot.json?v=20261213-gb4', {
+      const response = await fetch('/data/polling/generic-ballot.json?v=20261213-gb5', {
         signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) throw Error(`HTTP ${response.status}`);

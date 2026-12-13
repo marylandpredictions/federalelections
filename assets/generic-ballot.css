@@ -223,7 +223,15 @@ body.polling-538.generic-ballot .approval-page {
 
 .approval-chart .series-approve { stroke: var(--approve); }
 .approval-chart .series-disapprove { stroke: var(--disapprove); }
-.approval-chart .series-net { stroke: #d7def7; }
+.approval-chart .series-net { stroke: url(#approval-net-gradient); }
+
+body.polling-538.generic-ballot .approval-chart .poll-dot-net {
+  fill: var(--approve);
+}
+
+body.polling-538.generic-ballot .approval-chart .marker-net {
+  stroke: var(--approve);
+}
 
 .approval-chart .poll-dot-approve { fill: var(--approve); }
 .approval-chart .poll-dot-disapprove { fill: var(--disapprove); }

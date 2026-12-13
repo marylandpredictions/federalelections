@@ -114,6 +114,9 @@ test('page has margin toggle and published data exists', () => {
   assert.match(js, /generic-ballot\.json/);
   assert.match(js, /2026-11-03/);
   assert.match(js, /election-line/);
+  assert.match(js, /NET_SCALE = 10/);
+  assert.match(js, /approval-net-gradient/);
+  assert.match(js, /resolveColor/);
   assert.match(js, /visibility:\s*'hidden'|setAttribute\('visibility', 'hidden'\)/);
   assert.doesNotMatch(js, /trump-approval\.json/);
   const css = readFileSync('assets/generic-ballot.css', 'utf8');
