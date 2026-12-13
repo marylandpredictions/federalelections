@@ -48,9 +48,11 @@
     return node;
   }
 
-  function setCurrent(data) {
-    const {current, asOf} = data;
-    $('approval-asof').textContent = `As of ${fmtDate(asOf)}`;
+  function setCurrent(data, freshness) {
+    const {current} = data;
+    const api = window.FEAPollingFreshness;
+    const delta = api?.signedDelta(freshness?.current?.net, freshness?.prev?.net);
+    $('approval-asof').textContent = api?.asofLabel(freshness, delta, data.builtAt || data.asOf) || `As of ${fmtDate(data.asOf)}`;
     const approve = $('approval-approve');
     const disapprove = $('approval-disapprove');
     const net = $('approval-net');
@@ -208,7 +210,7 @@
         x: x(xs[i]),
         y: height - 14,
         'text-anchor': i === 0 ? 'start' : i === series.length - 1 ? 'end' : 'middle',
-      }, fmtDate(series[i].date)));
+      }, (window.FEAPollingFreshness?.axisDateLabel(series[i].date, window.FEAPollingFreshness.calendarToday(), fmtDate) || fmtDate(series[i].date))));
     }
 
     const dots = el('g', {class: 'poll-dots', 'aria-hidden': 'true'});
@@ -253,6 +255,13 @@
       svg.append(endLabel('approve', last.approve, 'Approve', ya));
       svg.append(endLabel('disapprove', last.disapprove, 'Disapprove', yd));
     }
+    if (last.unchanged) {
+      window.FEAPollingFreshness?.markUnchangedOnChart(svgNS, plot, svg, {
+        xx: x(xs[xs.length - 1]),
+        top: margin.top,
+        height: innerH,
+      });
+    }
 
     const cursor = el('line', {
       class: 'cursor-line',
@@ -275,7 +284,7 @@
 
     const show = (point, clientX, clientY) => {
       tip.hidden = false;
-      tipDate.textContent = fmtDate(point.date);
+      tipDate.textContent = point.unchanged ? `${fmtDate(point.date)} · unchanged` : fmtDate(point.date);
       const xx = x(Date.parse(`${point.date}T12:00:00Z`));
       cursor.setAttribute('visibility', 'visible');
       cursor.setAttribute('x1', xx);
@@ -283,7 +292,8 @@
       if (mode === 'net') {
         const netClass = point.net >= 0 ? 'is-approve' : 'is-disapprove';
         tipValues.innerHTML =
-          `<span class="tip-net ${netClass}" style="color: ${netColor(point.net)}">Net ${fmtNet(point.net)}</span>`;
+          `<span class="tip-net ${netClass}" style="color: ${netColor(point.net)}">Net ${fmtNet(point.net)}</span>` +
+          (point.unchanged ? '<span class="tip-unchanged">Unchanged</span>' : '');
         markerNet.setAttribute('visibility', 'visible');
         markerNet.setAttribute('cx', xx);
         markerNet.setAttribute('cy', y(point.net));
@@ -293,7 +303,8 @@
       } else {
         tipValues.innerHTML =
           `<span class="tip-approve">Approval: ${fmtPct(point.approve)}</span>` +
-          `<span class="tip-disapprove">Disapproval: ${fmtPct(point.disapprove)}</span>`;
+          `<span class="tip-disapprove">Disapproval: ${fmtPct(point.disapprove)}</span>` +
+          (point.unchanged ? '<span class="tip-unchanged">Unchanged</span>' : '');
         markerApprove.setAttribute('visibility', 'visible');
         markerDisapprove.setAttribute('visibility', 'visible');
         markerApprove.setAttribute('cx', xx);
@@ -321,8 +332,8 @@
         tabindex: '0',
         role: 'listitem',
         'aria-label': mode === 'net'
-          ? `${fmtDate(series[i].date)}: net ${fmtNet(series[i].net)}`
-          : `${fmtDate(series[i].date)}: approve ${fmtPct(series[i].approve)}, disapprove ${fmtPct(series[i].disapprove)}`,
+          ? `${fmtDate(series[i].date)}: net ${fmtNet(series[i].net)}${series[i].unchanged ? ', unchanged' : ''}`
+          : `${fmtDate(series[i].date)}: approve ${fmtPct(series[i].approve)}, disapprove ${fmtPct(series[i].disapprove)}${series[i].unchanged ? ', unchanged' : ''}`,
       });
       hit.addEventListener('pointerenter', event => show(series[i], event.clientX, event.clientY));
       hit.addEventListener('pointermove', event => show(series[i], event.clientX, event.clientY));
@@ -363,12 +374,16 @@
   async function boot() {
     bindToggle();
     try {
-      const response = await fetch('/data/polling/trump-approval.json?v=20261206-6', {
+      const response = await fetch('/data/polling/trump-approval.json?v=20261213-fresh1', {
         signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) throw Error(`HTTP ${response.status}`);
       const data = await response.json();
-      chartSeries = data.series || [];
+      const prepared = window.FEAPollingFreshness?.prepareSeries(
+        data.series || [],
+        (a, b) => window.FEAPollingFreshness.numericEqual(a, b, ['approve', 'disapprove', 'net']),
+      ) || {series: data.series || [], freshness: null};
+      chartSeries = prepared.series;
       // pollHistory rows are [endDate, approve, disapprove, dotWeight] for every poll,
       // so dots cover the whole chart. Older data files only have recentPolls.
       chartPolls = Array.isArray(data.pollHistory)
@@ -376,7 +391,7 @@
           endDate, approve, disapprove, net: approve - disapprove, weight,
         }))
         : (data.recentPolls || []);
-      setCurrent(data);
+      setCurrent(data, prepared.freshness);
       setPollTable(data.recentPolls || []);
       updateLegend();
       drawChart(chartSeries, chartMode);

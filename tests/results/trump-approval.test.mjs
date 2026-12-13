@@ -108,6 +108,7 @@ test('page has net toggle and published data exists', () => {
   assert.match(html, /Polling averages/);
   assert.match(html, /approval-view-net/);
   assert.match(html, /Net approval/);
+  assert.match(html, /polling-freshness\.js/);
   assert.match(html, /Pollfinity/);
   const js = readFileSync('assets/trump-approval.js', 'utf8');
   assert.match(js, /visibility:\s*'hidden'|setAttribute\('visibility', 'hidden'\)/);

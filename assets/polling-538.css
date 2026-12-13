@@ -236,6 +236,29 @@ body.polling-538 .approval-chart .end-label tspan.end-name {
 
 body.polling-538 .approval-chart .end-approve { fill: var(--approve); }
 body.polling-538 .approval-chart .end-disapprove { fill: var(--disapprove); }
+
+body.polling-538 .approval-chart .unchanged-line {
+  stroke: color-mix(in srgb, var(--ink) 40%, transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+}
+
+body.polling-538 .approval-chart .unchanged-label {
+  fill: var(--muted);
+  font: 800 11px Telegraf, "Segoe UI", sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+body.polling-538 .approval-tooltip .tip-unchanged {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
 body.polling-538 .approval-tooltip {
   border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
   border-radius: 0;

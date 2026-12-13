@@ -293,7 +293,7 @@
         x: x(xs[i]),
         y: height - 14,
         'text-anchor': i === 0 ? 'start' : i === series.length - 1 ? 'end' : 'middle',
-      }, fmtDate(series[i].date)));
+      }, (window.FEAPollingFreshness?.axisDateLabel(series[i].date, window.FEAPollingFreshness.calendarToday(), fmtDate) || fmtDate(series[i].date))));
     }
 
     // Poll dots sit under the lines: one dot per poll per charted candidate,
@@ -356,6 +356,14 @@
       text.append(el('tspan', {class: 'end-name', dx: 6}, label.name));
       svg.append(text);
     }
+    const lastPoint = series.at(-1);
+    if (lastPoint?.unchanged) {
+      window.FEAPollingFreshness?.markUnchangedOnChart(svgNS, plot, svg, {
+        xx: x(xs[xs.length - 1]),
+        top: margin.top,
+        height: innerH,
+      });
+    }
 
     const cursor = el('line', {
       class: 'cursor-line',
@@ -371,13 +379,13 @@
     };
     const show = (point, clientX, clientY) => {
       tip.hidden = false;
-      tipDate.textContent = fmtDate(point.date);
+      tipDate.textContent = point.unchanged ? `${fmtDate(point.date)} · unchanged` : fmtDate(point.date);
       // Every candidate on that day, highest first, in the same color as the chart.
       tipValues.innerHTML = [...(point.candidates || [])]
         .filter(c => Number.isFinite(c.pct))
         .sort((a, b) => b.pct - a.pct)
         .map(c => `<span style="color:${colorOf(c.id)}"><i>${shortName(c.name)}</i> ${fmtPct(c.pct)}</span>`)
-        .join('');
+        .join('') + (point.unchanged ? '<span class="tip-unchanged">Unchanged</span>' : '');
       const xx = x(Date.parse(`${point.date}T12:00:00Z`));
       cursor.setAttribute('visibility', 'visible');
       cursor.setAttribute('x1', xx);
@@ -437,20 +445,30 @@
     }
     assignColors(block);
     $('primary-current-title').textContent = `${block.label} primary`;
-    $('primary-asof').textContent = `As of ${fmtDate(block.asOf)}`;
+    const api = window.FEAPollingFreshness;
+    const prepared = api?.prepareSeries(
+      block.series || [],
+      (a, b) => api.primaryEqual(a, b),
+    ) || {series: block.series || [], freshness: null};
+    const chartBlock = {...block, series: prepared.series};
+    const leader = prepared.freshness?.current?.candidates?.find(c => Number.isFinite(c.pct));
+    const prevLeader = prepared.freshness?.prev?.candidates?.find(c => c.id === leader?.id)
+      || prepared.freshness?.prev?.candidates?.find(c => Number.isFinite(c.pct));
+    const delta = leader && prevLeader ? api.signedDelta(leader.pct, prevLeader.pct) : '';
+    $('primary-asof').textContent = api?.asofLabel(prepared.freshness, delta, payload?.builtAt || block.asOf) || `As of ${fmtDate(block.asOf)}`;
     $('primary-method-text').textContent = payload.method || '';
     const guide = $('primary-chart-guide');
     if (guide) guide.textContent = 'Hover or focus for each day.';
-    renderLeadStats(block);
-    renderMeter(block);
-    renderStandings(block);
-    renderTable(block);
-    drawChart(block);
+    renderLeadStats(chartBlock);
+    renderMeter(chartBlock);
+    renderStandings(chartBlock);
+    renderTable(chartBlock);
+    drawChart(chartBlock);
   }
 
   async function boot() {
     try {
-      const response = await fetch('/data/polling/2028-primary.json?v=20261206-primary7', {
+      const response = await fetch('/data/polling/2028-primary.json?v=20261213-fresh1', {
         signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) throw Error(`HTTP ${response.status}`);
