@@ -934,10 +934,31 @@ body.results-board {
   color: var(--text-secondary);
   font-size: 0.65rem;
 }
-.results-board .vote-batch span {
+.results-board .vote-batch span,
+.results-board .vote-batch .vote-batch-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 10px;
+}
+.results-board .vote-batch .vote-batch-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.results-board .vote-batch .vote-batch-name i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--batch-color, var(--text-secondary));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--batch-color, var(--text-secondary)) 18%, transparent);
+  flex: 0 0 auto;
+}
+.results-board .vote-batch .vote-batch-row b {
+  color: var(--batch-color, var(--text-primary));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .results-board .demographic-source {
   font-size: 0.65rem;

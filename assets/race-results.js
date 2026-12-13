@@ -176,6 +176,7 @@
       data: p.loadData,
       detail: p.loadLiveRaceDetail,
       countyFeatures: p.loadCountyFeatures,
+      refresh: p.refreshResults,
     };
     const raceType = raceId.split("-")[0];
     const raceState = raceId.split("-")[1] || "";
@@ -465,6 +466,61 @@
           row.classList.toggle("is-county-hover", Boolean(fips) && row.dataset.countyFips === fips);
     };
 
+    p.softRefreshRacePageDetail = async function () {
+      if (!this.currentRace || this.currentRace.id !== raceId || this.raceSoftRefreshBusy) return;
+      this.raceSoftRefreshBusy = true;
+      try {
+        const previous = this.liveRaceDetails?.get(raceId);
+        const detail = await old.detail.call(this, raceId);
+        if (!detail?.id || this.currentRace?.id !== raceId) return;
+        const fingerprint = (row) => [
+          row?.version || "",
+          row?.lastUpdated || row?.updatedAt || "",
+          root.FEADesk?.total?.(row) || 0,
+          (row?.candidates || []).map((c) => `${c.name}:${c.votes || 0}`).join("|"),
+          row?.expectedVotePercent ?? row?.estimatedVoteReporting ?? "",
+        ].join("·");
+        if (previous && fingerprint(previous) === fingerprint(detail)) return;
+        const y = window.scrollY;
+        this.liveRaceDetails?.set(raceId, detail);
+        const race = this.currentRace;
+        Object.assign(race, {
+          candidates: detail.candidates,
+          lastUpdated: detail.lastUpdated,
+          updatedAt: detail.updatedAt,
+          expectedVotePercent: detail.expectedVotePercent,
+          estimatedVoteReporting: detail.estimatedVoteReporting,
+          reportingPercent: detail.reportingPercent,
+          version: detail.version,
+          detailVersion: detail.detailVersion,
+          calls: detail.calls || race.calls,
+          counties: detail.counties?.length ? detail.counties : previous?.counties || race.counties,
+          voteHistory: detail.voteHistory || previous?.voteHistory || race.voteHistory,
+        });
+        if (Array.isArray(this.liveRaceIndex)) {
+          const index = this.liveRaceIndex.findIndex((row) => row.id === raceId);
+          if (index >= 0) this.liveRaceIndex[index] = race;
+        }
+        if (runoffPage && Array.isArray(this.dataByMode?.house)) {
+          const index = this.dataByMode.house.findIndex((row) => row.id === raceId);
+          if (index >= 0) this.dataByMode.house[index] = race;
+        }
+        this._raceUpdatePulse = true;
+        this.renderFocusedRace(race);
+        this._raceUpdatePulse = false;
+        requestAnimationFrame(() => {
+          if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+        });
+      } finally {
+        this.raceSoftRefreshBusy = false;
+      }
+    };
+
+    p.refreshResults = async function (...args) {
+      if (typeof old.refresh === "function") await old.refresh.apply(this, args);
+      await this.softRefreshRacePageDetail();
+    };
+
     p.renderRaceHeader = function (race) {
       const data = this.panelData(race);
       const name = raceTitle(race);
@@ -484,6 +540,8 @@
       const leader = ordered(data.candidates)[0];
       const winner = call && data.candidates?.find((c) => c.name === call.candidate);
       const watch = root.FEAResultsUI?.watchLabel?.(race.watch) || "";
+      const updatedAt = data.lastUpdated || data.updatedAt;
+      const updatedLabel = easternTime(updatedAt);
       const status = document.getElementById("race-page-status");
       if (status) {
         const state = call ? "called" : total ? "counting" : "awaiting";
@@ -492,8 +550,9 @@
           : total
             ? `Counting${leader ? ` · ${esc(leader.name)} leads` : ""}`
             : "Awaiting results";
+        const liveFresh = this._raceUpdatePulse ? " is-fresh" : "";
         status.dataset.state = state;
-        status.innerHTML = `<span class="race-status-pill">${call ? "✓ " : ""}${label}</span>${Number.isFinite(reporting) && total ? `<span class="race-status-reporting"><b>${pct(reporting)}</b> expected vote in<i style="--reporting:${Math.max(0, Math.min(100, reporting))}%"></i></span>` : ""}${watch ? `<span class="race-status-watch">${esc(watch)}</span>` : ""}<span class="race-status-updated">${esc(easternTime(data.lastUpdated || data.updatedAt) ? `Updated ${easternTime(data.lastUpdated || data.updatedAt)}` : "")}</span>`;
+        status.innerHTML = `<span class="race-live-badge${liveFresh}" title="Results update automatically"><i class="race-live-dot" aria-hidden="true"></i>Live</span><span class="race-status-pill">${call ? "✓ " : ""}${label}</span>${Number.isFinite(reporting) && total ? `<span class="race-status-reporting"><b>${pct(reporting)}</b> expected vote in<i style="--reporting:${Math.max(0, Math.min(100, reporting))}%"></i></span>` : ""}${watch ? `<span class="race-status-watch">${esc(watch)}</span>` : ""}${updatedLabel ? `<span class="race-status-updated race-last-updated-pill${liveFresh}" data-updated-at="${esc(updatedAt)}"><i class="race-live-dot" aria-hidden="true"></i><time datetime="${esc(updatedAt)}">${esc(updatedLabel)}</time></span>` : ""}`;
       }
       const siblings = runoffPage
         ? (this.runoffRaces || this.dataByMode?.house || [])

@@ -248,6 +248,88 @@ html body.results-board.race-page.has-site-header.has-status-rail {
   font-weight: 800;
   text-transform: uppercase;
 }
+.results-board.race-page .race-live-badge,
+.results-board.race-page .race-last-updated-pill,
+.results-board .race-last-updated-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 5px 12px 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--panel-border) 80%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel-raised, var(--panel-bg)) 88%, #000 12%);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.results-board.race-page .race-live-badge {
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--text-primary) 88%, #2fb36f);
+}
+.results-board .race-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2fb36f;
+  box-shadow: 0 0 0 0 color-mix(in srgb, #2fb36f 45%, transparent);
+  animation: race-live-flicker 1.6s ease-in-out infinite;
+  flex: 0 0 auto;
+}
+.results-board .race-last-updated {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--panel-border) 70%, transparent);
+}
+.results-board .race-last-updated-label {
+  display: inline-flex;
+  align-self: start;
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text-primary) 92%, #fff);
+  color: color-mix(in srgb, var(--panel-bg) 20%, #111);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  position: relative;
+}
+.results-board .race-last-updated-label::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  bottom: -4px;
+  border: 4px solid transparent;
+  border-top-color: color-mix(in srgb, var(--text-primary) 92%, #fff);
+}
+.results-board .race-last-updated .race-last-updated-pill {
+  width: fit-content;
+}
+.results-board .race-live-badge.is-fresh,
+.results-board .race-last-updated-pill.is-fresh {
+  animation: race-live-update-ring 0.75s ease-out;
+}
+@keyframes race-live-flicker {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 color-mix(in srgb, #2fb36f 35%, transparent); }
+  45% { opacity: 0.35; box-shadow: 0 0 0 4px color-mix(in srgb, #2fb36f 0%, transparent); }
+  55% { opacity: 1; }
+}
+@keyframes race-live-update-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, #2fb36f 55%, transparent); border-color: color-mix(in srgb, #2fb36f 55%, var(--panel-border)); }
+  55% { box-shadow: 0 0 0 7px color-mix(in srgb, #2fb36f 0%, transparent); border-color: color-mix(in srgb, #2fb36f 35%, var(--panel-border)); }
+  100% { box-shadow: 0 0 0 0 transparent; border-color: color-mix(in srgb, var(--panel-border) 80%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .results-board .race-live-dot,
+  .results-board .race-live-badge.is-fresh,
+  .results-board .race-last-updated-pill.is-fresh { animation: none; }
+}
 .results-board.race-page .race-page-siblings { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
 .results-board.race-page .race-layout {

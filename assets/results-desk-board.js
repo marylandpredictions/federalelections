@@ -1035,11 +1035,26 @@ window.FEAEnhanceBoard = function (Page) {
   p.facts = function (rows) {
     return `<dl class="race-facts">${rows
       .filter(([, v]) => v !== null && v !== undefined)
-      .map(
-        ([label, value]) =>
-          `<div><dt>${esc(label)}</dt><dd data-number="${esc(label)}">${esc(value)}</dd></div>`,
-      )
+      .map(([label, value, opts]) => {
+        const content = opts?.html ? value : esc(value);
+        const className = opts?.className ? ` class="${esc(opts.className)}"` : "";
+        return `<div${className}><dt>${esc(label)}</dt><dd data-number="${esc(label)}">${content}</dd></div>`;
+      })
       .join("")}</dl>`;
+  };
+  p.lastUpdatedMarkup = function (data, {fresh = false} = {}) {
+    const at = data.lastUpdated || data.updatedAt;
+    const stamp = at && Number.isFinite(Date.parse(at))
+      ? new Date(at).toLocaleString("en-US", {
+          timeZone: "America/New_York",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        }) + " ET"
+      : "";
+    if (!stamp) return `<div class="race-last-updated is-awaiting"><span class="race-last-updated-label">Last Updated</span><span class="race-last-updated-pill"><i class="race-live-dot" aria-hidden="true"></i><span>Awaiting results</span></span></div>`;
+    return `<div class="race-last-updated" data-updated-at="${esc(at)}"><span class="race-last-updated-label">Last Updated</span><span class="race-last-updated-pill${fresh ? " is-fresh" : ""}"><i class="race-live-dot" aria-hidden="true"></i><time datetime="${esc(at)}">${esc(stamp)}</time></span></div>`;
   };
   p.resultsMarkup = function (data) {
     const call = data.calls?.[0],
@@ -1075,8 +1090,9 @@ window.FEAEnhanceBoard = function (Page) {
           ["Expected vote in", expected != null ? percent(expected) : null],
           ["Precincts reporting", data.reportingPercent != null ? percent(data.reportingPercent) : null],
           ["Lead margin", leadMargin],
-          ["Last update", time(data.lastUpdated || data.updatedAt) || "Awaiting results"],
+          ["Est. votes remaining", m.remaining !== null ? `≈ ${fmt(m.remaining)}` : null],
         ];
+    const lastUpdated = atlas ? "" : this.lastUpdatedMarkup(data, {fresh: Boolean(this._raceUpdatePulse)});
     const advancedFacts = atlas
       ? [
           ["Raw D−R margin", m.rawMargin !== null && m.votes ? fmt(m.rawMargin) : null],
@@ -1089,7 +1105,6 @@ window.FEAEnhanceBoard = function (Page) {
       : [
           ["Votes counted", m.votes ? fmt(m.votes) : null],
           ["Raw D−R margin", m.rawMargin !== null && m.votes ? fmt(m.rawMargin) : null],
-          ["Est. votes remaining", m.remaining !== null ? `≈ ${fmt(m.remaining)}` : null],
           ["Latest update", m.delta !== null ? (m.delta >= 0 ? "+" : "") + fmt(m.delta) + " votes" : null],
           ["D−R margin change", previous && m.margin !== null && FEADesk.metrics(previous).margin !== null
             ? `${signed(FEADesk.metrics(previous).margin)} → ${signed(m.margin)}`
@@ -1097,7 +1112,14 @@ window.FEAEnhanceBoard = function (Page) {
           ["Shift vs 2024 president", m.shift !== null ? signed(m.shift) + " pts" : null],
           ["Votes / 2024 president total", m.turnout !== null ? percent(m.turnout) : null],
         ];
-    return `${banner}${this.candidateTable(data, call)}${this.facts(primaryFacts)}<details class="desk-advanced"${atlas ? " open" : ""}><summary>${atlas ? "More analysis" : "More metrics"}</summary>${this.facts(advancedFacts)}${!atlas && m.batchShares.length ? `<div class="vote-batch"><small>Votes added in latest update</small>${m.batchShares.map((c) => `<span>${esc(c.name)} <b>${percent(c.share)}</b></span>`).join("")}</div>` : ""}</details>`;
+    const batch = !atlas && m.batchShares.length
+      ? `<div class="vote-batch"><small>Votes added in latest update</small>${m.batchShares.map((c) => {
+          const ink = color(c);
+          const added = Number.isFinite(c.votes) ? `${c.votes >= 0 ? "+" : ""}${fmt(c.votes)}` : "";
+          return `<span class="vote-batch-row" style="--batch-color:${ink}"><span class="vote-batch-name"><i aria-hidden="true"></i>${esc(c.name)}</span><b>${added ? `${added} · ` : ""}${percent(c.share)}</b></span>`;
+        }).join("")}</div>`
+      : "";
+    return `${banner}${this.candidateTable(data, call)}${this.facts(primaryFacts)}${lastUpdated}<details class="desk-advanced"${atlas ? " open" : ""}><summary>${atlas ? "More analysis" : "More metrics"}</summary>${this.facts(advancedFacts)}${batch}</details>`;
   };
   p.countyMarkup = function (race, county) {
     const clear = race.localReporting ? 'town / city' : race.districtReporting ? 'district' : 'county';
