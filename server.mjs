@@ -428,11 +428,19 @@ async function handleLiveResultRace(request, response, url) {
     liveResultsCache=null;await currentPublicResults();
   }
   const race=resultsFeed.current.races.get(id);
-  // Standalone runoff pages are not on the national board feed; serve their race files directly.
+  // Standalone runoff pages are not on the national board feed.
   if(!race && String(id).endsWith("-runoff") && RACE_RESULT_ID.test(id)){
-    const detail=await readPersistedRaceDetail(resolve(root, "data", "live-results-races"), id);
+    const control=await getResultsControl();
+    const live=control.visible?.runtime?.races?.[id] || control.runtime?.races?.[id];
+    let detail;
+    if(live){
+      detail=await buildRaceResultDetailWithHistory(id,{persist:true});
+      countyHistory.record(detail);
+    }else{
+      detail=await readPersistedRaceDetail(resolve(root, "data", "live-results-races"), id);
+    }
     if(!detail?.id){sendJson(response,404,{error:"Unknown race"});return;}
-    const version=String(detail.detailVersion || `${id}:file`);
+    const version=String(detail.detailVersion || live?._signature || `${id}:file`);
     if(request.headers["if-none-match"]==='"'+version+'"'){sendLive(request,response,{},'"'+version+'"');return;}
     if(fips){sendLive(request,response,{raceId:id,fips,version,voteHistory:countyHistory.read(id,fips)},'"'+version+':'+fips+'"');return;}
     const publicDetail={...detail};
@@ -1331,6 +1339,21 @@ if (process.env.RESULTS_MODE !== "legacy-primary") {
           publishedCalls.set(race.id,callsSignature);
         }
         publishedSignature = signature;
+      }
+      // Runoffs stay off the national board but still need live detail files after every poll.
+      for (const id of control.catalogue.map((r) => r.id).filter((id) => String(id).endsWith("-runoff"))) {
+        try {
+          const raw = control.visible?.runtime?.races?.[id] || control.runtime?.races?.[id];
+          if (!raw) continue;
+          const callsSignature = JSON.stringify([(control.visible?.calls?.races?.[id] || control.calls?.races?.[id])?.calls || [], raw._signature || ""]);
+          if (callsSignature !== publishedCalls.get(id) && (raw._signature || publishedCalls.has(id))) {
+            const detail = await buildRaceResultDetailWithHistory(id, {persist:true});
+            countyHistory.record(detail);
+          }
+          publishedCalls.set(id, callsSignature);
+        } catch (error) {
+          console.error(`Runoff detail refresh failed for ${id}: ${error.message}`);
+        }
       }
     } catch (error) { console.error(`Result refresh failed: ${error.message}`); }
     finally { refreshRunning = false; }

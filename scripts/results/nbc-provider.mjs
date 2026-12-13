@@ -153,8 +153,182 @@ export function parseNbcNational(data,source,catalogue,{onInvalid}={}) {
   if(!rows.length)throw Error('No healthy mapped NBC national races');return rows;
 }
 
+const normalizeCountyName = (value) =>
+  String(value || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+function runoffCountyFips(local, areaName) {
+  const key = normalizeCountyName(areaName);
+  const matches = (local.counties || []).filter(
+    (county) =>
+      normalizeCountyName(county.name) === key &&
+      /^(?:\d{5}|\d{10})$/.test(String(county.fips || "")),
+  );
+  if (matches.length !== 1)
+    throw new Error(`Runoff county geography missing or ambiguous: ${areaName}`);
+  return String(matches[0].fips);
+}
+
+// Confirmed LA House runoff Firecracker state pages (electionTypeCode W).
+export function parseNbcRunoff(data, source, catalogue, {onInvalid} = {}) {
+  if (onInvalid) {
+    const rows = [];
+    for (const mapping of source.races || []) {
+      try {
+        rows.push(...parseNbcRunoff(data, {...source, races: [mapping]}, catalogue));
+      } catch (error) {
+        onInvalid({race: mapping.feaRaceId, reason: error.message});
+      }
+    }
+    if (!rows.length) throw Error("No healthy mapped NBC runoff races");
+    return rows;
+  }
+  const electionDate = String(source.electionDate || "").slice(0, 10);
+  if (
+    source.format !== "nbc-state-runoff-v1" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(electionDate) ||
+    data?.brand !== "news" ||
+    data.isRunoff !== true ||
+    data.enableLivePreview === true ||
+    String(data.electionSeason) !== "2026" ||
+    data.electionType !== "general" ||
+    String(data.electionDate || "").slice(0, 10) !== electionDate ||
+    !Array.isArray(data.races) ||
+    !data.races.length
+  )
+    throw Error("Not a confirmed NBC 2026 general-election runoff feed");
+  const rows = [];
+  for (const mapping of source.races || []) {
+    const local = catalogue.find((r) => r.id === mapping.feaRaceId);
+    if (!local || !String(local.id).endsWith("-runoff"))
+      throw new Error(`Unknown FEA runoff mapping: ${mapping.feaRaceId}`);
+    if (String(local.electionDate || "").slice(0, 10) !== electionDate)
+      throw new Error("Catalogue runoff date mismatch");
+    const raw = data.races.find(
+      (r) =>
+        String(r.summary?.raceId ?? r.raceId ?? r.id) ===
+        String(mapping.providerRaceId),
+    );
+    if (
+      !raw?.summary ||
+      !Array.isArray(raw.summary.candidates) ||
+      !raw.summary.candidates.length
+    )
+      throw new Error(`NBC mapped runoff missing: ${mapping.feaRaceId}`);
+    const summary = raw.summary;
+    if (
+      String(raw.electionDate || "").slice(0, 10) !== electionDate ||
+      summary.electionTypeCode !== "W" ||
+      data.stateAbbr !== local.state
+    )
+      throw new Error("NBC runoff identity mismatch");
+    const office = String(summary.officeName || "").toLowerCase();
+    if (
+      !(local.type === "house"
+        ? office.includes("house")
+        : office.includes(local.type))
+    )
+      throw new Error("NBC office mismatch or missing office");
+    if (local.type === "house") {
+      const district = (value) =>
+        /^(AL|0|AT.LARGE)$/i.test(String(value)) ? "AL" : String(Number(value));
+      if (district(summary.district) !== district(local.district))
+        throw new Error("NBC district mismatch");
+    }
+    const normalizeCandidate = (rawCandidate) =>
+      matchBallotCandidate(candidate(rawCandidate), local.candidates);
+    const candidates = summary.candidates.map(normalizeCandidate);
+    if (
+      new Set(candidates.map((c) => c.id)).size !== candidates.length ||
+      new Set(candidates.map((c) => c.name)).size !== candidates.length
+    )
+      throw new Error("Duplicate NBC candidates");
+    if (
+      local.rosterReviewed &&
+      local.candidates.some((c) => !candidates.some((k) => k.name === c.name))
+    )
+      throw Error(
+        "Provider roster incomplete; reviewed candidates missing: " +
+          local.candidates
+            .filter((c) => !candidates.some((k) => k.name === c.name))
+            .map((c) => c.name)
+            .join(", "),
+      );
+    const total = candidates.reduce((n, c) => n + c.votes, 0);
+    if (!Number.isSafeInteger(total) || !Number.isSafeInteger(summary.votes) || total !== summary.votes)
+      throw Error("NBC runoff total does not match candidate votes");
+    for (const c of candidates)
+      if (c.percent === null) c.percent = total ? (c.votes / total) * 100 : 0;
+    const updatedAt = timestamp(
+      raw.lastUpdated || data.lastUpdated || data.updatedAt || data.currentTime,
+    );
+    const page =
+      typeof data.clientUrl === "string" &&
+      /^https:\/\/www\.nbcnews\.com\/politics\/2026-elections\/[a-z0-9-]+-runoff-results$/.test(
+        data.clientUrl,
+      )
+        ? data.clientUrl
+        : null;
+    const counties = (raw.areas || []).map((a) => {
+      const fips = runoffCountyFips(local, a.name);
+      const countyCandidates = (a.candidates || []).map(normalizeCandidate);
+      const countyTotal = countyCandidates.reduce((n, c) => n + c.votes, 0);
+      if (
+        !Number.isSafeInteger(countyTotal) ||
+        (Number.isSafeInteger(a.votes) && countyTotal !== a.votes)
+      )
+        throw Error(`NBC runoff county total mismatch: ${a.name}`);
+      for (const c of countyCandidates)
+        if (c.percent === null)
+          c.percent = countyTotal ? (c.votes / countyTotal) * 100 : 0;
+      return {
+        name: String(a.name || ""),
+        type: a.areaType || "County",
+        fips,
+        estimatedVoteReporting: percent(a.percentIn),
+        percentReporting: percent(a.precinctsReportingPercent),
+        candidates: countyCandidates,
+        lastUpdated: updatedAt,
+        source: "NBC News",
+      };
+    });
+    if (new Set(counties.map((c) => c.fips)).size !== counties.length)
+      throw Error("Duplicate NBC runoff county geography");
+    rows.push({
+      ...local,
+      provider: "NBC",
+      source: "NBC News",
+      sourceUrl: source.url,
+      providerPageUrl: page,
+      providerRaceId: String(mapping.providerRaceId),
+      providerScope: "state-runoff",
+      providerCallVerified: false,
+      electionDate,
+      electionScope: "General runoff",
+      candidateStatus:
+        local.candidateStatus || "Runoff candidates via NBC News runoff page",
+      candidates,
+      expectedVotePercent: percent(summary.percentIn),
+      estimatedVoteReporting: percent(summary.percentIn),
+      reportingPercent: percent(summary.precinctsReportingPercent),
+      percentReporting: percent(summary.precinctsReportingPercent),
+      lastUpdated: updatedAt,
+      updatedAt,
+      status: "uncalled",
+      providerCall: null,
+      counties,
+    });
+  }
+  if (!rows.length) throw new Error("No explicit NBC runoff mappings configured");
+  return rows;
+}
+
 export function parseNbcResults(data, source, catalogue, {onInvalid}={}) {
   if(source.format==='nbc-national-v2')return parseNbcNational(data,source,catalogue,{onInvalid});
+  if(source.format==='nbc-state-runoff-v1')return parseNbcRunoff(data,source,catalogue,{onInvalid});
   if (!data || !Array.isArray(data.races) || !data.races.length)
     throw new Error("NBC races array missing or empty");
   if(onInvalid){
@@ -320,6 +494,10 @@ export class NbcProvider {
       const body = response.status === 304 ? cached.body : await response.text();
       if (body.length > 20000000) throw new Error("NBC payload exceeds limit");
       if(source.format==='nbc-national-v2'&&url.pathname!==`/firecracker/api/v2/national-results/2026-elections/${source.office}-results`)throw Error('National office endpoint mismatch');
+      if(source.format==='nbc-state-runoff-v1'){
+        if(source.electionDate!=='2026-12-12'||!/^\/firecracker\/api\/v2\/state-results\/2026-elections\/[a-z0-9-]+-runoff-results$/.test(url.pathname))
+          throw Error('Runoff state endpoint mismatch');
+      }
       rows.push(...parseNbcResults(JSON.parse(body), source, catalogue,{onInvalid:issue=>this.quarantined.push(issue)}));
       if(response.status !== 304 && Buffer.byteLength(body)<=16*1024*1024) {
         if(cached)this.httpCacheBytes-=Buffer.byteLength(cached.body);

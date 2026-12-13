@@ -689,12 +689,16 @@ export class ResultsControl {
     );
   }
   results({ details = false, raceId } = {}) {
-    const catalogue = raceId ? this.catalogue.filter(base => base.id === raceId) : this.catalogue;
+    // Standalone runoff pages stay off the national board; raceId still resolves them for detail writes.
+    const catalogue = raceId
+      ? this.catalogue.filter((base) => base.id === raceId)
+      : this.catalogue.filter((base) => !String(base.id).endsWith("-runoff"));
     const races = catalogue.map((base) => {
       const raw = this.visible.runtime.races[base.id] || base;
       const s = this.visible.calls.races[base.id] || {};
       const calls = (s.calls || []).map(call=>({...call,provider:call.provider==='NBC'||/^nbc-/.test(call.source||'')?'NBC':'FEA'}));
       const { _signature, _lastNbcVotes, providerCall, counties, probabilityCounties, probabilityUnits, ...safe } = raw;
+      const runoff = String(base.id).endsWith("-runoff");
       return {
         ...safe,
         detailVersion: _signature || "",
@@ -703,16 +707,16 @@ export class ResultsControl {
         ...(details ? { counties: counties || [] } : {}),
         type: base.type,
         electionName: base.electionName,
-        candidateStatus: ['national','civic-fallback'].includes(raw.providerScope)?raw.candidateStatus:base.candidateStatus,
+        candidateStatus: ['national','civic-fallback','state-runoff'].includes(raw.providerScope)?raw.candidateStatus:base.candidateStatus,
         rosterVerified: base.rosterVerified,
         rosterReviewed: base.rosterReviewed,
         rosterIncomplete: base.rosterIncomplete,
-        electionDate: "2026-11-03",
-        electionScope: "General",
+        electionDate: runoff ? (base.electionDate || raw.electionDate || "2026-12-12") : "2026-11-03",
+        electionScope: runoff ? (base.electionScope || raw.electionScope || "General runoff") : "General",
         callState: s.callState || "UNCALLED",
         calls,
         status: calls.length ? "called" : "uncalled",
-        candidates: (['national','civic-fallback'].includes(raw.providerScope) || (raw.candidates || []).some(c=>Number(c.votes)>0) || calls.length ? raw.candidates : base.candidates || []).filter(c=>!genericName(c.name)&&!c.placeholder).map((c) => {
+        candidates: (['national','civic-fallback','state-runoff'].includes(raw.providerScope) || (raw.candidates || []).some(c=>Number(c.votes)>0) || calls.length ? raw.candidates : base.candidates || []).filter(c=>!genericName(c.name)&&!c.placeholder).map((c) => {
           const call = calls.find((k) => k.candidate === c.name);
           const identity = (base.candidates || []).find(k => (k.id && c.id && k.id === c.id) || k.name === c.name || k.aliases?.includes(c.name));
           return {

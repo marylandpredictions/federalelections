@@ -1245,7 +1245,7 @@ export async function buildLiveResults() {
 
 export async function buildRaceResultDetail(id) {
   if (process.env.RESULTS_MODE !== "legacy-primary") {
-    const race = (await getResultsControl()).results({details:true}).groups.flatMap(g => g.races).find(r => r.id === String(id));
+    const race = (await getResultsControl()).results({details:true, raceId: String(id)}).groups.flatMap(g => g.races).find(r => r.id === String(id));
     if (!race) throw new Error("Unknown general-election race");
     return race;
   }
