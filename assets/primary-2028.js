@@ -356,14 +356,6 @@
       text.append(el('tspan', {class: 'end-name', dx: 6}, label.name));
       svg.append(text);
     }
-    const lastPoint = series.at(-1);
-    if (lastPoint?.unchanged) {
-      window.FEAPollingFreshness?.markUnchangedOnChart(svgNS, plot, svg, {
-        xx: x(xs[xs.length - 1]),
-        top: margin.top,
-        height: innerH,
-      });
-    }
 
     const cursor = el('line', {
       class: 'cursor-line',
@@ -379,13 +371,13 @@
     };
     const show = (point, clientX, clientY) => {
       tip.hidden = false;
-      tipDate.textContent = point.unchanged ? `${fmtDate(point.date)} · unchanged` : fmtDate(point.date);
+      tipDate.textContent = fmtDate(point.date);
       // Every candidate on that day, highest first, in the same color as the chart.
       tipValues.innerHTML = [...(point.candidates || [])]
         .filter(c => Number.isFinite(c.pct))
         .sort((a, b) => b.pct - a.pct)
         .map(c => `<span style="color:${colorOf(c.id)}"><i>${shortName(c.name)}</i> ${fmtPct(c.pct)}</span>`)
-        .join('') + (point.unchanged ? '<span class="tip-unchanged">Unchanged</span>' : '');
+        .join('');
       const xx = x(Date.parse(`${point.date}T12:00:00Z`));
       cursor.setAttribute('visibility', 'visible');
       cursor.setAttribute('x1', xx);

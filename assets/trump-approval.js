@@ -255,13 +255,6 @@
       svg.append(endLabel('approve', last.approve, 'Approve', ya));
       svg.append(endLabel('disapprove', last.disapprove, 'Disapprove', yd));
     }
-    if (last.unchanged) {
-      window.FEAPollingFreshness?.markUnchangedOnChart(svgNS, plot, svg, {
-        xx: x(xs[xs.length - 1]),
-        top: margin.top,
-        height: innerH,
-      });
-    }
 
     const cursor = el('line', {
       class: 'cursor-line',
@@ -284,7 +277,7 @@
 
     const show = (point, clientX, clientY) => {
       tip.hidden = false;
-      tipDate.textContent = point.unchanged ? `${fmtDate(point.date)} · unchanged` : fmtDate(point.date);
+      tipDate.textContent = fmtDate(point.date);
       const xx = x(Date.parse(`${point.date}T12:00:00Z`));
       cursor.setAttribute('visibility', 'visible');
       cursor.setAttribute('x1', xx);
@@ -292,8 +285,7 @@
       if (mode === 'net') {
         const netClass = point.net >= 0 ? 'is-approve' : 'is-disapprove';
         tipValues.innerHTML =
-          `<span class="tip-net ${netClass}" style="color: ${netColor(point.net)}">Net ${fmtNet(point.net)}</span>` +
-          (point.unchanged ? '<span class="tip-unchanged">Unchanged</span>' : '');
+          `<span class="tip-net ${netClass}" style="color: ${netColor(point.net)}">Net ${fmtNet(point.net)}</span>`;
         markerNet.setAttribute('visibility', 'visible');
         markerNet.setAttribute('cx', xx);
         markerNet.setAttribute('cy', y(point.net));
@@ -303,8 +295,7 @@
       } else {
         tipValues.innerHTML =
           `<span class="tip-approve">Approval: ${fmtPct(point.approve)}</span>` +
-          `<span class="tip-disapprove">Disapproval: ${fmtPct(point.disapprove)}</span>` +
-          (point.unchanged ? '<span class="tip-unchanged">Unchanged</span>' : '');
+          `<span class="tip-disapprove">Disapproval: ${fmtPct(point.disapprove)}</span>`;
         markerApprove.setAttribute('visibility', 'visible');
         markerDisapprove.setAttribute('visibility', 'visible');
         markerApprove.setAttribute('cx', xx);
@@ -332,8 +323,8 @@
         tabindex: '0',
         role: 'listitem',
         'aria-label': mode === 'net'
-          ? `${fmtDate(series[i].date)}: net ${fmtNet(series[i].net)}${series[i].unchanged ? ', unchanged' : ''}`
-          : `${fmtDate(series[i].date)}: approve ${fmtPct(series[i].approve)}, disapprove ${fmtPct(series[i].disapprove)}${series[i].unchanged ? ', unchanged' : ''}`,
+          ? `${fmtDate(series[i].date)}: net ${fmtNet(series[i].net)}`
+          : `${fmtDate(series[i].date)}: approve ${fmtPct(series[i].approve)}, disapprove ${fmtPct(series[i].disapprove)}`,
       });
       hit.addEventListener('pointerenter', event => show(series[i], event.clientX, event.clientY));
       hit.addEventListener('pointermove', event => show(series[i], event.clientX, event.clientY));

@@ -124,24 +124,6 @@
     return iso === today ? 'Today' : fmtDate(iso);
   }
 
-  function markUnchangedOnChart(svgNS, plot, svg, {xx, top, height}) {
-    if (!Number.isFinite(xx)) return;
-    const line = document.createElementNS(svgNS, 'line');
-    line.setAttribute('class', 'unchanged-line');
-    line.setAttribute('x1', xx);
-    line.setAttribute('x2', xx);
-    line.setAttribute('y1', top);
-    line.setAttribute('y2', top + height);
-    plot.append(line);
-    const label = document.createElementNS(svgNS, 'text');
-    label.setAttribute('class', 'unchanged-label');
-    label.setAttribute('x', xx - 6);
-    label.setAttribute('y', top + 14);
-    label.setAttribute('text-anchor', 'end');
-    label.textContent = 'Unchanged';
-    plot.append(label);
-  }
-
   return {
     round1,
     calendarToday,
@@ -156,6 +138,5 @@
     asofLabel,
     prepareSeries,
     axisDateLabel,
-    markUnchangedOnChart,
   };
 });

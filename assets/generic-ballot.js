@@ -282,13 +282,6 @@
       svg.append(endLabel('approve', last.dem, 'Democrats', ya));
       svg.append(endLabel('disapprove', last.rep, 'Republicans', yd));
     }
-    if (last.unchanged) {
-      window.FEAPollingFreshness?.markUnchangedOnChart(svgNS, plot, svg, {
-        xx: x(xs[xs.length - 1]),
-        top: margin.top,
-        height: innerH,
-      });
-    }
 
     const cursor = el('line', {
       class: 'cursor-line',
@@ -311,7 +304,7 @@
 
     const show = (point, clientX, clientY) => {
       tip.hidden = false;
-      tipDate.textContent = point.unchanged ? `${fmtDate(point.date)} · unchanged` : fmtDate(point.date);
+      tipDate.textContent = fmtDate(point.date);
       const xx = x(Date.parse(`${point.date}T12:00:00Z`));
       cursor.setAttribute('visibility', 'visible');
       cursor.setAttribute('x1', xx);
@@ -319,8 +312,7 @@
       if (mode === 'net') {
         const netClass = point.margin >= 0 ? 'is-approve' : 'is-disapprove';
         tipValues.innerHTML =
-          `<span class="tip-net ${netClass}" style="color: ${netColor(point.margin)}">Margin ${fmtMargin(point.margin)}</span>` +
-          (point.unchanged ? '<span class="tip-unchanged">Unchanged</span>' : '');
+          `<span class="tip-net ${netClass}" style="color: ${netColor(point.margin)}">Margin ${fmtMargin(point.margin)}</span>`;
         markerNet.setAttribute('visibility', 'visible');
         markerNet.setAttribute('cx', xx);
         markerNet.setAttribute('cy', y(point.margin));
@@ -330,8 +322,7 @@
       } else {
         tipValues.innerHTML =
           `<span class="tip-approve">Democrats: ${fmtPct(point.dem)}</span>` +
-          `<span class="tip-disapprove">Republicans: ${fmtPct(point.rep)}</span>` +
-          (point.unchanged ? '<span class="tip-unchanged">Unchanged</span>' : '');
+          `<span class="tip-disapprove">Republicans: ${fmtPct(point.rep)}</span>`;
         markerDemocrats.setAttribute('visibility', 'visible');
         markerRepublicans.setAttribute('visibility', 'visible');
         markerDemocrats.setAttribute('cx', xx);
@@ -359,8 +350,8 @@
         tabindex: '0',
         role: 'listitem',
         'aria-label': mode === 'net'
-          ? `${fmtDate(series[i].date)}: margin ${fmtMargin(series[i].margin)}${series[i].unchanged ? ', unchanged' : ''}`
-          : `${fmtDate(series[i].date)}: Democrats ${fmtPct(series[i].dem)}, Republicans ${fmtPct(series[i].rep)}${series[i].unchanged ? ', unchanged' : ''}`,
+          ? `${fmtDate(series[i].date)}: margin ${fmtMargin(series[i].margin)}`
+          : `${fmtDate(series[i].date)}: Democrats ${fmtPct(series[i].dem)}, Republicans ${fmtPct(series[i].rep)}`,
       });
       hit.addEventListener('pointerenter', event => show(series[i], event.clientX, event.clientY));
       hit.addEventListener('pointermove', event => show(series[i], event.clientX, event.clientY));
