@@ -430,7 +430,7 @@ body.home-page::before {
   min-height: inherit;
 }
 .home-map-canvas path.state {
-  fill: var(--home-map-open, #3a4a66);
+  /* Fill comes from JS attributes — a CSS fill here would hide the choropleth. */
   stroke: var(--home-map-stroke);
   stroke-width: 1.35;
   stroke-linejoin: round;

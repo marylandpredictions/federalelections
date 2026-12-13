@@ -4,17 +4,15 @@ Public route: `/features/polling-bias`, under **Features → State polling bias*
 
 ## Source
 
-[State-by-State Polling Biases spreadsheet](https://docs.google.com/spreadsheets/d/1_jm2C7nYv4MRVhPWf-_4Q1UCJzDU_liIJAhG7pUT-BQ/edit?usp=sharing).
-The public web reader could not read the sheet, and its ordinary CSV export
-required sign-in. Data was therefore extracted from the user-provided PDF export
-on October 30, 2026. The source PDF's SHA-256 is retained in
-`data/features/polling-bias.json`. The PDF itself is not republished.
+[State-by-State Polling Biases spreadsheet](https://docs.google.com/spreadsheets/d/146VPIBuC_Q1ym5khQg2C6mVRPd31Nw5RtvS7rO-Qrhw/edit?usp=sharing).
+December 12, 2026 research update imported from the user-provided XLSX workbook
+via `scripts/import-polling-bias-xlsx.py`. SHA-256 of that workbook is stored in
+`data/features/polling-bias.json`.
 
-The import joins the horizontally paginated tables: state fields on PDF pages
-5–6 with state evidence on pages 7–8, and race fields on pages 9–13 with race
-bias/weight fields on pages 14–18. All 50 state priors reconcile with the rounded
-overview on pages 1–2. State race/poll totals and race margin-minus-result bias
-were checked before publication: 135 Senate contests, 835 poll observations.
+The workbook is marked provisional / mixed-method. Public page copy treats the
+values as historical polling-miss estimates for reading, not live forecast
+corrections. Current published snapshot: 50 states, 168 Senate contests,
+1,154 poll observations spanning 2008–2026.
 
 ## Display meaning
 

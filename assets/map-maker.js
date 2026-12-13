@@ -83,8 +83,13 @@
   };
   function ensureMakerPresentation(){
     // Match the results desk: follow the site light/dark theme, force standard presentation.
+    // Guard against re-entry — T.apply dispatches fea-desk-theme and may rewrite data-theme.
     try{
       const id=document.documentElement.dataset.theme==='light'?'fea-light':'fea-night';
+      if(T.current?.id===id && T.current?.presentation==='standard' && document.body.dataset.presentation==='standard'){
+        try{localStorage.setItem('feaMakerPresentation.v1',id);}catch{}
+        return;
+      }
       const preset=T.presets?.find?.(p=>p.id===id)||T.presets?.[0];
       if(preset)T.apply({...preset,presentation:'standard'},false);
       document.body.dataset.presentation='standard';
@@ -706,7 +711,7 @@
     $('maker-menu-button').onclick=()=>{const menu=$('board-menu');menu.hidden=!menu.hidden;$('maker-menu-button').setAttribute('aria-expanded',String(!menu.hidden));};
     document.addEventListener('click',e=>{if(!e.target.closest('.board-overflow')){$('board-menu').hidden=true;$('maker-menu-button').setAttribute('aria-expanded','false');}});
     document.addEventListener('keydown',e=>{if(ink.enabled)return;if(e.key==='Escape'){$('board-menu').hidden=true;$('maker-menu-button').setAttribute('aria-expanded','false');}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.target.closest('input,select,textarea,dialog')){e.preventDefault();e.shiftKey?$('maker-redo').click():$('maker-undo').click();}});
-    document.addEventListener('fea-desk-theme',()=>{ensureMakerPresentation();layoutYapmsRail();palette();sync();detail.refresh();ink.sync();});
+    document.addEventListener('fea-desk-theme',()=>{layoutYapmsRail();palette();sync();detail.refresh();ink.sync();});
     new MutationObserver(()=>ensureMakerPresentation()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     window.addEventListener('resize',layoutYapmsRail);
     ensureMakerPresentation();
