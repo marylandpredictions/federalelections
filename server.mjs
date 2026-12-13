@@ -1425,9 +1425,19 @@ if (process.env.RESULTS_MODE !== "legacy-primary") {
   }
 }
 
-createServer(async (request, response) => {
+let shuttingDown = false;
+const server = createServer(async (request, response) => {
   try {
   const url = new URL(request.url || "/", `http://localhost:${port}`);
+
+  if (url.pathname === "/healthz" || url.pathname === "/api/health") {
+    if (shuttingDown) {
+      sendJson(response, 503, { ok: false, status: "shutting-down" });
+      return;
+    }
+    sendJson(response, 200, { ok: true });
+    return;
+  }
   
   if (url.pathname === "/api/contact") {
     await handleContact(request, response);
@@ -1558,6 +1568,23 @@ createServer(async (request, response) => {
     if (!response.headersSent) sendJson(response, 500, {ok:false,error:"Request failed. Please retry."});
     else response.end();
   }
-}).listen(port, () => {
+});
+server.listen(port, () => {
   console.log(`Federal Elections Analysis server running on port ${port}`);
 });
+
+function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`Federal Elections Analysis shutting down (${signal})`);
+  server.close((error) => {
+    if (error) {
+      console.error(`Shutdown error: ${error.message}`);
+      process.exit(1);
+    }
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 25000).unref();
+}
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

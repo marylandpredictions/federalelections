@@ -156,11 +156,11 @@
       D: read('--home-map-d', '#3a7bd5'),
       R: read('--home-map-r', '#c94352'),
       other: read('--home-map-other', '#8b5cf6'),
-      open: read('--home-map-open', '#1a2438'),
+      open: read('--home-map-open', theme === 'light' ? '#c5d0e4' : '#3a4a66'),
       split: read('--home-map-split', '#6a7d9c'),
       water: read('--home-map-water', '#07101f'),
       stroke: read('--home-map-stroke', 'rgba(5, 12, 28, 0.9)'),
-      wash: theme === 'light' ? '#dbe2f0' : read('--home-map-open', '#1a2438'),
+      wash: theme === 'light' ? '#dbe2f0' : read('--home-map-open', '#3a4a66'),
     };
   }
   const fipsToState = {
@@ -305,13 +305,24 @@
     if (!host) return null;
     mapPromise = (async () => {
       // Defer scripts can race; wait briefly for d3 if needed.
-      for (let i = 0; i < 40 && !window.d3?.geoAlbersUsa; i++) {
+      for (let i = 0; i < 80 && !window.d3?.geoAlbersUsa; i++) {
         await new Promise(resolve => setTimeout(resolve, 50));
       }
       if (!window.d3?.geoAlbersUsa) throw Error('d3 unavailable');
-      const response = await fetch('/data/result-us-states.geojson', {cache: 'force-cache'});
-      if (!response.ok) throw Error('Map geometry unavailable');
-      const raw = await response.json();
+      let raw = null;
+      for (let attempt = 0; attempt < 3 && !raw; attempt++) {
+        try {
+          const response = await fetch('/data/result-us-states.geojson', {
+            cache: attempt ? 'no-store' : 'force-cache',
+            signal: AbortSignal.timeout(12000),
+          });
+          if (!response.ok) throw Error('Map geometry unavailable');
+          raw = await response.json();
+        } catch (error) {
+          if (attempt === 2) throw error;
+          await new Promise(resolve => setTimeout(resolve, 250 * (attempt + 1)));
+        }
+      }
       const features = (raw.features || [])
         .map(sanitizeFeature)
         .filter(feature => {
@@ -324,6 +335,7 @@
       const path = d3.geoPath(projection);
       const drawable = features.filter(feature => path(feature));
       if (!drawable.length) throw Error('State paths failed to project');
+      host.classList.remove('is-empty');
       host.replaceChildren();
       const svg = d3.select(host).append('svg')
         .attr('viewBox', `0 0 ${width} ${height}`)
@@ -340,7 +352,7 @@
         .join('path')
         .attr('class', 'state')
         .attr('d', path)
-        .attr('fill', colors.open)
+        .attr('fill', colors.open || '#3a4a66')
         .attr('stroke', colors.stroke)
         .attr('stroke-width', 1.35)
         .attr('stroke-linejoin', 'round')
@@ -349,7 +361,9 @@
       return svg;
     })().catch(error => {
       console.warn('Home map unavailable', error);
+      host?.classList.add('is-empty');
       mapPromise = null;
+      window.setTimeout(() => { void ensureMap().then(svg => { if (svg && lastHousePopular) void paintMap(lastHousePopular); }); }, 4000);
       return null;
     });
     return mapPromise;
@@ -377,10 +391,14 @@
   }
 
   async function fetchLiveResults() {
-    try {
-      const response = await fetch('/api/live-results',{signal:AbortSignal.timeout(12000)});
-      if (response.ok) return {data: await response.json(), source: 'live'};
-    } catch {}
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await fetch('/api/live-results',{signal:AbortSignal.timeout(12000)});
+        if (response.ok) return {data: await response.json(), source: 'live'};
+        if (response.status !== 502 && response.status !== 503 && response.status !== 504) break;
+      } catch {}
+      await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
+    }
     const response = await fetch('/data/live-results.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
     if (!response.ok) throw Error('Results unavailable');
     return {data: await response.json(), source: 'snapshot'};

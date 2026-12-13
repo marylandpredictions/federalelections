@@ -1,9 +1,17 @@
 html:has(body.map-maker) { overflow:hidden; }
 html:has(body.map-maker dialog[open]) { overflow:hidden!important; }
 .map-maker { --maker-panel-width:clamp(380px,32vw,500px);margin:0; height:100dvh; min-height:0; overflow:hidden; background:var(--board-bg); color:var(--text-primary); }
+html body.results-board.map-maker.has-site-header { display:grid; grid-template-rows:auto auto minmax(0,1fr); height:100dvh; }
+.map-maker.has-site-header > .site-header { position:relative; inset:auto; z-index:1000; padding:8px clamp(14px,3vw,44px); }
+.map-maker .maker-cycle-banner { display:flex; align-items:baseline; gap:10px; margin:0; padding:8px 18px 2px; color:var(--text-primary); }
+.map-maker .maker-cycle-banner strong { font-size:clamp(1.05rem,1.6vw,1.45rem); letter-spacing:-.02em; }
+.map-maker .maker-cycle-banner span { color:var(--text-secondary); font-size:.78rem; font-weight:600; }
+.map-maker.has-site-header .maker-page { position:relative; min-height:0; height:100%; overflow:hidden; }
 .map-maker #desk-masthead { display:flex; height:76px; }
 .map-maker .board-overflow { top:16px !important; }
+.map-maker.has-site-header .board-overflow { top:12px !important; }
 .map-maker .board-top-controls { top:90px !important; left:18px; right:18px; width:auto !important; transform:none; grid-template-columns:auto minmax(0,1fr); gap:20px; }
+.map-maker.has-site-header .board-top-controls { top:12px !important; }
 .map-maker .election-chamber-board { padding:8px 15px; color:var(--text-primary); }
 .maker-totals { display:flex; justify-content:space-between; gap:10px; font-size:22px; font-weight:800; }
 .maker-total-party,.maker-total-number { font:inherit; color:inherit; }
@@ -12,6 +20,9 @@ html:has(body.map-maker dialog[open]) { overflow:hidden!important; }
 #maker-seat-bar span { display:block; height:100%; }
 #maker-count-caption { font-size:11px; margin:4px 0 0; text-align:center; color:var(--text-secondary); }
 .map-maker .maker-workspace { position:absolute; inset:183px 18px 15px; margin:0; padding:0; width:auto; max-width:none; display:grid; grid-template-columns:245px minmax(0,1fr); gap:16px; }
+.map-maker.has-site-header .maker-workspace { inset:96px 18px 15px; }
+.map-maker.has-site-header .board-top-controls,
+.map-maker.has-site-header .board-overflow { position:absolute; }
 .maker-tools { overflow:auto; background:var(--panel-bg); border:1px solid var(--panel-border); padding:14px; scrollbar-width:thin; min-height:0; height:100%; }
 .maker-tools h1 { font-size:23px; margin:0; }.maker-tools p { font-size:12px; line-height:1.5; color:var(--text-secondary); }
 .map-maker .maker-tools h1 { background:none; -webkit-text-fill-color:var(--text-primary); color:var(--text-primary); }

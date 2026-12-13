@@ -82,23 +82,14 @@
     return `${r.state} ${r.type==='senate'?'Senate':'Governor'}`;
   };
   function ensureMakerPresentation(){
-    // Map-maker session only — default FEA Night; YAPms is opt-in via Appearance.
+    // Match the results desk: follow the site light/dark theme, force standard presentation.
     try{
-      let saved=localStorage.getItem('feaMakerPresentation.v1');
-      // Legacy auto-default wrote bare "yapms"; treat that as unset so FEA Night returns.
-      if(saved==='yapms'){
-        saved='';
-        localStorage.setItem('feaMakerPresentation.v1','fea-night');
-      }
-      if(saved){
-        const preset=T.presets?.find?.(p=>p.presentation===saved||p.id===saved);
-        if(preset){T.apply(preset,false);return;}
-      }
-      const night=T.presets?.find?.(p=>p.id==='fea-night')||T.presets?.[0];
-      if(night)T.apply(night,false);
-      else document.body.dataset.presentation='';
-      if(!localStorage.getItem('feaMakerPresentation.v1'))localStorage.setItem('feaMakerPresentation.v1','fea-night');
-    }catch{document.body.dataset.presentation=document.body.dataset.presentation||'';}
+      const id=document.documentElement.dataset.theme==='light'?'fea-light':'fea-night';
+      const preset=T.presets?.find?.(p=>p.id===id)||T.presets?.[0];
+      if(preset)T.apply({...preset,presentation:'standard'},false);
+      document.body.dataset.presentation='standard';
+      try{localStorage.setItem('feaMakerPresentation.v1',id);}catch{}
+    }catch{document.body.dataset.presentation='standard';}
   }
   const status=text=>$('maker-status').textContent=text;
   const current=()=>races.filter(r=>r.type===model.state.office);
@@ -114,7 +105,7 @@
   function palette(){
     const canvas=token('map-bg'),canvasInk=T.foreground(canvas);
     document.body.style.setProperty('--maker-canvas-ink',canvasInk);
-    for(const node of [$('desk-masthead'),document.querySelector('.maker-tools'),document.querySelector('.election-chamber-board')]){
+    for(const node of [document.querySelector('.site-header'),$('desk-masthead'),document.querySelector('.maker-tools'),document.querySelector('.election-chamber-board')]){
       if(!node)continue;
       for(const name of ['text-primary','text-secondary','control-bg','panel-border','panel-raised'])node.style.removeProperty('--'+name);
       if(document.body.dataset.presentation==='broadcast')for(const [name,value] of Object.entries({'text-primary':canvasInk,'text-secondary':T.mix(canvasInk,canvas,.2),'control-bg':T.mix(canvas,canvasInk,.12),'panel-border':T.mix(canvas,canvasInk,.4),'panel-raised':T.mix(canvas,canvasInk,.15)}))node.style.setProperty('--'+name,value);
@@ -567,7 +558,7 @@
     cycle=(await cyclesRes.json()).cycles[cycleId];
     if(!cycle)throw Error('Unknown map cycle');
     document.title=`${cycle.label} | Federal Elections Analysis`;
-    const mast=document.querySelector('#desk-masthead strong');if(mast)mast.textContent=cycle.label;
+    const mast=document.querySelector('[data-maker-cycle-title], #desk-masthead strong');if(mast)mast.textContent=cycle.label;
     buildOfficeTabs();
     setOutlineChrome();
 
@@ -712,11 +703,11 @@
       const updateLabels=()=>{document.body.classList.toggle('maker-labels-hidden',!labels.checked);};updateLabels();
       labels.onchange=()=>{updateLabels();try{localStorage.setItem('feaMakerLabels.v1',labels.checked?'on':'off');}catch{}};
     }
-    const appearance=FEAAppearance();$('maker-appearance').onclick=()=>{ $('board-menu').hidden=true;$('maker-menu-button').setAttribute('aria-expanded','false');appearance.open();};
     $('maker-menu-button').onclick=()=>{const menu=$('board-menu');menu.hidden=!menu.hidden;$('maker-menu-button').setAttribute('aria-expanded',String(!menu.hidden));};
     document.addEventListener('click',e=>{if(!e.target.closest('.board-overflow')){$('board-menu').hidden=true;$('maker-menu-button').setAttribute('aria-expanded','false');}});
     document.addEventListener('keydown',e=>{if(ink.enabled)return;if(e.key==='Escape'){$('board-menu').hidden=true;$('maker-menu-button').setAttribute('aria-expanded','false');}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.target.closest('input,select,textarea,dialog')){e.preventDefault();e.shiftKey?$('maker-redo').click():$('maker-undo').click();}});
-    document.addEventListener('fea-desk-theme',()=>{try{localStorage.setItem('feaMakerPresentation.v1',T.current.id||T.current.presentation||'fea-night');}catch{}layoutYapmsRail();palette();sync();detail.refresh();ink.sync();});
+    document.addEventListener('fea-desk-theme',()=>{ensureMakerPresentation();layoutYapmsRail();palette();sync();detail.refresh();ink.sync();});
+    new MutationObserver(()=>ensureMakerPresentation()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     window.addEventListener('resize',layoutYapmsRail);
     ensureMakerPresentation();
     layoutYapmsRail();

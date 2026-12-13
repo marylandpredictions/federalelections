@@ -15,7 +15,7 @@
   --home-disapprove: #ff8fa8;
   --home-map-water: #07101f;
   --home-map-stroke: rgba(5, 12, 28, 0.9);
-  --home-map-open: #1a2438;
+  --home-map-open: #3a4a66;
   --home-map-d: #3a7bd5;
   --home-map-r: #c94352;
   --home-map-other: #8b5cf6;
@@ -64,12 +64,15 @@ body.home-page,
   to { opacity: 1; transform: none; }
 }
 .home-hero-top,
-.home-hero-map,
 .home-explore,
 .home-desk-grid > * {
   animation: home-rise 0.55s ease both;
 }
-.home-hero-map { animation-delay: 0.08s; }
+.home-hero-map {
+  /* Avoid fill-mode:both — a stalled animation can leave the map at opacity 0. */
+  animation: home-rise 0.55s ease 0.08s forwards;
+  opacity: 1;
+}
 .home-explore { animation-delay: 0.12s; }
 .home-desk-grid > *:nth-child(1) { animation-delay: 0.08s; }
 .home-desk-grid > *:nth-child(2) { animation-delay: 0.14s; }
@@ -427,10 +430,22 @@ body.home-page::before {
   min-height: inherit;
 }
 .home-map-canvas path.state {
+  fill: var(--home-map-open, #3a4a66);
   stroke: var(--home-map-stroke);
   stroke-width: 1.35;
   stroke-linejoin: round;
   transition: fill 0.25s ease, opacity 0.16s ease;
+}
+.home-map-canvas.is-empty::after {
+  content: "Map unavailable — retrying…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  color: var(--home-muted, #9aa8bf);
+  font: 600 0.85rem/1.35 "Telegraf", "Segoe UI", Arial, sans-serif;
+  pointer-events: none;
 }
 .home-map-canvas path.state:hover {
   opacity: 0.92;

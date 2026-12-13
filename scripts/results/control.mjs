@@ -732,6 +732,8 @@ export class ResultsControl {
         }),
       };
     });
+    // Fold published runoff calls onto the Nov 3 parent seats for chamber / board totals.
+    if (!includeRunoffs && !raceId) this.applyRunoffCallsToParents(races);
     return {
       generatedAt: new Date(this.now()).toISOString(),
       refreshSeconds: this.pollSeconds,
@@ -746,6 +748,56 @@ export class ResultsControl {
         races: races.filter((r) => r.type === type),
       })),
     };
+  }
+  applyRunoffCallsToParents(races) {
+    const normalize = (name) => String(name || "").toLowerCase().replace(/["']/g, "").replace(/\s+/g, " ").trim();
+    const matchCandidate = (candidates, name) => {
+      const target = normalize(name);
+      if (!target) return null;
+      return (candidates || []).find((candidate) => normalize(candidate.name) === target)
+        || (candidates || []).find((candidate) => {
+          const value = normalize(candidate.name);
+          return value.includes(target) || target.includes(value);
+        })
+        || null;
+    };
+    for (const base of this.catalogue.filter((entry) => String(entry.id).endsWith("-runoff"))) {
+      const parentId = String(base.id).replace(/-runoff$/, "");
+      const parent = races.find((race) => race.id === parentId);
+      if (!parent) continue;
+      const state = this.visible.calls.races[base.id] || {};
+      const runoffCalls = (state.calls || [])
+        .filter((call) => !call.retracted && ["projected", "winner"].includes(call.status) && call.candidate)
+        .map((call) => ({
+          ...call,
+          provider: call.provider === "NBC" || /^nbc-/.test(call.source || "") ? "NBC" : "FEA",
+        }));
+      if (!runoffCalls.length) continue;
+      const call = runoffCalls[0];
+      const runoffRaw = this.visible.runtime.races[base.id] || base;
+      let winner = matchCandidate(parent.candidates, call.candidate);
+      if (!winner) {
+        const fromRunoff = matchCandidate(runoffRaw.candidates, call.candidate);
+        if (!fromRunoff) continue;
+        winner = { ...fromRunoff };
+        parent.candidates = [...(parent.candidates || []), winner];
+      }
+      const winnerName = winner.name;
+      parent.calls = [{ ...call, candidate: winnerName }];
+      parent.status = "called";
+      parent.callState = state.callState || "PROJECTED";
+      parent.resolvedByRunoff = base.id;
+      parent.candidates = (parent.candidates || []).map((candidate) => {
+        const win = normalize(candidate.name) === normalize(winnerName);
+        return {
+          ...candidate,
+          isWinner: win,
+          winner: win,
+          callStatus: win ? call.status : "",
+          callLabel: win ? "FEA projects" : "",
+        };
+      });
+    }
   }
   adminSnapshot() {
     return {

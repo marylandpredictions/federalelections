@@ -55,7 +55,7 @@ body.results-board.has-status-rail { --feed-rail-height:calc(28px + env(safe-are
 .results-board[data-presentation="broadcast"] .selected-race-table td:nth-child(2) { grid-column:2;grid-row:2;background:var(--broadcast-paper);color:var(--broadcast-ink);padding:3px 9px 12px;border:0;font:600 clamp(17px,1.5vw,27px)/1.1 var(--reference-condensed); }
 .results-board[data-presentation="broadcast"] .selected-race-table tbody tr:hover { background:var(--broadcast-paper)!important;box-shadow:none; }
 .results-board[data-presentation="broadcast"] .selected-race-table tr.is-projected td:first-child { box-shadow:inset 4px 0 var(--selection); }
-.results-board[data-presentation="broadcast"] .winner-check { background:var(--selection);color:#111; }
+.results-board[data-presentation="broadcast"] .winner-check { background:transparent;color:#111;margin-left:0.28em; }
 .results-board[data-presentation="broadcast"] .desk-leader-tag { display:inline-block;padding:3px 5px;margin:6px 0 0;background:var(--broadcast-paper);color:var(--broadcast-ink)!important;font:700 10px/1 Arial,sans-serif;vertical-align:middle;border:0; }
 .results-board[data-presentation="broadcast"] .race-facts { margin-top:12px;border-top:1px solid var(--broadcast-rule); }
 .results-board[data-presentation="broadcast"] .race-facts>div { padding:8px 0; }
