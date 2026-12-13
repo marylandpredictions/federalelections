@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generic Ballot | Federal Elections Analysis</title>
+<meta name="description" content="Which party leads the national generic congressional ballot — FEA’s multi-pollster average from VoteHub and Pollfinity.">
+<link rel="icon" href="/assets/img/FEA_Icon.webp" type="image/webp">
+<script src="/assets/theme.js?v=20261030-features2"></script>
+<link rel="stylesheet" href="/assets/wiki.css?v=20261206-nav1">
+<link rel="stylesheet" href="/assets/generic-ballot.css?v=20261213-gb2">
+<link rel="stylesheet" href="/assets/polling-538.css?v=20261206-538e">
+<script defer src="/assets/generic-ballot.js?v=20261213-gb2"></script>
+</head><body class="polling-538">
+<header class="site-header">
+    <a class="brand" href="/">
+      <img class="brand-mark" src="/assets/img/FEA_Icon.webp" alt="Federal Elections Analysis">
+      <span><strong>Federal Elections Analysis</strong><small style="font-weight: 700;">Election analysis</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Primary navigation"><a href="/">Home</a><a href="/2026-results">Results</a><a href="/videos">Videos</a><a href="/articles">Articles</a><details class="nav-dropdown"><summary>Features</summary><div class="nav-dropdown-menu"><a href="/features/polling-bias">State polling bias</a><a href="/features/partisan-index">Partisan Index</a><a href="/features/map-maker/2028">2028 Map Maker</a><a href="/features/map-maker/2027">2027 Map Maker</a><a href="/archive">Archive</a></div></details><details class="nav-dropdown"><summary class="active">Polling averages</summary><div class="nav-dropdown-menu"><a href="/polling/trump-approval">Trump Approval</a><a href="/polling/generic-ballot" aria-current="page">Generic Ballot</a><a href="/polling/2028-primary">2028 Primary</a></div></details></nav>
+  </header>
+<main class="approval-page">
+<header class="approval-hero">
+  <p class="kicker">Polling averages</p>
+  <h1>Who leads the generic congressional ballot?</h1>
+  <p class="approval-dek">FEA’s multi-pollster average of national House ballot polls. This tracks the national climate, not any one district race.</p>
+</header>
+
+<section class="approval-section" aria-labelledby="approval-chart-title">
+  <div class="approval-section-heading">
+    <div>
+      <p class="kicker">Trend</p>
+      <h2 id="approval-chart-title">How the ballot has moved</h2>
+    </div>
+    <div class="approval-view-toggle" role="group" aria-label="Chart series">
+      <button type="button" id="approval-view-split" class="is-active" aria-pressed="true">Dem / Rep</button>
+      <button type="button" id="approval-view-net" aria-pressed="false">Margin</button>
+    </div>
+  </div>
+  <p id="approval-chart-guide" class="approval-chart-guide">Hover or focus for each day.</p>
+  <div id="approval-chart" class="approval-chart" aria-busy="true">Loading chart…</div>
+  <aside id="approval-tooltip" class="approval-tooltip" role="tooltip" hidden>
+    <strong id="approval-tooltip-date"></strong>
+    <p id="approval-tooltip-values"></p>
+  </aside>
+  <div id="approval-legend" class="approval-legend" aria-label="Series legend">
+    <span class="approval-legend-approve">Democrats</span>
+    <span class="approval-legend-disapprove">Republicans</span>
+  </div>
+</section>
+
+<section class="approval-summary" aria-labelledby="approval-current-title">
+  <div class="approval-summary-heading">
+    <div>
+      <p class="kicker">Current average</p>
+      <h2 id="approval-current-title">National generic ballot</h2>
+    </div>
+    <p id="approval-asof" class="approval-asof" role="status">Loading…</p>
+  </div>
+  <dl class="approval-stats">
+    <div><dt>Democrats</dt><dd id="approval-approve">n/a</dd></div>
+    <div><dt>Republicans</dt><dd id="approval-disapprove">n/a</dd></div>
+    <div><dt>Margin</dt><dd id="approval-net">n/a</dd></div>
+    <div><dt>ENOP</dt><dd id="approval-enop">n/a</dd></div>
+  </dl>
+  <div class="approval-meter" aria-hidden="true">
+    <div class="approval-meter-track">
+      <span id="approval-meter-approve" class="approval-meter-approve"></span>
+      <span id="approval-meter-disapprove" class="approval-meter-disapprove"></span>
+    </div>
+    <div class="approval-meter-labels"><span>Democrats</span><span>Republicans</span></div>
+  </div>
+</section>
+
+
+
+<section class="approval-section" aria-labelledby="approval-table-title">
+  <div class="approval-section-heading">
+    <div>
+      <p class="kicker">Recent polls</p>
+      <h2 id="approval-table-title">Polls in the current average</h2>
+    </div>
+  </div>
+  <p class="approval-table-guide">Swipe sideways on small screens.</p>
+  <div class="approval-table-wrap" role="region" aria-label="Recent Generic Ballot polls" tabindex="0">
+    <table class="approval-table">
+      <caption>Weighted polls · percentages</caption>
+      <thead>
+        <tr>
+          <th scope="col">Pollster</th>
+          <th scope="col">Dates</th>
+          <th scope="col">Sample</th>
+          <th scope="col">Dem</th><th scope="col">Rep</th><th scope="col">Margin</th>
+          <th scope="col">Weight</th>
+        </tr>
+      </thead>
+      <tbody id="approval-poll-rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="approval-section approval-method" aria-labelledby="approval-method-title">
+  <h2 id="approval-method-title">How the average is built</h2>
+  <p id="approval-method-text"></p>
+</section>
+<p class="approval-source">Sources: <a href="https://votehub.com/polls/api/" target="_blank" rel="noopener noreferrer">VoteHub ↗</a> (CC BY 4.0) and <a href="https://pollfinity.com/averages.json" target="_blank" rel="noopener noreferrer">Pollfinity ↗</a>; duplicates removed before averaging.</p>
+</main>
+</body></html>

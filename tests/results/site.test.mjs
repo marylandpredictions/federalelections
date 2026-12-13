@@ -31,7 +31,7 @@ test("Countdown has one fixed Eastern target, renders days/hours/minutes and exp
     }
   }
 });
-test("All public primary navigation includes Features, Polling averages, and Trump Approval", async () => {
+test("All public primary navigation includes Features, Polling averages, Trump Approval, and Generic Ballot", async () => {
   const { readdir } = await import("node:fs/promises");
   let checked = 0;
   async function walk(dir) {
@@ -60,7 +60,7 @@ test("All public primary navigation includes Features, Polling averages, and Tru
         )?.[1];
         if (nav) {
           const labels = [...nav.matchAll(/<a[^>]*>(.*?)<\/a>/g)].map((m) => m[1]);
-          for (const label of ["Home", "Results", "Videos", "Articles", "State polling bias", "2028 Map Maker", "2027 Map Maker", "Archive", "Trump Approval"]) {
+          for (const label of ["Home", "Results", "Videos", "Articles", "State polling bias", "2028 Map Maker", "2027 Map Maker", "Archive", "Trump Approval", "Generic Ballot"]) {
             assert.ok(labels.includes(label), `${path} missing ${label}`);
           }
           assert.match(nav, /<summary[^>]*>Features<\/summary>/, path);
@@ -70,6 +70,7 @@ test("All public primary navigation includes Features, Polling averages, and Tru
           assert.match(nav, /href="\/features\/map-maker\/2027"/, path);
           assert.match(nav, /href="\/archive"/, path);
           assert.match(nav, /href="\/polling\/trump-approval"/, path);
+          assert.match(nav, /href="\/polling\/generic-ballot"/, path);
           checked++;
         }
       }
@@ -86,6 +87,7 @@ test("All public primary navigation includes Features, Polling averages, and Tru
 test("HTTP integration: admin auth, calls, detail and summary refresh, no forecast reads, safe routes and save rejection", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "fea-server-test-"));
   await mkdir(join(root, "scripts/results"), { recursive: true });
+  await mkdir(join(root, "scripts/pef"), { recursive: true });
   await mkdir(join(root, "assets"), { recursive: true });
   await mkdir(join(root, "data"));
   for (const file of [
@@ -117,6 +119,7 @@ test("HTTP integration: admin auth, calls, detail and summary refresh, no foreca
     "scripts/results/probability-inputs.mjs",
     "scripts/results/win-probability.mjs",
     "scripts/results/csv.mjs",
+    "scripts/pef/read-public.mjs",
     "admin.html",
     "index.html",
     "results.html",

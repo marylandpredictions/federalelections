@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partisan Index | Federal Elections Analysis</title>
+<meta name="description" content="How Democratic or Republican each state and House district is on the two-party vote — D by / R by — updated with 2026 House results, polls, and the national climate.">
+<link rel="icon" href="/assets/img/FEA_Icon.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800&display=swap" rel="stylesheet">
+<script src="/assets/theme.js?v=20261112-dpi9"></script>
+<link rel="stylesheet" href="/assets/wiki.css?v=20261206-nav1">
+<link rel="stylesheet" href="/assets/home-results.css?v=37">
+<link rel="stylesheet" href="/assets/fea-538-feature.css?v=20261213-bias6">
+<link rel="stylesheet" href="/assets/partisan-index.css?v=20261213-dpi6">
+<script src="https://cdn.jsdelivr.net/npm/d3@7" defer></script>
+<script src="/assets/partisan-index.js?v=20261213-dpi6" defer></script>
+</head>
+<body class="home-page dpi-body fea-538">
+<header class="site-header">
+  <a class="brand" href="/">
+    <img class="brand-mark" src="/assets/img/FEA_Icon.webp" alt="Federal Elections Analysis">
+    <span><strong>Federal Elections Analysis</strong><small style="font-weight:700;">Election analysis</small></span>
+  </a>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="/">Home</a>
+    <a href="/2026-results">Results</a>
+    <a href="/videos">Videos</a>
+    <a href="/articles">Articles</a>
+    <details class="nav-dropdown">
+      <summary class="active">Features</summary>
+      <div class="nav-dropdown-menu"><a href="/features/polling-bias">State polling bias</a><a href="/features/partisan-index">Partisan Index</a><a href="/features/map-maker/2028">2028 Map Maker</a><a href="/features/map-maker/2027">2027 Map Maker</a><a href="/2026-atlas">Election Atlas</a><a href="/archive">Archive</a></div>
+    </details>
+    <details class="nav-dropdown">
+      <summary>Polling averages</summary>
+      <div class="nav-dropdown-menu"><a href="/polling/trump-approval">Trump Approval</a><a href="/polling/generic-ballot">Generic Ballot</a><a href="/polling/2028-primary">2028 Primary</a></div>
+    </details>
+  </nav>
+</header>
+
+<main class="dpi-page">
+  <header class="dpi-hero">
+    <div class="dpi-hero-copy">
+      <h1>How blue or red each place is</h1>
+      <p class="dpi-lede">Two-party presidential margin by state and House district — <strong>D by</strong> or <strong>R by</strong>. This is the partisan floor of a place, not a race rating or a forecast of who wins next.</p>
+      <p class="dpi-hero-meta"><a href="/features/partisan-index-methodology">How the index works</a><span class="dpi-asof" id="dpi-asof" hidden></span><span class="dpi-climate" id="dpi-climate" hidden></span></p>
+    </div>
+  </header>
+
+  <section class="dpi-stage" aria-label="Partisan index map">
+    <div class="dpi-map-pane">
+      <div class="dpi-map-controls">
+        <div class="dpi-toggle" role="group" aria-label="Map geography">
+          <button type="button" id="dpi-view-states" class="is-active" aria-pressed="true">States</button>
+          <button type="button" id="dpi-view-districts" aria-pressed="false">House</button>
+        </div>
+        <label class="dpi-search-label" for="dpi-search">
+          <span class="visually-hidden">Search</span>
+          <input id="dpi-search" type="search" autocomplete="off" placeholder="Find a place…" aria-autocomplete="list" aria-controls="dpi-search-results">
+          <div id="dpi-search-results" class="dpi-search-results" role="listbox" hidden></div>
+        </label>
+      </div>
+      <p class="dpi-map-lead">Blue is a Democratic two-party lead. Red is Republican. Deeper color is a wider margin.</p>
+      <div id="dpi-map" class="dpi-map" role="img" aria-label="Map of partisan lean" aria-busy="true">Loading map…</div>
+      <div class="dpi-legend" aria-hidden="true">
+        <span class="dpi-leg-r">R by more</span>
+        <div class="dpi-legend-bar"></div>
+        <span class="dpi-leg-d">D by more</span>
+      </div>
+    </div>
+
+    <aside class="dpi-inspector" id="dpi-inspector" aria-live="polite">
+      <p class="home-kicker" id="dpi-ins-kicker">Selected</p>
+      <h2 id="dpi-ins-name">Pick a place</h2>
+      <p id="dpi-ins-score" class="dpi-score">—</p>
+      <div class="dpi-ins-meta" id="dpi-ins-meta" hidden></div>
+      <p id="dpi-ins-basis" class="dpi-basis"></p>
+      <div id="dpi-chart" class="dpi-chart" aria-hidden="true"></div>
+      <div class="dpi-year-pills" id="dpi-year-pills"></div>
+      <div id="dpi-blend" class="dpi-blend" aria-hidden="true"></div>
+      <p id="dpi-blend-caption" class="dpi-blend-caption" hidden></p><!-- kept for a11y hooks; chart is visual -->
+      <div class="dpi-compare-block">
+        <p class="dpi-compare-label">Compare two places</p>
+        <div class="dpi-compare-row">
+          <input id="dpi-compare-a" type="text" placeholder="First place" aria-label="First place">
+          <input id="dpi-compare-b" type="text" placeholder="Second place" aria-label="Second place">
+          <button type="button" id="dpi-compare-run">Compare</button>
+        </div>
+        <div id="dpi-compare-out" class="dpi-compare-out" hidden></div>
+      </div>
+      <a class="dpi-method-link" href="/features/partisan-index-methodology">How the index works</a>
+    </aside>
+  </section>
+
+  <section class="dpi-table-section" aria-labelledby="dpi-table-title">
+    <div class="dpi-section-head">
+      <h2 id="dpi-table-title">Every place, ranked</h2>
+      <div class="dpi-table-filters">
+        <select id="dpi-filter-scope" aria-label="Scope">
+          <option value="state">States</option>
+          <option value="district">Districts</option>
+          <option value="all">All</option>
+        </select>
+        <select id="dpi-filter-tier" aria-label="Score basis">
+          <option value="all">All scores</option>
+          <option value="two-election-verified">2020 + 2024</option>
+          <option value="2024-plus-state-2020">2024 + state 2020</option>
+          <option value="2024-only">2024 only</option>
+        </select>
+      </div>
+    </div>
+    <p class="dpi-table-lead">Click a row to open it on the map. The index column is the living score.</p>
+    <div class="dpi-table-wrap" role="region" aria-label="Partisan index directory" tabindex="0">
+      <table class="dpi-table">
+        <thead>
+          <tr>
+            <th scope="col"><button type="button" data-sort="name">Place</button></th>
+            <th scope="col"><button type="button" data-sort="lean" aria-sort="descending">Index</button></th>
+            <th scope="col"><button type="button" data-sort="tier">Basis</button></th>
+          </tr>
+        </thead>
+        <tbody id="dpi-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p><a href="/">Federal Elections Analysis</a> · <a href="/features/partisan-index-methodology">About the index</a> · <a href="/contact">Contact</a></p>
+</footer>
+</body>
+</html>

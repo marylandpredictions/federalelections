@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the Partisan Index | Federal Elections Analysis</title>
+<meta name="description" content="How FEA’s Partisan Index turns presidential results into D by / R by scores, then updates them with 2026 results, specials, polls, and the national climate.">
+<link rel="icon" href="/assets/img/FEA_Icon.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800&display=swap" rel="stylesheet">
+<script src="/assets/theme.js?v=20261112-dpi9"></script>
+<link rel="stylesheet" href="/assets/wiki.css?v=20261206-nav1">
+<link rel="stylesheet" href="/assets/home-results.css?v=37">
+<link rel="stylesheet" href="/assets/fea-538-feature.css?v=20261213-bias6">
+<link rel="stylesheet" href="/assets/partisan-index.css?v=20261213-dpi3">
+</head>
+<body class="home-page dpi-body fea-538">
+<header class="site-header">
+  <a class="brand" href="/">
+    <img class="brand-mark" src="/assets/img/FEA_Icon.webp" alt="Federal Elections Analysis">
+    <span><strong>Federal Elections Analysis</strong><small style="font-weight:700;">Election analysis</small></span>
+  </a>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="/">Home</a>
+    <a href="/2026-results">Results</a>
+    <a href="/videos">Videos</a>
+    <a href="/articles">Articles</a>
+    <details class="nav-dropdown">
+      <summary class="active">Features</summary>
+      <div class="nav-dropdown-menu"><a href="/features/polling-bias">State polling bias</a><a href="/features/partisan-index">Partisan Index</a><a href="/features/map-maker/2028">2028 Map Maker</a><a href="/features/map-maker/2027">2027 Map Maker</a><a href="/2026-atlas">Election Atlas</a><a href="/archive">Archive</a></div>
+    </details>
+    <details class="nav-dropdown">
+      <summary>Polling averages</summary>
+      <div class="nav-dropdown-menu"><a href="/polling/trump-approval">Trump Approval</a><a href="/polling/generic-ballot">Generic Ballot</a><a href="/polling/2028-primary">2028 Primary</a></div>
+    </details>
+  </nav>
+</header>
+
+<main class="dpi-method-page fea-538-page">
+  <header class="fea-538-hero">
+    <h1>What the Partisan Index measures</h1>
+    <p class="lede">Each score is a two-party margin: how far Democrats or Republicans led on the presidential vote in that place. It is not a race rating and not a prediction of the next election.</p>
+    <div class="fea-538-byline">
+      <p class="fea-538-meta-line">Filed under <a href="/features/partisan-index">Features</a></p>
+      <p class="fea-538-meta-line"><a href="/features/partisan-index">Back to the map</a></p>
+    </div>
+  </header>
+
+  <section class="dpi-method-hero" aria-label="Absolute margin illustration">
+    <svg viewBox="0 0 920 220" role="img" aria-label="A place with a Democratic two-party lead">
+      <defs>
+        <linearGradient id="dpi-nat" x1="0" x2="1">
+          <stop offset="0%" stop-color="#c94352"/>
+          <stop offset="50%" stop-color="#6b7890"/>
+          <stop offset="100%" stop-color="#2d7bd5"/>
+        </linearGradient>
+      </defs>
+      <rect x="36" y="78" width="848" height="18" rx="9" fill="url(#dpi-nat)" opacity="0.9"/>
+      <text x="36" y="58" fill="#9fb0c8" font-size="14" font-family="system-ui,sans-serif">Two-party presidential margin</text>
+      <text x="36" y="130" fill="#9fb0c8" font-size="14" font-family="system-ui,sans-serif">One place on the map</text>
+      <circle cx="610" cy="87" r="11" fill="#fff" stroke="#1a2740" stroke-width="3"/>
+      <line x1="610" y1="98" x2="610" y2="158" stroke="#9fb0c8" stroke-dasharray="4 4"/>
+      <rect x="520" y="158" width="180" height="36" rx="18" fill="#1f5fbd"/>
+      <text x="610" y="181" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="system-ui,sans-serif">D by 10.0</text>
+      <text x="720" y="182" fill="#9fb0c8" font-size="13" font-family="system-ui,sans-serif">55–45 on the two-party vote</text>
+    </svg>
+  </section>
+
+  <section class="fea-538-section">
+    <h2>How to read a score</h2>
+    <p class="fea-538-lead"><strong>D by 10</strong> means Democrats led Republicans by ten points on the two-party presidential vote — for example 55–45. <strong>R by 10</strong> is the reverse. <strong>EVEN</strong> is a tie within a tenth of a point.</p>
+    <p class="fea-538-lead">These are absolute margins. They are not Cook-style D+/R+ gaps versus the nation.</p>
+  </section>
+
+  <section class="fea-538-section" aria-label="How to read the colors">
+    <h2>Colors on the map</h2>
+    <p class="fea-538-lead">Deeper red is more Republican. Deeper blue is more Democratic. Pale tones sit near EVEN.</p>
+    <div class="dpi-method-scale" aria-hidden="true">
+      <div><i style="background:#c94352"></i><span>R by 15</span></div>
+      <div><i style="background:#b45a6a"></i><span>R by 8</span></div>
+      <div><i style="background:#8a6a78"></i><span>R by 3</span></div>
+      <div><i style="background:#6b7890"></i><span>EVEN</span></div>
+      <div><i style="background:#5a86b8"></i><span>D by 3</span></div>
+      <div><i style="background:#3f7fcc"></i><span>D by 8</span></div>
+      <div><i style="background:#2d7bd5"></i><span>D by 15</span></div>
+    </div>
+  </section>
+
+  <section class="fea-538-section">
+    <h2>Where the backbone comes from</h2>
+    <p class="fea-538-lead">The structural score blends presidential two-party margins from 2024 and 2020 on matching map lines — 75% recent, 25% prior. Redrawn House seats without a verified 2020 tally on current lines use 2024 alone.</p>
+  </section>
+
+  <section class="fea-538-section">
+    <h2>How the living update works</h2>
+    <p class="fea-538-lead">The published score is a weighted blend. For states, <strong>2026 House popular vote</strong> (Atlas-style statewide sum) is the main local hard signal, with Senate and governor results when available. Districts use that seat’s House result, plus specials/runoffs. Near-term polls and Kalshi can add a little more; far-horizon Kalshi is capped lightly. FEA’s <a href="/polling/generic-ballot">generic ballot</a> fills thin coverage. Presidential elections stay the backbone.</p>
+    <p class="fea-538-lead">Forward Kalshi markets for 2027/2028 races are included at low weight. Winner prices are converted to an implied margin — useful as a light nudge, not as a substitute for actual votes. Prefer true margin ladders when Kalshi lists them.</p>
+    <p class="fea-538-lead">Select a place to see presidential baselines and a compact blend chart on the same D+/R+ scale.</p>
+    <p class="fea-538-lead">Party favorability averages are not part of this product. VoteHub and Pollfinity do not publish multi-pollster Dem/GOP party favorability feeds, and a single-firm tracker is not an FEA multi-pollster average.</p>
+  </section>
+
+  <section class="fea-538-section">
+    <h2>What this is not</h2>
+    <p class="fea-538-lead">It is not a Safe / Likely / Tossup rating. It does not pick winners. House geography follows the 2026 district map.</p>
+  </section>
+
+  <a class="dpi-back" href="/features/partisan-index">Back to the map</a>
+</main>
+</body>
+</html>

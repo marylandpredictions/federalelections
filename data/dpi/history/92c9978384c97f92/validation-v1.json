@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "fea-dpi-validation-v1",
+  "methodologyVersion": "1.1.0",
+  "builtAt": "2026-11-13T02:46:18.506Z",
+  "contentHash": "92c9978384c97f921c565b76bb4895f837d3964f5d077c8e79223edeb99f87fe",
+  "statePriorLeaveOut": {
+    "sampleSize": 262,
+    "maePrior": 2.479,
+    "mae2024Only": 0.461,
+    "improvedShare": 0.156,
+    "passed": false,
+    "reason": "state-2020-prior-not-better-than-2024-only"
+  },
+  "dynamicGate": {
+    "status": "not-published-or-validated",
+    "publish": false,
+    "reasons": [
+      "no-validated-calibration-report",
+      "no-included-independent-evidence",
+      "allowPublish-not-set"
+    ],
+    "includedEvidenceCount": 0,
+    "message": "Not published: insufficient validated independent evidence"
+  },
+  "notes": [
+    "No verified 2020 presidential retabulation exists on 2026 lines for redrawn-state districts.",
+    "When leave-out passes, those districts use 75% district-2024 + 25% state-2020 lean.",
+    "Down-ballot / live 2026 evidence does not revise published structural scores in v1.1."
+  ]
+}

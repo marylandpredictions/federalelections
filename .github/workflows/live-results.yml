@@ -35,18 +35,21 @@ jobs:
       - name: Candidate deployment quality gate
         run: npm run audit:results-candidates
 
+      - name: Rebuild living DPI from results
+        run: npm run build:dpi
+
       - name: Commit live results data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/live-results.json data/live-results-races/*.json
+          git add data/live-results.json data/live-results-races/*.json data/dpi
           if git diff --cached --quiet; then
-            echo "No live results changes to commit."
+            echo "No live results or DPI changes to commit."
             exit 0
           fi
           git pull --rebase --autostash origin "$GITHUB_REF_NAME"
-          git add data/live-results.json data/live-results-races/*.json
-          git commit -m "Update live results"
+          git add data/live-results.json data/live-results-races/*.json data/dpi
+          git commit -m "Update live results and living DPI"
           git push origin "HEAD:$GITHUB_REF_NAME" || {
             git pull --rebase --autostash origin "$GITHUB_REF_NAME"
             git push origin "HEAD:$GITHUB_REF_NAME"
