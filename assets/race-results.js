@@ -57,9 +57,6 @@
     const base = root.FEAResultsUI?.raceLabel?.({ ...race, stateName: stateName(race) }) || race.id;
     return isRunoffRaceId(race?.id) ? `${base} runoff` : base;
   };
-  const easternTime = (value) => value && Number.isFinite(Date.parse(value))
-    ? new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET"
-    : "";
   const candidateColor = (candidate, peers) => root.FEADeskTheme?.candidateColor(candidate, peers) || "#8b93a5";
   const partyTag = (candidate) => root.FEAResultsUI?.partyTagHtml?.(candidate) || "";
   const ordered = (candidates) => (root.FEACandidateOrder?.orderCandidates || ((rows) => [...(rows || [])]))(candidates || []);
@@ -466,6 +463,37 @@
           row.classList.toggle("is-county-hover", Boolean(fips) && row.dataset.countyFips === fips);
     };
 
+    p.startRaceLiveClock = function () {
+      const tick = () => {
+        const node = document.getElementById("race-page-now");
+        if (!node?.isConnected) return;
+        const now = new Date();
+        node.dateTime = now.toISOString();
+        node.textContent = now.toLocaleString("en-US", {
+          timeZone: "America/New_York",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          second: "2-digit",
+        }) + " ET";
+      };
+      tick();
+      if (this._raceClockTimer) return;
+      this._raceClockTimer = setInterval(tick, 1000);
+      if (!this._raceClockVisibilityBound) {
+        this._raceClockVisibilityBound = true;
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            clearInterval(this._raceClockTimer);
+            this._raceClockTimer = null;
+          } else if (document.getElementById("race-page-now")) {
+            this.startRaceLiveClock();
+          }
+        });
+      }
+    };
+
     p.softRefreshRacePageDetail = async function () {
       if (!this.currentRace || this.currentRace.id !== raceId || this.raceSoftRefreshBusy) return;
       this.raceSoftRefreshBusy = true;
@@ -540,8 +568,6 @@
       const leader = ordered(data.candidates)[0];
       const winner = call && data.candidates?.find((c) => c.name === call.candidate);
       const watch = root.FEAResultsUI?.watchLabel?.(race.watch) || "";
-      const updatedAt = data.lastUpdated || data.updatedAt;
-      const updatedLabel = easternTime(updatedAt);
       const status = document.getElementById("race-page-status");
       if (status) {
         const state = call ? "called" : total ? "counting" : "awaiting";
@@ -551,8 +577,18 @@
             ? `Counting${leader ? ` · ${esc(leader.name)} leads` : ""}`
             : "Awaiting results";
         const liveFresh = this._raceUpdatePulse ? " is-fresh" : "";
+        const now = new Date();
+        const nowLabel = now.toLocaleString("en-US", {
+          timeZone: "America/New_York",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          second: "2-digit",
+        }) + " ET";
         status.dataset.state = state;
-        status.innerHTML = `<span class="race-live-badge${liveFresh}" title="Results update automatically"><i class="race-live-dot" aria-hidden="true"></i>Live</span><span class="race-status-pill">${call ? "✓ " : ""}${label}</span>${Number.isFinite(reporting) && total ? `<span class="race-status-reporting"><b>${pct(reporting)}</b> expected vote in<i style="--reporting:${Math.max(0, Math.min(100, reporting))}%"></i></span>` : ""}${watch ? `<span class="race-status-watch">${esc(watch)}</span>` : ""}${updatedLabel ? `<span class="race-status-updated race-last-updated-pill${liveFresh}" data-updated-at="${esc(updatedAt)}"><i class="race-live-dot" aria-hidden="true"></i><time datetime="${esc(updatedAt)}">${esc(updatedLabel)}</time></span>` : ""}`;
+        status.innerHTML = `<span class="race-live-cluster"><span class="race-live-badge${liveFresh}" title="Results update automatically"><i class="race-live-dot" aria-hidden="true"></i>Live</span><span class="race-live-clock" title="Page clock · still checking for new batches"><span class="race-live-clock-label">Checking</span><time id="race-page-now" datetime="${esc(now.toISOString())}">${esc(nowLabel)}</time></span></span><span class="race-status-pill">${call ? "✓ " : ""}${label}</span>${Number.isFinite(reporting) && total ? `<span class="race-status-reporting"><b>${pct(reporting)}</b> expected vote in<i style="--reporting:${Math.max(0, Math.min(100, reporting))}%"></i></span>` : ""}${watch ? `<span class="race-status-watch">${esc(watch)}</span>` : ""}`;
+        this.startRaceLiveClock();
       }
       const siblings = runoffPage
         ? (this.runoffRaces || this.dataByMode?.house || [])

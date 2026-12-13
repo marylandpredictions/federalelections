@@ -1053,7 +1053,9 @@ window.FEAEnhanceBoard = function (Page) {
           minute: "2-digit",
         }) + " ET"
       : "";
-    if (!stamp) return `<div class="race-last-updated is-awaiting"><span class="race-last-updated-label">Last Updated</span><span class="race-last-updated-pill"><i class="race-live-dot" aria-hidden="true"></i><span>Awaiting results</span></span></div>`;
+    if (!stamp) {
+      return `<div class="race-last-updated is-awaiting"><span class="race-last-updated-label">Last Updated</span><span class="race-last-updated-pill"><i class="race-live-dot" aria-hidden="true"></i><span>Awaiting results</span></span></div>`;
+    }
     return `<div class="race-last-updated" data-updated-at="${esc(at)}"><span class="race-last-updated-label">Last Updated</span><span class="race-last-updated-pill${fresh ? " is-fresh" : ""}"><i class="race-live-dot" aria-hidden="true"></i><time datetime="${esc(at)}">${esc(stamp)}</time></span></div>`;
   };
   p.resultsMarkup = function (data) {
