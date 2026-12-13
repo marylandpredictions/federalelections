@@ -81,20 +81,24 @@
     }
     return `${r.state} ${r.type==='senate'?'Senate':'Governor'}`;
   };
+  let applyingMakerPresentation=false;
   function ensureMakerPresentation(){
     // Match the results desk: follow the site light/dark theme, force standard presentation.
     // Guard against re-entry — T.apply dispatches fea-desk-theme and may rewrite data-theme.
+    if(applyingMakerPresentation)return;
     try{
       const id=document.documentElement.dataset.theme==='light'?'fea-light':'fea-night';
       if(T.current?.id===id && T.current?.presentation==='standard' && document.body.dataset.presentation==='standard'){
         try{localStorage.setItem('feaMakerPresentation.v1',id);}catch{}
         return;
       }
+      applyingMakerPresentation=true;
       const preset=T.presets?.find?.(p=>p.id===id)||T.presets?.[0];
       if(preset)T.apply({...preset,presentation:'standard'},false);
       document.body.dataset.presentation='standard';
       try{localStorage.setItem('feaMakerPresentation.v1',id);}catch{}
     }catch{document.body.dataset.presentation='standard';}
+    finally{applyingMakerPresentation=false;}
   }
   const status=text=>$('maker-status').textContent=text;
   const current=()=>races.filter(r=>r.type===model.state.office);

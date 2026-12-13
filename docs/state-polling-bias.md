@@ -9,22 +9,28 @@ December 12, 2026 research update imported from the user-provided XLSX workbook
 via `scripts/import-polling-bias-xlsx.py`. SHA-256 of that workbook is stored in
 `data/features/polling-bias.json`.
 
-The workbook is marked provisional / mixed-method. Public page copy treats the
-values as historical polling-miss estimates for reading, not live forecast
-corrections. Current published snapshot: 50 states, 168 Senate contests,
-1,154 poll observations spanning 2008–2026.
+Workbook status may be provisional internally; public page copy presents FEA
+averages confidently as polling-miss history (not election forecasts). Current
+published snapshot: 50 states, 168 Senate contests, 1,154 poll observations
+spanning 2008–2026.
 
 ## Display meaning
 
 - Positive values mean the polling D−R margin exceeded the actual D−R margin:
   Democratic overstatement, shown blue. Negative values mean Republican
   overstatement, shown red.
-- The single enlarged map shows FEA's estimated 2026 polling error, saturated
-  at ±7 percentage points. Hover and keyboard focus show state previews. Actual
-  values and historical outliers remain in the tables without color clipping.
-- The final 2026 prior is a source estimate, not an election-result forecast.
-  Confidence labels, weights and coherence multipliers are reproduced without
-  inventing a new formula.
+- The single enlarged map shows FEA's average polling miss, saturated at ±7
+  percentage points; near-zero averages stay grey. Hover and keyboard focus show
+  state previews. Actual values and historical outliers remain in the tables
+  without color clipping. National cycle charts also support year hover/focus.
+- The published state average is FEA’s figure for historical polling miss, not
+  an election-result forecast. Confidence labels, weights and coherence
+  multipliers are reproduced without inventing a new formula. Layout uses
+  `fea-538-feature.css` (classic 538 feature layout: headline → byline/filed-under
+  meta → narrative sections; takeaway chart titles; light-gray #F0F0F0 wells;
+  mono axis labels — separate from the polling-averages `polling-538.css` shell)
+  with FEA map colors. National charts use fixed ±8 / 0–8 axes so the largest
+  cycle does not own the scale.
 - Public-facing labels use **D by 3.00** or **R by 3.00**, rather than signed
   numbers. In the polling-average/result columns that means a party lead; in
   the polling-miss column it means the party polls overstated. A worked example

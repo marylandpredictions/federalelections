@@ -4,11 +4,14 @@ import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const {Scenario,validate,ratings,validUnit}=createRequire(import.meta.url)('../../assets/scenario-model.js');
-const catalogue=JSON.parse(readFileSync('data/election-night-races.json')).races;
+const electionNight=JSON.parse(readFileSync('data/election-night-races.json')).races;
+const catalogue=JSON.parse(readFileSync('data/features/map-maker-races.json')).races;
 test('Scenario ratings use the existing FEA rating vocabulary and all 506 contest IDs',()=>{
  const context={window:{}};vm.createContext(context);vm.runInContext(readFileSync('assets/prediction-map-utils.js','utf8'),context);
  assert.deepEqual([...context.window.FeaPredictionMaps.allowedRatings].sort(),[...ratings].sort());
- assert.deepEqual(JSON.parse(readFileSync('data/features/map-maker-races.json')).races,catalogue.map(({id,type,state,district})=>({id,type,state,...(district!==undefined?{district}:{})})));
+ // Map maker omits runoff child races; live board keeps them separately.
+ const boardSansRunoff=electionNight.filter(r=>!String(r.id).includes('runoff')).map(({id,type,state,district})=>({id,type,state,...(district!==undefined?{district}:{})}));
+ assert.deepEqual(catalogue,boardSansRunoff);
  const model=new Scenario(catalogue);assert.equal(catalogue.length,506);
  assert.deepEqual(model.counts('house'),{D:0,R:0,I:0,T:435});assert.equal(model.counts('senate').T,35);assert.equal(model.counts('governor').T,36);
 });
@@ -122,6 +125,11 @@ test('Multi-year catalogues, president EV splits, tickets, and YAPms FEA shell',
  assert.match(mapUtils,/presidentEvUnit/);
  assert.match(mapUtils,/presidentCd/);
  assert.match(mapUtils,/president-clip-/);
+ assert.match(mapUtils,/loadPresidentSplitGeometry/);
+ assert.match(mapUtils,/president-split-districts\.geojson/);
+ assert.doesNotMatch(mapUtils,/loadGeometry\("house"\)/);
+ const splitGeo=JSON.parse(readFileSync('data/maps/president-split-districts.geojson','utf8'));
+ assert.deepEqual(splitGeo.features.map(f=>f.properties.id).sort(),['ME-01','ME-02','NE-01','NE-02','NE-03']);
  assert.match(mapUtils,/prediction-split-panels/);
  assert.match(mapUtils,/ME-01/);
  assert.match(readFileSync('assets/results-ui.js','utf8'),/function historyOffice/);
@@ -140,7 +148,8 @@ test('Multi-year catalogues, president EV splits, tickets, and YAPms FEA shell',
  assert.match(readFileSync('assets/map-maker.css','utf8'),/maker-ticket-bar/);
  assert.match(readFileSync('assets/map-maker.css','utf8'),/maker-split-ev/);
  assert.match(readFileSync('assets/map-maker.css','utf8'),/maker-detail-open #maker-map/);
- assert.match(readFileSync('features/map-maker/2027.html','utf8'),/map-maker\.css\?v=20261124-snapshot1/);
+ assert.match(readFileSync('features/map-maker/2027.html','utf8'),/map-maker\.css\?v=20261213-maker3/);
+ assert.match(readFileSync('features/map-maker/2028.html','utf8'),/prediction-map-utils\.js\?v=20261213-split1/);
  assert.match(readFileSync('features/map-maker/2027.html','utf8'),/FEA_Badge\.png/);
  assert.match(readFileSync('features/map-maker/2027.html','utf8'),/YOUR SCENARIO/);
  assert.match(readFileSync('features/map-maker/2027.html','utf8'),/Loading map maker/);
@@ -148,7 +157,7 @@ test('Multi-year catalogues, president EV splits, tickets, and YAPms FEA shell',
  assert.match(readFileSync('features/map-maker/2028.html','utf8'),/maker-ticket-bar/);
  assert.match(readFileSync('features/map-maker/2028.html','utf8'),/maker-split-ev/);
  assert.match(readFileSync('features/map-maker/2028.html','utf8'),/All Map Makers/);
- assert.doesNotMatch(readFileSync('features/map-maker/2028.html','utf8'),/Trump Approval/);
+ assert.match(readFileSync('features/map-maker/2028.html','utf8'),/href="\/polling\/trump-approval"/);
  assert.doesNotMatch(readFileSync('assets/prediction-map-utils.js','utf8'),/prediction-president-al-markers/);
  assert.match(readFileSync('features/map-maker/2027.html','utf8'),/data-map-cycle="2027"/);
  assert.match(readFileSync('features/map-maker/2028.html','utf8'),/data-map-cycle="2028"/);

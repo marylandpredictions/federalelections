@@ -30,6 +30,7 @@ def main() -> None:
     digest = hashlib.sha256(SRC.read_bytes()).hexdigest()
     states_raw = sheet_rows(wb["State Summary"])
     races_raw = sheet_rows(wb["Race Evidence"])
+    cycles_raw = sheet_rows(wb["Cycle Comparison"])
 
     by_state: dict[str, list] = defaultdict(list)
     for row in races_raw:
@@ -90,6 +91,38 @@ def main() -> None:
         )
 
     states.sort(key=lambda item: item["state"])
+
+    cycles = []
+    for row in cycles_raw:
+        year = int(row["Year"])
+        cycles.append(
+            {
+                "year": year,
+                "workbookRaces": int(row["Races in workbook"] or 0),
+                "workbookPolls": int(row["Workbook polls"] or 0),
+                "workbookSigned": round(float(row["Mean signed race error"]), 4)
+                if row["Mean signed race error"] is not None
+                else None,
+                "workbookMae": round(float(row["Mean absolute race error"]), 4)
+                if row["Mean absolute race error"] is not None
+                else None,
+                "externalSigned": round(float(row["External signed error"]), 4)
+                if row["External signed error"] is not None
+                else None,
+                "externalMae": round(float(row["External MAE"]), 4)
+                if row["External MAE"] is not None
+                else None,
+                "externalEstimates": int(row["External estimates"])
+                if row["External estimates"] is not None
+                else None,
+                "externalContests": int(row["External contests"])
+                if row["External contests"] is not None
+                else None,
+                "note": str(row.get("Benchmark source / notes") or "").strip(),
+            }
+        )
+    cycles.sort(key=lambda item: item["year"])
+
     payload = {
         "source": {
             "title": "State-by-State Polling Biases (research update)",
@@ -107,7 +140,9 @@ def main() -> None:
             "raceCount": sum(item["raceCount"] for item in states),
             "pollCount": sum(item["pollCount"] for item in states),
             "historySpan": "2008–2026",
+            "nationalSpan": "1998–2026",
         },
+        "cycles": cycles,
         "states": states,
     }
     OUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")

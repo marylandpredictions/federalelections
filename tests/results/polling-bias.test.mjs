@@ -40,6 +40,20 @@ test('updated priors, source metadata and Oklahoma thin-evidence handling', () =
   assert.equal(data.source.url, 'https://docs.google.com/spreadsheets/d/146VPIBuC_Q1ym5khQg2C6mVRPd31Nw5RtvS7rO-Qrhw/edit?usp=sharing');
 });
 
+test('cycle comparison national series covers 1998–2026', () => {
+  assert.ok(Array.isArray(data.cycles));
+  assert.equal(data.cycles.length, 15);
+  assert.equal(data.cycles[0].year, 1998);
+  assert.equal(data.cycles.at(-1).year, 2026);
+  assert.equal(data.meta.nationalSpan, '1998–2026');
+  const y2020 = data.cycles.find(c => c.year === 2020);
+  assert.equal(y2020.externalSigned, 4.9);
+  assert.equal(y2020.workbookSigned, 6.2953);
+  const y2026 = data.cycles.find(c => c.year === 2026);
+  assert.equal(y2026.workbookRaces, 18);
+  assert.equal(y2026.externalSigned, null);
+});
+
 test('the map has exactly the source state coverage and finite geographic paths and labels', () => {
   assert.deepEqual(geometry.states.map(s => s.abbr).sort(), data.states.map(s => s.abbr).sort());
   for (const state of geometry.states) {
@@ -67,6 +81,10 @@ test('positive is Democratic overstatement and every map label meets 4.5:1 contr
     assert.ok((Math.max(a, b) + .05) / (Math.min(a, b) + .05) >= 4.5, fill);
   }
   assert.notEqual(ui.color(null), ui.color(0));
+  // Near-even averages stay on the grey wash, not a faint party tint.
+  assert.equal(ui.color(0), ui.color(0.1));
+  assert.notEqual(ui.color(0), ui.color(3));
+  assert.notEqual(ui.color(0), ui.color(-3));
 });
 
 test('feature page keeps clear copy, source link, unique IDs and no chart CDN', () => {
@@ -75,9 +93,24 @@ test('feature page keeps clear copy, source link, unique IDs and no chart CDN', 
   assert.match(html, /not a forecast of who will win|not who will win/i);
   assert.doesNotMatch(html, /cdn.*d3|C:[\\/]|Data reproduced from|PDF export/);
   assert.doesNotMatch(html, /how polls may overstate/i);
+  assert.doesNotMatch(html, /colors match FEA/i);
+  assert.doesNotMatch(html, /Estimated polling miss|Estimated miss/i);
+  assert.doesNotMatch(html, /Research update|provisional averages|Polling research|bias-cycle-note|External bars prefer/i);
+  assert.match(html, /Average polling miss by state/);
+  assert.match(html, /Average miss/);
+  assert.match(html, /class="fea-538"/);
+  assert.match(html, /fea-538-feature\.css/);
+  assert.doesNotMatch(html, /polling-538\.css|class="polling-538"/);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length);
   assert.match(html, /id="bias-all-rows"/);
+  assert.match(html, /id="bias-chart-signed"/);
+  assert.match(html, /id="bias-chart-mae"/);
+  assert.match(html, /id="bias-chart-signed-tip"/);
+  assert.match(html, /id="bias-chart-mae-tip"/);
+  assert.match(html, /Year-to-year polling misses/);
+  assert.match(html, /Hover or focus a year/);
+  assert.match(html, /bias-map-shell/);
   assert.match(html, /<summary class="active">Features/);
   assert.match(html, /href="\/features\/polling-bias">State polling bias/);
 });
@@ -95,11 +128,18 @@ test('plain-language party labels distinguish polling direction without signed-n
   assert.equal(ui.partyClass(null), '');
 });
 
+test('national charts use fixed fair axis domains instead of data max', () => {
+  const source = readFileSync('assets/polling-bias.js', 'utf8');
+  assert.match(source, /SIGNED_MAX\s*=\s*8/);
+  assert.match(source, /MAE_MAX\s*=\s*8/);
+  assert.doesNotMatch(source, /Math\.max\(4,\s*\.\.\.rows\.map/);
+});
+
 test('one large map and hover previews accompany a simpler five-column history table', () => {
   assert.equal((html.match(/id="bias-map-/g) || []).length, 1);
   assert.doesNotMatch(html, /id="bias-map-rawBias"/);
   assert.match(html, /id="bias-preview"[^>]*role="tooltip"/);
-  assert.match(html, /Numbers behind the estimate/);
+  assert.match(html, /Numbers behind the average/);
   assert.match(html, /Polling average/);
   assert.match(html, /Actual result/);
   assert.match(html, /Polling miss/);

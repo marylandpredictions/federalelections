@@ -747,6 +747,17 @@
     return promise;
   }
 
+  async function loadPresidentSplitGeometry() {
+    const url = "/data/maps/president-split-districts.geojson?v=20261213-split1";
+    if (geometryCache.has(url)) return geometryCache.get(url);
+    const promise = fetch(url, { cache: "force-cache" }).then((response) => {
+      if (!response.ok) throw new Error(`President split geometry failed: ${response.status}`);
+      return response.json();
+    });
+    geometryCache.set(url, promise);
+    return promise;
+  }
+
   function makeLegend() {
     return `
       <div class="prediction-rating-legend" aria-label="Rating color legend">
@@ -1111,7 +1122,8 @@
     const presidentClipStates = new Map();
     if (office === "president") {
       try {
-        const houseGeo = sanitizeFeatureCollectionForMap(await loadGeometry("house"));
+        // Tiny ME/NE-only extract — never pull the full ~22MB house districts file here.
+        const splitGeo = sanitizeFeatureCollectionForMap(await loadPresidentSplitGeometry());
         const splitIds = new Set(["ME-01", "ME-02", "NE-01", "NE-02", "NE-03"]);
         for (const feature of features) {
           const st = stateAbbrFromFeature(feature);
@@ -1119,7 +1131,7 @@
             presidentClipStates.set(st, feature);
           }
         }
-        const cds = (houseGeo.features || [])
+        const cds = (splitGeo.features || [])
           .map((feature) => {
             const id = normalizeYapmsHouseKey(feature.properties?.id || feature.properties?.ID);
             if (!splitIds.has(id)) return null;

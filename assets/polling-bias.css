@@ -1,50 +1,20 @@
+/* Bias feature modules. Page chrome lives in fea-538-feature.css. */
 .bias-page {
-  --bias-d: #3a7bd5;
-  --bias-r: #c94352;
-  --bias-panel: color-mix(in srgb, var(--paper-2) 88%, #000 12%);
-  --bias-edge: color-mix(in srgb, var(--line) 22%, transparent);
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 36px clamp(16px, 4vw, 40px) 72px;
+  --bias-d: var(--home-map-d, #3a7bd5);
+  --bias-r: var(--home-map-r, #c94352);
+  --bias-wash: var(--home-map-open, #3a4a66);
+  --bias-water: var(--home-map-water, #07101f);
+  --bias-stroke: var(--home-map-stroke, rgba(5, 12, 28, 0.9));
+  --bias-edge: color-mix(in srgb, var(--ink) 18%, transparent);
 }
 [data-theme="light"] .bias-page {
-  --bias-d: #1c529d;
-  --bias-r: #aa2f3e;
-  --bias-panel: #fff;
-  --bias-edge: color-mix(in srgb, var(--line) 55%, transparent);
+  --bias-d: var(--home-map-d, #2f74d4);
+  --bias-r: var(--home-map-r, #d14355);
+  --bias-wash: #dbe2f0;
+  --bias-water: var(--home-map-water, #cfdcf2);
+  --bias-stroke: var(--home-map-stroke, rgba(255, 255, 255, 0.95));
 }
 
-.bias-hero { max-width: 46rem; margin-bottom: 1.4rem; }
-.bias-hero .kicker,
-.bias-map-heading .kicker,
-.bias-section-heading .kicker {
-  margin: 0 0 0.55rem;
-  color: var(--muted);
-  font: 700 0.72rem/1.2 Telegraf, "Segoe UI", sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.bias-hero h1 {
-  font-size: clamp(2.1rem, 5vw, 3.4rem);
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-  margin: 0 0 0.85rem;
-}
-.bias-hero .lede {
-  max-width: 38rem;
-  margin: 0;
-  font-size: 1.08rem;
-  line-height: 1.55;
-  color: var(--muted);
-}
-.bias-source,
-.bias-footnote,
-.bias-section-lead {
-  font-size: 0.9rem;
-  color: var(--muted);
-  line-height: 1.55;
-}
-.bias-source { margin: 0.85rem 0 0; }
 .bias-page a { color: inherit; text-underline-offset: 3px; }
 .bias-page a:focus-visible,
 .bias-page select:focus-visible {
@@ -52,82 +22,64 @@
   outline-offset: 3px;
 }
 
-.bias-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem 1.4rem;
-  padding: 0.95rem 0;
-  margin: 1.25rem 0 0;
-  border-block: 1px solid var(--bias-edge);
-  font-size: 0.88rem;
-}
 .bias-meta strong {
   display: inline-block;
-  margin-right: 0.25rem;
-  font-size: 1.05rem;
-  font-variant-numeric: tabular-nums;
+  margin-right: 0.2rem;
+  font-size: 1.02rem;
 }
 
-.bias-map-card {
-  position: relative;
-  min-width: 0;
-  padding: 1.35rem 1.25rem 1.15rem;
+.bias-section-heading label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.bias-section-heading select {
+  color: var(--ink);
+  background: var(--paper);
   border: 1px solid var(--bias-edge);
+  padding: 0.55rem 2rem 0.55rem 0.65rem;
+  border-radius: 0;
+  font: inherit;
+  min-width: 210px;
+}
+
+.bias-map-shell {
+  position: relative;
+  border: 1px solid var(--bias-edge);
+  border-radius: 0;
+  overflow: hidden;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 35%, color-mix(in srgb, var(--bias-d) 10%, transparent), transparent 70%),
-    var(--bias-panel);
-  border-radius: 16px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
-}
-.bias-map-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.45rem;
-}
-.bias-map-heading > a {
-  white-space: nowrap;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-.bias-map-card h2 {
-  font-size: 1.35rem;
-  letter-spacing: -0.02em;
-  margin: 0;
-}
-.bias-map-lead {
-  color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.5;
-  margin: 0 0 0.7rem;
-  max-width: 40rem;
+    radial-gradient(ellipse 80% 60% at 50% 45%, color-mix(in srgb, var(--bias-d) 12%, transparent), transparent 70%),
+    var(--bias-water);
 }
 .bias-map {
   aspect-ratio: 960 / 600;
-  max-height: 620px;
-  font-size: 0.9rem;
+  max-height: 560px;
 }
 .bias-map svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .bias-map path {
-  stroke: color-mix(in srgb, var(--paper) 70%, #000);
-  stroke-width: 0.9;
+  stroke: var(--bias-stroke);
+  stroke-width: 1.2;
   stroke-linejoin: round;
   transition: stroke 0.15s ease, stroke-width 0.15s ease;
 }
 .bias-map text {
   font: 800 18px Telegraf, "Segoe UI", sans-serif;
   pointer-events: auto;
+  paint-order: stroke fill;
+  stroke: color-mix(in srgb, var(--bias-water) 55%, transparent);
+  stroke-width: 2.5px;
 }
 .bias-map a { cursor: pointer; }
 .bias-map a:hover path,
 .bias-map a:focus-visible path {
   stroke: var(--ink);
-  stroke-width: 2.2;
+  stroke-width: 2.1;
 }
 .bias-map a.selected path {
   stroke: var(--gold);
-  stroke-width: 2.8;
+  stroke-width: 2.6;
 }
 .bias-map a:focus-visible { outline: none; }
 .bias-leader {
@@ -136,131 +88,115 @@
   pointer-events: none;
 }
 
-.bias-legend { margin: 0.7rem 0.4rem 0; }
+.bias-legend {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.85rem 0 0;
+}
 .bias-legend-bar {
-  height: 10px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #b43140, #e7e9f0 50%, #1c529d);
+  height: 8px;
+  border-radius: 0;
+  background: linear-gradient(
+    90deg,
+    var(--bias-r),
+    color-mix(in srgb, var(--bias-r) 28%, var(--bias-wash)),
+    var(--bias-wash) 50%,
+    color-mix(in srgb, var(--bias-d) 28%, var(--bias-wash)),
+    var(--bias-d)
+  );
 }
 .bias-legend-labels,
 .bias-legend-values {
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
-  font-size: 0.84rem;
-  line-height: 1.45;
-  margin-top: 0.45rem;
+  font: 600 0.74rem / 1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
-.bias-legend-labels span:last-child { text-align: right; }
+.bias-legend-labels span:nth-child(2),
+.bias-legend-values span:nth-child(2) { text-align: center; }
+.bias-legend-labels span:last-child,
+.bias-legend-values span:last-child { text-align: right; }
 .bias-legend-values {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+  font-weight: 500;
 }
-.bias-provisional { margin: 0.85rem 0 0; }
-
-.bias-section {
-  margin-top: 2.6rem;
-  scroll-margin-top: calc(var(--header-offset, 80px) + 18px);
-}
-.bias-section-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--bias-edge);
-}
-.bias-section-heading h2 {
-  font-size: clamp(1.55rem, 3vw, 2rem);
-  letter-spacing: -0.03em;
-  margin: 0.15rem 0 0;
-}
-.bias-section-heading label {
-  display: grid;
-  gap: 0.4rem;
-  font-size: 0.82rem;
-  font-weight: 800;
-}
-.bias-section-heading select {
-  color: var(--ink);
-  background: var(--bias-panel);
-  border: 1px solid var(--bias-edge);
-  padding: 0.65rem 2rem 0.65rem 0.75rem;
-  border-radius: 8px;
-  font: inherit;
-  min-width: 210px;
-}
-.bias-section-lead { margin: 0.9rem 0 0; max-width: 40rem; }
 
 .bias-reading {
-  font-size: 1.12rem;
+  font-size: 1.08rem;
   line-height: 1.45;
   max-width: 42rem;
-  margin: 1.1rem 0 0;
+  margin: 1rem 0 0;
 }
 .bias-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem 0.85rem;
-  padding: 1.15rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  padding: 16px 0 4px;
   margin: 0;
+}
+.bias-stats > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
 .bias-stats dt {
   color: var(--muted);
-  font-size: 0.76rem;
-  margin-bottom: 0.35rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font: 600 0.72rem / 1.3 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  margin: 0;
 }
 .bias-stats dd {
   font-weight: 800;
-  font-size: 1.2rem;
+  font-size: clamp(1.15rem, 2.2vw, 1.55rem);
   margin: 0;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .bias-table-wrap {
   overflow-x: auto;
-  margin-top: 1rem;
-  border: 1px solid var(--bias-edge);
-  border-radius: 12px;
-  background: var(--bias-panel);
+  margin-top: 0.75rem;
 }
 .bias-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.98rem;
+  font-size: 0.92rem;
   font-variant-numeric: tabular-nums;
 }
 .bias-table caption {
   text-align: left;
-  padding: 0.9rem 1rem;
+  padding: 0 0 10px;
   font-weight: 800;
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 .bias-table th,
 .bias-table td {
-  padding: 0.9rem 1rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 16%, transparent);
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--bias-edge);
   text-align: right;
   white-space: nowrap;
 }
 .bias-table thead th {
-  font-size: 0.78rem;
+  font: 600 0.72rem / 1.3 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: color-mix(in srgb, var(--ink) 3%, transparent);
-}
-.bias-table tbody tr:nth-child(even) {
-  background: color-mix(in srgb, var(--ink) 2.5%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
 }
 .bias-table th:first-child,
 .bias-table td:first-child { text-align: left; }
 .bias-table tbody tr:hover {
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
+.bias-table tbody th a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.bias-table tbody th a:hover { text-decoration: underline; }
 
 .bias-page .bias-positive { color: var(--bias-d); font-weight: 800; }
 .bias-page .bias-negative { color: var(--bias-r); font-weight: 800; }
@@ -269,49 +205,114 @@
 }
 .bias-table-guide,
 .bias-example,
-.bias-calculations p {
+.bias-calculations p,
+.bias-footnote {
   color: var(--muted);
-  font-size: 0.94rem;
-  line-height: 1.6;
+  font-size: 0.9rem;
+  line-height: 1.55;
   max-width: 48rem;
 }
 .bias-example {
-  padding: 0.95rem 1.05rem;
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
-  border: 1px solid var(--bias-edge);
-  border-radius: 10px;
+  padding: 0.75rem 0;
+  border-block: 1px solid var(--bias-edge);
 }
 .bias-calculations {
-  margin-top: 1.4rem;
-  padding: 0.85rem 0;
+  margin-top: 1.15rem;
+  padding: 0.65rem 0;
   border-block: 1px solid var(--bias-edge);
 }
 .bias-calculations > summary {
   font-weight: 800;
   cursor: pointer;
-  padding: 0.35rem 0;
+  padding: 0.3rem 0;
 }
-.bias-calculations .bias-table { font-size: 0.9rem; }
-.bias-calculations .bias-stats dd { font-size: 1.02rem; }
+.bias-calculations .bias-table { font-size: 0.88rem; }
+.bias-calculations .bias-stats dd { font-size: 1.1rem; }
 
-.bias-preview {
+.bias-preview,
+.bias-chart-tip {
   position: absolute;
   z-index: 20;
   width: 280px;
   max-width: calc(100vw - 24px);
-  padding: 0.95rem 1rem;
-  border: 1px solid var(--bias-edge);
-  border-radius: 12px;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 0;
   color: var(--ink);
-  background: color-mix(in srgb, var(--paper) 92%, #000 8%);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  background: var(--paper);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
   pointer-events: none;
 }
-.bias-preview[hidden] { display: none; }
-.bias-preview strong { display: block; font-size: 1.05rem; }
-.bias-preview b { display: block; margin-top: 0.4rem; font-size: 1.35rem; }
-.bias-preview p { font-size: 0.84rem; line-height: 1.45; margin: 0.45rem 0; }
-.bias-preview small { color: var(--muted); font-size: 0.74rem; }
+.bias-preview[hidden],
+.bias-chart-tip[hidden] { display: none; }
+.bias-preview strong,
+.bias-chart-tip strong {
+  display: block;
+  color: var(--muted);
+  font: 600 0.72rem / 1.3 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.bias-preview b,
+.bias-chart-tip b {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 1.28rem;
+  color: var(--ink);
+}
+.bias-preview p,
+.bias-chart-tip p {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  margin: 0.4rem 0;
+}
+.bias-preview small,
+.bias-chart-tip small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.bias-charts { display: grid; gap: 0; margin-top: 0.35rem; }
+.bias-chart-frame { position: relative; }
+.bias-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+/* FTE chart chrome: medium-gray major grids, muted mono ticks, no tick marks */
+.bias-chart .guide {
+  stroke: var(--fte-grid, #cbcbcb);
+  stroke-width: 1;
+}
+.bias-chart .zero {
+  stroke: color-mix(in srgb, var(--fte-chart-ink, #3c3c3c) 70%, transparent);
+  stroke-width: 1.35;
+  stroke-dasharray: none;
+}
+.bias-chart .tick {
+  fill: var(--fte-chart-ink-muted, color-mix(in srgb, #3c3c3c 55%, transparent));
+  font: 500 11px ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+.bias-chart .bar-d { fill: var(--bias-d); }
+.bias-chart .bar-r { fill: var(--bias-r); }
+.bias-chart .bar-near-zero {
+  fill: color-mix(in srgb, var(--fte-chart-ink, var(--ink)) 32%, var(--fte-well));
+}
+.bias-chart .bar-mae {
+  fill: color-mix(in srgb, var(--fte-chart-ink, var(--ink)) 42%, var(--fte-well));
+}
+.bias-chart .bar-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+.bias-chart .bar-hit:focus { outline: none; }
+.bias-chart .is-active.bar-d,
+.bias-chart .is-active.bar-r,
+.bias-chart .is-active.bar-mae,
+.bias-chart .is-active.bar-near-zero {
+  filter: brightness(0.92);
+}
 
 .bias-swipe { display: none; }
 @media (max-width: 600px) {
@@ -323,27 +324,24 @@
   }
 }
 
-.bias-method { max-width: 42rem; line-height: 1.65; }
-.bias-method h3 { font-size: 1rem; margin-top: 1.35rem; }
-.bias-method p { color: var(--muted); }
+.bias-method { line-height: 1.6; }
 .bias-source-panel {
   border-top: 1px solid var(--bias-edge);
-  margin-top: 1.8rem;
-  padding-top: 1.2rem;
+  margin-top: 1.6rem;
+  padding-top: 1.1rem;
+}
+.bias-source-panel h3 {
+  font: 800 1rem / 1.25 Telegraf, "Segoe UI", sans-serif;
+}
+.bias-source-panel p {
+  color: var(--muted);
+  font: 400 0.95rem / 1.55 Telegraf, "Segoe UI", sans-serif;
 }
 
-@media (max-width: 800px) {
-  .bias-map-card { padding: 1.1rem 0.9rem; }
-  .bias-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 520px) {
-  .bias-page { padding: 1.35rem 0.75rem 3rem; }
   .bias-map text { font-size: 26px; }
-  .bias-map-heading { flex-wrap: wrap; }
-  .bias-legend-labels,
-  .bias-legend-values { font-size: 0.72rem; }
   .bias-section-heading label,
   .bias-section-heading select { width: 100%; }
   .bias-table th,
-  .bias-table td { padding: 0.8rem 0.7rem; }
+  .bias-table td { padding: 0.75rem 0.65rem; }
 }

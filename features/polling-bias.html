@@ -2,13 +2,15 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>State Polling Bias | Federal Elections Analysis</title>
-<meta name="description" content="A clear look at where Senate polls have tended to overstate Democrats or Republicans, state by state.">
+<meta name="description" content="Where Senate polls have usually made Democrats or Republicans look too strong, state by state.">
 <link rel="icon" href="/assets/img/FEA_Icon.webp" type="image/webp">
 <script src="/assets/theme.js?v=20261030-features2"></script>
 <link rel="stylesheet" href="/assets/wiki.css?v=20261206-nav1">
-<link rel="stylesheet" href="/assets/polling-bias.css?v=20261213-clear1">
-<script defer src="/assets/polling-bias.js?v=20261213-clear1"></script>
-</head><body>
+<link rel="stylesheet" href="/assets/home-results.css?v=20261213-bias6">
+<link rel="stylesheet" href="/assets/fea-538-feature.css?v=20261213-bias6">
+<link rel="stylesheet" href="/assets/polling-bias.css?v=20261213-bias6">
+<script defer src="/assets/polling-bias.js?v=20261213-bias6"></script>
+</head><body class="fea-538">
 <header class="site-header">
   <a class="brand" href="/">
     <img class="brand-mark" src="/assets/img/FEA_Icon.webp" alt="Federal Elections Analysis">
@@ -16,30 +18,29 @@
   </a>
   <nav class="site-nav" aria-label="Primary navigation"><a href="/">Home</a><a href="/2026-results">Results</a><a href="/videos">Videos</a><a href="/articles">Articles</a><details class="nav-dropdown"><summary class="active">Features</summary><div class="nav-dropdown-menu"><a href="/features/polling-bias">State polling bias</a><a href="/features/map-maker/2028">2028 Map Maker</a><a href="/features/map-maker/2027">2027 Map Maker</a><a href="/2026-atlas">Election Atlas</a><a href="/archive">Archive</a></div></details><details class="nav-dropdown"><summary>Polling averages</summary><div class="nav-dropdown-menu"><a href="/polling/trump-approval">Trump Approval</a><a href="/polling/2028-primary">2028 Primary</a></div></details></nav>
 </header>
-<main class="bias-page">
-  <header class="bias-hero">
-    <p class="kicker">Features · Polling research</p>
+<main class="bias-page fea-538-page">
+  <header class="bias-hero fea-538-hero">
     <h1>Where Senate polls tend to miss</h1>
-    <p class="lede">A state-by-state read on which party polls have usually made look too strong — not a forecast of who will win.</p>
-    <p class="bias-source">Source: <a href="https://docs.google.com/spreadsheets/d/146VPIBuC_Q1ym5khQg2C6mVRPd31Nw5RtvS7rO-Qrhw/edit?usp=sharing" target="_blank" rel="noopener noreferrer">FEA calculations ↗</a></p>
-    <div class="bias-meta" id="bias-meta" aria-live="polite">
-      <span><strong id="bias-meta-states">—</strong> states</span>
-      <span><strong id="bias-meta-races">—</strong> past Senate races</span>
-      <span><strong id="bias-meta-polls">—</strong> polls studied</span>
-      <span><strong id="bias-meta-span">—</strong></span>
+    <p class="lede">Which party polls have usually made look too strong — state by state. This is about polling error, not who will win.</p>
+    <div class="fea-538-byline">
+      <p class="fea-538-meta-line">Source <a href="https://docs.google.com/spreadsheets/d/146VPIBuC_Q1ym5khQg2C6mVRPd31Nw5RtvS7rO-Qrhw/edit?usp=sharing" target="_blank" rel="noopener noreferrer">FEA calculations ↗</a></p>
+      <p class="fea-538-meta-line">Filed under <a href="/features/polling-bias">Features</a></p>
+      <div class="bias-meta fea-538-meta" id="bias-meta" aria-live="polite">
+        <span><strong id="bias-meta-states">—</strong> states</span>
+        <span><strong id="bias-meta-races">—</strong> past Senate races</span>
+        <span><strong id="bias-meta-polls">—</strong> polls studied</span>
+        <span><strong id="bias-meta-span">—</strong></span>
+      </div>
     </div>
   </header>
 
-  <section aria-label="State map">
-    <article class="bias-map-card">
-      <div class="bias-map-heading">
-        <div>
-          <p class="kicker">The picture</p>
-          <h2>Estimated polling miss by state</h2>
-        </div>
-        <a href="#state-details">Pick a state ↓</a>
-      </div>
-      <p class="bias-map-lead">Blue means polls usually made Democrats look too strong. Red means the same for Republicans.</p>
+  <section class="bias-section fea-538-section" aria-label="State map">
+    <div class="bias-section-heading fea-538-section-heading">
+      <h2>Average polling miss by state</h2>
+      <a href="#state-details">Pick a state ↓</a>
+    </div>
+    <p class="bias-section-lead fea-538-lead">Blue means polls usually made Democrats look too strong. Red means the same for Republicans.</p>
+    <div class="bias-map-shell">
       <div id="bias-map-prior" class="bias-map" aria-busy="true">Loading state map…</div>
       <aside id="bias-preview" class="bias-preview" role="tooltip" hidden>
         <strong id="bias-preview-state"></strong>
@@ -48,27 +49,54 @@
         <p id="bias-preview-evidence"></p>
         <small>Click for past races</small>
       </aside>
-      <div class="bias-legend" aria-label="Bias color scale">
-        <div class="bias-legend-bar"></div>
-        <div class="bias-legend-labels">
-          <span><strong>R</strong> · polls too red</span>
-          <span><strong>D</strong> · polls too blue</span>
-        </div>
-        <div class="bias-legend-values">
-          <span>R by 7+ pts</span>
-          <span>Even</span>
-          <span>D by 7+ pts</span>
-        </div>
+    </div>
+    <div class="bias-legend" aria-label="Bias color scale">
+      <div class="bias-legend-bar"></div>
+      <div class="bias-legend-labels">
+        <span><strong>R</strong> · polls too red</span>
+        <span><strong>Even</strong></span>
+        <span><strong>D</strong> · polls too blue</span>
       </div>
-      <p class="bias-footnote bias-provisional">Research update · provisional estimates for reading history, not a live forecast correction.</p>
-    </article>
+      <div class="bias-legend-values">
+        <span>R by 7+ pts</span>
+        <span>Near 0</span>
+        <span>D by 7+ pts</span>
+      </div>
+    </div>
   </section>
 
-  <section id="state-details" class="bias-section" aria-labelledby="bias-state-name">
-    <div class="bias-section-heading">
+  <section id="national-misses" class="bias-section fea-538-section" aria-labelledby="national-misses-title">
+    <div class="bias-section-heading fea-538-section-heading">
+      <h2 id="national-misses-title">Year-to-year polling misses</h2>
+    </div>
+    <p class="bias-section-lead fea-538-lead">How far Senate polls missed each cycle. Hover or focus a year for the exact figure.</p>
+    <div class="bias-charts">
+      <article class="bias-chart-block fea-538-module">
+        <h3 class="fea-538-chart-title">Which party looked too strong nationally</h3>
+        <p class="fea-538-chart-dek">Above zero: polls overstated Democrats. Below zero: polls overstated Republicans.</p>
+        <div class="bias-chart-frame fea-538-chart-well">
+          <div id="bias-chart-signed" class="bias-chart-host" aria-live="polite">Loading chart…</div>
+          <aside id="bias-chart-signed-tip" class="bias-chart-tip" role="tooltip" hidden></aside>
+        </div>
+        <p class="fea-538-chart-source">Percentage points · fixed scale ±8</p>
+      </article>
+      <article class="bias-chart-block fea-538-module">
+        <h3 class="fea-538-chart-title">How far off polls were that year</h3>
+        <p class="fea-538-chart-dek">Typical absolute miss, ignoring which party it favored.</p>
+        <div class="bias-chart-frame fea-538-chart-well">
+          <div id="bias-chart-mae" class="bias-chart-host" aria-live="polite">Loading chart…</div>
+          <aside id="bias-chart-mae-tip" class="bias-chart-tip" role="tooltip" hidden></aside>
+        </div>
+        <p class="fea-538-chart-source">Percentage points · fixed scale 0–8</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="state-details" class="bias-section fea-538-section" aria-labelledby="bias-state-name">
+    <div class="bias-section-heading fea-538-section-heading">
       <div>
-        <p class="kicker">State detail · <span id="bias-division-name">Election history</span></p>
         <h2 id="bias-state-name" tabindex="-1">Explore a state</h2>
+        <p class="fea-538-meta-line" style="margin-top:0.35rem"><span id="bias-division-name">Election history</span></p>
       </div>
       <label for="bias-state">Choose a state
         <select id="bias-state"></select>
@@ -78,7 +106,7 @@
     <div id="bias-detail-content" hidden>
       <p class="bias-reading" id="bias-reading"></p>
       <dl class="bias-stats">
-        <div><dt>Estimated miss</dt><dd id="bias-prior"></dd></div>
+        <div><dt>Average miss</dt><dd id="bias-prior"></dd></div>
         <div><dt>Confidence</dt><dd id="bias-confidence"></dd></div>
         <div><dt>Past races</dt><dd id="bias-races"></dd></div>
         <div><dt>Polls studied</dt><dd id="bias-polls"></dd></div>
@@ -104,8 +132,8 @@
       <p id="bias-no-races" class="bias-footnote" hidden></p>
       <p class="bias-example"><strong>Quick example:</strong> polls say <span class="bias-positive">D by 5</span>, the race ends <span class="bias-positive">D by 2</span> → miss is <span class="bias-positive">D by 3</span>. Democrats looked 3 points too strong in the polls.</p>
       <details class="bias-calculations">
-        <summary>Numbers behind the estimate</summary>
-        <p>The map uses FEA’s adjusted state estimate. The historical average below is what past races alone looked like before that adjustment.</p>
+        <summary>Numbers behind the average</summary>
+        <p>The map shows FEA’s state average. Below is the historical average from past races alone, before that adjustment.</p>
         <dl class="bias-stats">
           <div><dt>Historical average miss</dt><dd id="bias-raw"></dd></div>
           <div><dt>Regional starting point</dt><dd id="bias-division"></dd></div>
@@ -131,21 +159,18 @@
     </div>
   </section>
 
-  <section class="bias-section" aria-labelledby="all-states-title">
-    <div class="bias-section-heading">
-      <div>
-        <p class="kicker">Compare states</p>
-        <h2 id="all-states-title">All 50 states</h2>
-      </div>
+  <section class="bias-section fea-538-section" aria-labelledby="all-states-title">
+    <div class="bias-section-heading fea-538-section-heading">
+      <h2 id="all-states-title">All 50 states</h2>
     </div>
-    <p class="bias-section-lead">Sorted by size of the estimated miss. Click a state to open its history.</p>
-    <div class="bias-table-wrap" role="region" aria-label="All state estimates" tabindex="0">
+    <p class="bias-section-lead fea-538-lead">Sorted by size of the average miss. Click a state to open its history.</p>
+    <div class="bias-table-wrap" role="region" aria-label="All state averages" tabindex="0">
       <table class="bias-table">
-        <caption>FEA estimates · percentage points</caption>
+        <caption>FEA averages · percentage points</caption>
         <thead>
           <tr>
             <th scope="col">State</th>
-            <th scope="col">Estimated miss</th>
+            <th scope="col">Average miss</th>
             <th scope="col">Confidence</th>
             <th scope="col">Past races</th>
             <th scope="col">Polls studied</th>
@@ -156,12 +181,12 @@
     </div>
   </section>
 
-  <section class="bias-section bias-method" aria-labelledby="bias-method-title">
-    <h2 id="bias-method-title">A little context</h2>
-    <h3>This is about polling misses, not who wins</h3>
-    <p>A red state can still have a blue polling miss — meaning polls made Democrats look too strong even if Republicans won. Color is about the miss, not the favorite.</p>
+  <section class="bias-section fea-538-section bias-method fea-538-method" aria-labelledby="bias-method-title">
+    <h2 id="bias-method-title">How to read this</h2>
+    <h3>Polling misses, not winners</h3>
+    <p>A red state can still have a blue polling miss — polls made Democrats look too strong even if Republicans won. Color tracks the miss, not the favorite.</p>
     <h3>Some states have thinner evidence</h3>
-    <p>Estimates lean on past Senate polling and results. Thinly polled states get lower confidence and lean more on their region.</p>
+    <p>Averages come from past Senate polling and results. Thinly polled states lean more on their region and carry lower confidence.</p>
     <div class="bias-source-panel">
       <h3>Source</h3>
       <p><a href="https://docs.google.com/spreadsheets/d/146VPIBuC_Q1ym5khQg2C6mVRPd31Nw5RtvS7rO-Qrhw/edit?usp=sharing" target="_blank" rel="noopener noreferrer">FEA calculations ↗</a></p>
