@@ -110,8 +110,14 @@ test('page has margin toggle and published data exists', () => {
   assert.match(html, /href="\/polling\/generic-ballot"/);
   const js = readFileSync('assets/generic-ballot.js', 'utf8');
   assert.match(js, /generic-ballot\.json/);
+  assert.match(js, /2026-11-03/);
+  assert.match(js, /election-line/);
   assert.match(js, /visibility:\s*'hidden'|setAttribute\('visibility', 'hidden'\)/);
   assert.doesNotMatch(js, /trump-approval\.json/);
+  const css = readFileSync('assets/generic-ballot.css', 'utf8');
+  assert.match(css, /--approve:\s*#1c6dd0/);
+  assert.match(css, /--disapprove:\s*#c01f35/);
+  assert.match(css, /election-line/);
   const data = JSON.parse(readFileSync('data/polling/generic-ballot.json', 'utf8'));
   assert.ok(data.current.pollCount > 5);
   assert.ok(data.current.enop > 3);

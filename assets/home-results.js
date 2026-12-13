@@ -310,19 +310,32 @@
       }
       if (!window.d3?.geoAlbersUsa) throw Error('d3 unavailable');
       let raw = null;
-      for (let attempt = 0; attempt < 3 && !raw; attempt++) {
+      const urls = [
+        '/data/results/maps/states.c418eb7842b5.json.gz',
+        '/data/result-us-states.json',
+        '/data/result-us-states.geojson',
+      ];
+      for (const url of urls) {
         try {
-          const response = await fetch('/data/result-us-states.geojson', {
-            cache: attempt ? 'no-store' : 'force-cache',
+          const response = await fetch(url, {
+            cache: 'force-cache',
             signal: AbortSignal.timeout(12000),
           });
-          if (!response.ok) throw Error('Map geometry unavailable');
-          raw = await response.json();
-        } catch (error) {
-          if (attempt === 2) throw error;
-          await new Promise(resolve => setTimeout(resolve, 250 * (attempt + 1)));
+          if (!response.ok) continue;
+          if (url.endsWith('.json.gz') && typeof DecompressionStream === 'function') {
+            const buffer = new Uint8Array(await response.clone().arrayBuffer());
+            if (buffer.length >= 2 && buffer[0] === 0x1f && buffer[1] === 0x8b) {
+              const stream = new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip')));
+              raw = await stream.json();
+            } else raw = await response.json();
+          } else raw = await response.json();
+          if (raw?.features?.length) break;
+          raw = null;
+        } catch {
+          raw = null;
         }
       }
+      if (!raw) throw Error('Map geometry unavailable');
       const features = (raw.features || [])
         .map(sanitizeFeature)
         .filter(feature => {

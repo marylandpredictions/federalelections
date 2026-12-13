@@ -1,14 +1,14 @@
 .approval-page {
-  --approve: #12a454;
-  --disapprove: #e35d7a;
+  --approve: #1c6dd0;
+  --disapprove: #c01f35;
   max-width: 1180px;
   margin: 0 auto;
   padding: 48px clamp(16px, 4vw, 52px) 72px;
 }
 
 [data-theme="dark"] .approval-page {
-  --approve: #3dd68c;
-  --disapprove: #ff8fa8;
+  --approve: #4f8eef;
+  --disapprove: #ef6b7a;
 }
 
 .approval-hero {
@@ -218,10 +218,17 @@
 .approval-chart .series-disapprove { stroke: var(--disapprove); }
 .approval-chart .series-net { stroke: #d7def7; }
 
-.approval-chart .zero-line {
+.approval-chart .zero-line,
+.approval-chart .election-line {
   stroke: color-mix(in srgb, var(--ink) 45%, transparent);
   stroke-width: 1.2;
   stroke-dasharray: 4 4;
+}
+
+.approval-chart .election-line-label {
+  fill: var(--muted);
+  font: 800 11px Telegraf, "Segoe UI", sans-serif;
+  letter-spacing: .04em;
 }
 
 .approval-chart .cursor-line {

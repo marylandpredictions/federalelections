@@ -126,7 +126,9 @@ test('Multi-year catalogues, president EV splits, tickets, and YAPms FEA shell',
  assert.match(mapUtils,/presidentCd/);
  assert.match(mapUtils,/president-clip-/);
  assert.match(mapUtils,/loadPresidentSplitGeometry/);
- assert.match(mapUtils,/president-split-districts\.geojson/);
+ assert.match(mapUtils,/president-split-districts/);
+ assert.match(mapUtils,/map-assets\.json/);
+ assert.match(mapUtils,/DecompressionStream/);
  assert.doesNotMatch(mapUtils,/loadGeometry\("house"\)/);
  const splitGeo=JSON.parse(readFileSync('data/maps/president-split-districts.geojson','utf8'));
  assert.deepEqual(splitGeo.features.map(f=>f.properties.id).sort(),['ME-01','ME-02','NE-01','NE-02','NE-03']);
@@ -148,8 +150,8 @@ test('Multi-year catalogues, president EV splits, tickets, and YAPms FEA shell',
  assert.match(readFileSync('assets/map-maker.css','utf8'),/maker-ticket-bar/);
  assert.match(readFileSync('assets/map-maker.css','utf8'),/maker-split-ev/);
  assert.match(readFileSync('assets/map-maker.css','utf8'),/maker-detail-open #maker-map/);
- assert.match(readFileSync('features/map-maker/2027.html','utf8'),/map-maker\.css\?v=20261213-maker3/);
- assert.match(readFileSync('features/map-maker/2028.html','utf8'),/prediction-map-utils\.js\?v=20261213-split1/);
+ assert.match(readFileSync('features/map-maker/2027.html','utf8'),/map-maker\.css\?v=20261213-maker4/);
+ assert.match(readFileSync('features/map-maker/2028.html','utf8'),/prediction-map-utils\.js\?v=20261213-split2/);
  assert.match(readFileSync('features/map-maker/2027.html','utf8'),/FEA_Badge\.png/);
  assert.match(readFileSync('features/map-maker/2027.html','utf8'),/YOUR SCENARIO/);
  assert.match(readFileSync('features/map-maker/2027.html','utf8'),/Loading map maker/);

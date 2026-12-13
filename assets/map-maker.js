@@ -459,7 +459,9 @@
   async function render(){
     ink?.setEnabled(false);
     detail?.close();
-    const tokenGen=++generation;map?.destroy();map=null;selected='';
+    const tokenGen=++generation;
+    try{map?.destroy();}catch{}
+    map=null;selected='';
     const office=model.state.office,data=current();
     if($('maker-race'))$('maker-race').replaceChildren(new Option('Find a race',''),...data.map(r=>new Option(title(r),r.id)));
     syncMayorViewChrome();
@@ -474,6 +476,8 @@
     const host=document.createElement('div');host.style.height='100%';$('maker-map').replaceChildren(host);$('maker-map').hidden=false;
     ink?.sync();
     try{
+      for(let i=0;i<80&&!window.d3?.geoAlbersUsa;i++)await new Promise(r=>setTimeout(r,50));
+      if(!window.d3?.geoAlbersUsa)throw Error('Map drawing library did not load.');
       const controller=await M.renderRaceShapeMap({
         container:host,data:{races:data},office,stateLabels:!outlineOnly(),ratingLabel:'Your rating',
         onSelect:paint,

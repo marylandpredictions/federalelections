@@ -277,6 +277,49 @@
     return office === "house" ? "/data/house-districts-119.geojson" : "/data/result-us-states.geojson";
   }
 
+  function asFeatureCollection(geo) {
+    if (!geo) return { type: "FeatureCollection", features: [] };
+    if (geo.type === "FeatureCollection") return geo;
+    if (geo.type === "Topology" && window.topojson?.feature) {
+      const object = geo.objects?.states || geo.objects?.districts || Object.values(geo.objects || {})[0];
+      if (object) return window.topojson.feature(geo, object);
+    }
+    if (Array.isArray(geo.features)) return { type: "FeatureCollection", features: geo.features };
+    return { type: "FeatureCollection", features: [] };
+  }
+
+  async function fetchJsonGeometry(url) {
+    const key = url;
+    if (geometryCache.has(key)) return geometryCache.get(key);
+    const promise = (async () => {
+      const href = url.startsWith("/") || /^https?:/i.test(url) ? url : `/${url}`;
+      const response = await fetch(href, { cache: "force-cache" });
+      if (!response.ok) throw new Error(`Map geometry failed to load (${response.status}): ${href}`);
+      if (href.includes(".json.gz") && typeof DecompressionStream === "function") {
+        const buffer = new Uint8Array(await response.clone().arrayBuffer());
+        if (buffer.length >= 2 && buffer[0] === 0x1f && buffer[1] === 0x8b) {
+          const stream = new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip")));
+          return stream.json();
+        }
+      }
+      return response.json();
+    })();
+    geometryCache.set(key, promise.catch((err) => {
+      geometryCache.delete(key);
+      throw err;
+    }));
+    return geometryCache.get(key);
+  }
+
+  async function loadMapAssetStatesUrl() {
+    try {
+      const manifest = await fetchJsonGeometry("/data/results/map-assets.json?v=20261213-maker4");
+      return manifest?.states || "";
+    } catch {
+      return "";
+    }
+  }
+
   function ringBounds(ring) {
     const points = (ring || []).filter((point) => (
       Array.isArray(point)
@@ -726,36 +769,54 @@
   }
 
   async function loadGeometry(office) {
-    const url = geometryPathForOffice(office);
-    if (geometryCache.has(url)) return geometryCache.get(url);
-    const promise = fetch(url, { cache: "force-cache" }).then((response) => {
-      if (!response.ok) throw new Error(`Map geometry failed to load: ${response.status}`);
-      return response.json();
-    });
-    geometryCache.set(url, promise);
-    return promise;
+    if (office === "house") {
+      return asFeatureCollection(await fetchJsonGeometry(geometryPathForOffice(office)));
+    }
+    return loadStatesGeometry();
   }
 
   async function loadStatesGeometry() {
-    const url = "/data/result-us-states.geojson";
-    if (geometryCache.has(url)) return geometryCache.get(url);
-    const promise = fetch(url, { cache: "force-cache" }).then((response) => {
-      if (!response.ok) throw new Error(`State map geometry failed to load: ${response.status}`);
-      return response.json();
-    });
-    geometryCache.set(url, promise);
-    return promise;
+    const cacheKey = "states-geometry";
+    if (geometryCache.has(cacheKey)) return geometryCache.get(cacheKey);
+    const promise = (async () => {
+      const errors = [];
+      const preferred = await loadMapAssetStatesUrl();
+      const urls = [
+        preferred && `/${String(preferred).replace(/^\//, "")}`,
+        "/data/result-us-states.json",
+        "/data/result-us-states.geojson"
+      ].filter(Boolean);
+      for (const url of urls) {
+        try {
+          const geo = asFeatureCollection(await fetchJsonGeometry(url));
+          if (geo.features?.length) return geo;
+        } catch (err) {
+          errors.push(`${url}: ${err.message || err}`);
+        }
+      }
+      throw new Error(`State map geometry failed to load. ${errors.join(" | ")}`);
+    })();
+    geometryCache.set(cacheKey, promise.catch((err) => {
+      geometryCache.delete(cacheKey);
+      throw err;
+    }));
+    return geometryCache.get(cacheKey);
   }
 
   async function loadPresidentSplitGeometry() {
-    const url = "/data/maps/president-split-districts.geojson?v=20261213-split1";
-    if (geometryCache.has(url)) return geometryCache.get(url);
-    const promise = fetch(url, { cache: "force-cache" }).then((response) => {
-      if (!response.ok) throw new Error(`President split geometry failed: ${response.status}`);
-      return response.json();
-    });
-    geometryCache.set(url, promise);
-    return promise;
+    const urls = [
+      "/data/maps/president-split-districts.json?v=20261213-split2",
+      "/data/maps/president-split-districts.geojson?v=20261213-split2"
+    ];
+    for (const url of urls) {
+      try {
+        const geo = asFeatureCollection(await fetchJsonGeometry(url));
+        if (geo.features?.length) return geo;
+      } catch {
+        /* try next */
+      }
+    }
+    throw new Error("President split geometry failed");
   }
 
   function makeLegend() {
@@ -1190,7 +1251,20 @@
 
     const svg = window.d3.select(container).select("svg");
     const g = svg.append("g").attr("class", "prediction-shape-layer");
-    const projection = window.d3.geoAlbersUsa().fitExtent([[24, 24], [width - 24, height - 24]], fitGeo);
+    const fitFeatures = (fitGeo.features || []).filter((feature) => {
+      const abbr = stateAbbrFromFeature(feature);
+      return abbr && abbr !== "PR";
+    });
+    const fitCollection = fitFeatures.length ? { type: "FeatureCollection", features: fitFeatures } : fitGeo;
+    let projection = window.d3.geoAlbersUsa();
+    try {
+      projection = projection.fitExtent([[24, 24], [width - 24, height - 24]], fitCollection);
+    } catch {
+      projection = window.d3.geoAlbersUsa().fitExtent([[24, 24], [width - 24, height - 24]], {
+        type: "FeatureCollection",
+        features: fitFeatures.slice(0, 48)
+      });
+    }
     const path = window.d3.geoPath(projection);
     const tooltip = container.querySelector(".prediction-map-tooltip");
     let currentTransform = window.d3.zoomIdentity;
@@ -1583,11 +1657,21 @@
     if(options.stateLabels){
       const omitted=new Set(['CT','DE','DC','MD','MA','NJ','RI','VT','NH','HI']);
       const labelPoint=feature=>{
-        const polygons=feature.geometry.type==='MultiPolygon'?feature.geometry.coordinates:[feature.geometry.coordinates];
-        const area=rings=>Math.abs(rings[0].reduce((sum,p,i,ring)=>{const q=ring[(i+1)%ring.length];return sum+p[0]*q[1]-q[0]*p[1];},0));
-        const rings=[...polygons].sort((a,b)=>area(b)-area(a))[0];
-        let polygon={type:'Polygon',coordinates:rings};if(window.d3.geoArea(polygon)>Math.PI*2)polygon={...polygon,coordinates:rings.map(r=>[...r].reverse())};
-        return projection(window.d3.geoCentroid(polygon));
+        try {
+          if (!feature?.geometry?.coordinates) return null;
+          const polygons=feature.geometry.type==='MultiPolygon'?feature.geometry.coordinates:[feature.geometry.coordinates];
+          const area=rings=>{
+            const ring=rings?.[0];
+            if (!Array.isArray(ring) || ring.length < 3) return 0;
+            return Math.abs(ring.reduce((sum,p,i,loop)=>{const q=loop[(i+1)%loop.length];return sum+(p[0]||0)*(q[1]||0)-(q[0]||0)*(p[1]||0);},0));
+          };
+          const rings=[...polygons].sort((a,b)=>area(b)-area(a))[0];
+          if (!rings) return null;
+          let polygon={type:'Polygon',coordinates:rings};if(window.d3.geoArea(polygon)>Math.PI*2)polygon={...polygon,coordinates:rings.map(r=>[...r].reverse())};
+          return projection(window.d3.geoCentroid(polygon));
+        } catch {
+          return null;
+        }
       };
       // One label per state — skip ME/NE CD shards so NE/ME are not stamped 2–3 times.
       const labels=features.map(feature=>{

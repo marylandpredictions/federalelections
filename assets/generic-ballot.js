@@ -14,7 +14,7 @@
   let chartMode = 'split';
 
   // Margin colors scale with size: 0 stays the plain text color, and the color
-  // moves toward green (positive) or orange (negative) as the net grows.
+  // moves toward Democratic blue (positive) or Republican red (negative).
   const NET_SCALE = 30;
   function netColor(value) {
     const v = Number(value);
@@ -200,6 +200,21 @@
         y2: y(0),
       }));
     }
+    const midterm = Date.parse('2026-11-03T12:00:00Z');
+    if (Number.isFinite(midterm) && midterm >= minX && midterm <= maxX) {
+      const xx = x(midterm);
+      plot.append(el('line', {
+        class: 'election-line',
+        x1: xx, x2: xx,
+        y1: margin.top,
+        y2: margin.top + innerH,
+      }));
+      svg.append(el('text', {
+        class: 'election-line-label',
+        x: xx + 6,
+        y: margin.top + 14,
+      }, 'Nov. 3'));
+    }
 
     const labelIndexes = [0, Math.floor((series.length - 1) / 2), series.length - 1];
     for (const i of new Set(labelIndexes)) {
@@ -365,7 +380,7 @@
   async function boot() {
     bindToggle();
     try {
-      const response = await fetch('/data/polling/generic-ballot.json?v=20261213-gb1', {
+      const response = await fetch('/data/polling/generic-ballot.json?v=20261213-gb3', {
         signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) throw Error(`HTTP ${response.status}`);
