@@ -346,7 +346,8 @@
       const tab = this.focusedPanelTab;
       if (["trends", "probability", "demographics"].includes(tab)) this.raceAnalysisTab = tab;
       let next = this.raceAnalysisTab || "trends";
-      if (next === "probability" && (this.lockedCounty || this.isLabPage || race.electionDate !== "2026-11-03")) next = "trends";
+      if (next === "probability" && (this.lockedCounty || this.isLabPage ||
+          (race.electionDate !== "2026-11-03" && !String(race.id || "").endsWith("-runoff")))) next = "trends";
       this.focusedPanelTab = next;
       old.focused.call(this, race);
       this.focusedPanelTab = next;

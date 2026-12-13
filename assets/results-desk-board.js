@@ -919,7 +919,8 @@ window.FEAEnhanceBoard = function (Page) {
             ? "Counting"
             : "Awaiting results";
     }
-    const showProbability = !this.isLabPage && !this.isAtlasPage && !this.lockedCounty && race.electionDate === '2026-11-03';
+    const showProbability = !this.isLabPage && !this.isAtlasPage && !this.lockedCounty &&
+      (race.electionDate === '2026-11-03' || String(race.id || '').endsWith('-runoff'));
     const tabs = this.isAtlasPage
       ? ["results", ...(counties.length ? ["counties"] : []), "trends", "demographics"]
       : [

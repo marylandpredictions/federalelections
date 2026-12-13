@@ -2,7 +2,7 @@ import {mkdir, readFile, rename, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads';
-import {normalizeProbabilitySnapshot, probabilityRule} from './probability-inputs.mjs';
+import {normalizeProbabilitySnapshot, probabilityElectionDate, probabilityRule} from './probability-inputs.mjs';
 import {maxReportingUnits, modelVersion, simulateWinProbability} from './win-probability.mjs';
 import {partialLiveModelVersion,simulatePartialProbability} from './probability-partial-adapter.mjs';
 import {simulateAggregateProbability} from './probability-aggregate-adapter.mjs';
@@ -12,7 +12,7 @@ import {simulateMajorityLockProbability} from './probability-majority-lock-adapt
 import {validatePartialProbabilityRelease} from './probability-partial-release.mjs';
 
 const maxPoints = 240;
-const maxRaces = 506;
+const maxRaces = 508;
 const maxAgeMs = 5 * 60 * 1000;
 const digest = /^[a-f0-9]{64}$/;
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -185,7 +185,7 @@ export class LiveProbability {
   view(id) {
     const race = this.races.get(id);
     if (!race) {
-      const rule=probabilityRule(id,'2026-11-03');
+      const rule=probabilityRule(id,probabilityElectionDate(id));
       const reasons={
         'ranked-choice':'A forecast for this race needs a validated model of ranked-choice transfers.',
         'majority-runoff':'A forecast for this race needs a validated model of the majority threshold and possible runoff.',

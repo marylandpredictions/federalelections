@@ -3,18 +3,20 @@
 import {createHash} from 'node:crypto';
 import {partialLiveModelVersion,partialCalibrationWithPrior} from './probability-partial-adapter.mjs';
 import {simulatePartialCounts,partialModelVersion} from './probability-partial-model.mjs';
-import {probabilityRule} from './probability-inputs.mjs';
+import {isApproved2026Runoff,probabilityRule} from './probability-inputs.mjs';
 
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const dated=value=>typeof value==='string'&&/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value)&&Number.isFinite(Date.parse(value));
 const check=(condition,message)=>{if(!condition)throw Error('Race-total model: '+message);};
+const generalRaceId=office=>new RegExp('^'+office+'-[A-Z]{2}'+(office==='house'?'-(?:AL|[1-9]\\d?)':'')+'$');
 
 export function simulateAggregateProbability(prior,snapshot,settings={},previousInputHash){
  check(prior?.inputMode==='race-total'&&prior.method==='calibrated-partial-count'&&prior.modelVersion===partialLiveModelVersion,
   'unknown input mode or model');
+ const runoff=isApproved2026Runoff(prior.raceId);
  check(['house','senate','governor'].includes(prior.office)&&
-  new RegExp('^'+prior.office+'-[A-Z]{2}'+(prior.office==='house'?'-(?:AL|[1-9]\\d?)':'')+'$').test(prior.raceId)&&
-  prior.electionDate==='2026-11-03'&&prior.rule==='plurality'&&probabilityRule(prior.raceId,prior.electionDate)==='plurality',
+  (runoff?prior.office==='house'&&prior.electionDate==='2026-12-12':generalRaceId(prior.office).test(prior.raceId)&&prior.electionDate==='2026-11-03')&&
+  prior.rule==='plurality'&&probabilityRule(prior.raceId,prior.electionDate)==='plurality',
   'unsupported office or election rule');
  check(Array.isArray(prior.candidateIds)&&prior.candidateIds.length===2&&new Set(prior.candidateIds).size===2&&
   prior.candidateIds.every(id=>typeof id==='string'&&/^[\w-]{1,100}$/.test(id)),'exactly two stable candidate identities required');
@@ -38,8 +40,13 @@ export function simulateAggregateProbability(prior,snapshot,settings={},previous
   'malformed or unreconciled candidate counts');
  const total=unit.votes[d]+unit.votes[r],reported=snapshot.expectedVotePercent;
  check(Number.isSafeInteger(total),'unsafe candidate total');
- if(total<=0||!Number.isFinite(reported)||reported<60||reported>100||unit.expectedVotePercent!==reported)
-  return {status:'unavailable',reason:'The conservative race-total model requires positive NBC counts and at least 60% source-estimated reporting.'};
+ // Approved Dec. 12 LA House runoffs reuse the race-total kernel with the
+ // majority-lock 20% floor so early runoff returns are not blanked until 60%.
+ const minimumReported=runoff?20:60;
+ if(total<=0||!Number.isFinite(reported)||reported<minimumReported||reported>100||unit.expectedVotePercent!==reported)
+  return {status:'unavailable',reason:runoff
+    ?'The runoff race-total model requires positive NBC counts and at least 20% source-estimated reporting.'
+    :'The conservative race-total model requires positive NBC counts and at least 60% source-estimated reporting.'};
  check((settings.simulations??20000)===20000,'20,000 simulations required');
  check(settings.implementationHash===undefined||/^[a-f0-9]{64}$/.test(settings.implementationHash),'invalid implementation identity');
  check(prior.calibration?.priorMode!=='count-only'&&prior.calibration?.marginBasis!=='all-votes',

@@ -30,8 +30,19 @@ const voteFields=['demVotes','repVotes','totalVotes'];
 const reconciles=(rows,reference,tolerance=0)=>Boolean(reference) &&
   voteFields.every(field=>Math.abs(rows.reduce((sum,row)=>sum+row[field],0)-reference[field])<=tolerance);
 
+// Confirmed 2026-12-12 general runoffs with live NBC pages and FEA race IDs.
+export const APPROVED_2026_RUNOFFS = new Set(['house-LA-5-runoff', 'house-LA-6-runoff']);
+export function isApproved2026Runoff(raceId) {
+  return APPROVED_2026_RUNOFFS.has(String(raceId || ''));
+}
+export function probabilityElectionDate(raceId) {
+  return isApproved2026Runoff(raceId) ? '2026-12-12' : '2026-11-03';
+}
+
 // Known exceptions to the regular model's 2026 plurality assumption.
 export function probabilityRule(raceId,electionDate) {
+  if (isApproved2026Runoff(raceId))
+    return electionDate === '2026-12-12' ? 'plurality' : null;
   if (electionDate!=='2026-11-03') return null;
   if (/^(?:house|senate|governor)-AK(?:-|$)/.test(raceId) ||
       /^(?:house|senate)-ME(?:-|$)/.test(raceId)) return 'ranked-choice';
@@ -336,8 +347,9 @@ export function normalizeProbabilitySnapshot(detail,roster,{at,source,completion
     const rule=probabilityRule(detail.id,election);
     const special=aggregateRace==='majority-lock'&&['majority-runoff','ranked-choice','legislative-contingency'].includes(rule);
     const unopposed=aggregateRace==='unopposed'&&rule==='plurality'&&roster.length===1;
+    const runoff=isApproved2026Runoff(detail.id);
     requireInput(detail.provider==='NBC'&&source==='NBC News'&&detail.reportingUnitScheme===undefined&&
-      election==='2026-11-03'&&Array.isArray(reportingUnitIds)&&reportingUnitIds.length===1&&reportingUnitIds[0]===id&&
+      election===(runoff?'2026-12-12':'2026-11-03')&&Array.isArray(reportingUnitIds)&&reportingUnitIds.length===1&&reportingUnitIds[0]===id&&
       (aggregateRace===true&&twoParty&&rule==='plurality'||aggregateRace==='multi'&&multi&&rule==='plurality'||special||unopposed),
     'Race-total input scheme does not match a complete NBC ballot for this model');
     // Anonymous NBC write-in totals stay outside the named modeled field.

@@ -4,7 +4,7 @@ import {partialLiveModelVersion} from './probability-partial-adapter.mjs';
 import {multiAggregateModelVersion} from './probability-multi-aggregate-adapter.mjs';
 import {unopposedModelVersion} from './probability-unopposed-adapter.mjs';
 import {majorityLockModelVersion} from './probability-majority-lock-adapter.mjs';
-import {probabilityRule} from './probability-inputs.mjs';
+import {isApproved2026Runoff,probabilityRule} from './probability-inputs.mjs';
 import {genericName} from './candidate-roster.mjs';
 
 const hash=value=>createHash('sha256').update(value).digest('hex');
@@ -133,7 +133,7 @@ export function validatePartialProbabilityRelease(release,evidence=partialReleas
   [exact,exactClose].every(group=>group.paired?.some(row=>row.method==='candidate-and-uncertainty'&&
     row.comparison==='frozen-source'&&row.interval95?.[1]<0)),
  'exact production-input validation does not establish held-out skill');
- check(entries.length>0&&entries.length<=506,'missing or excessive races');
+ check(entries.length>0&&entries.length<=508,'missing or excessive races');
  const hasAggregate=entries.some(([,c])=>c.prior?.inputMode==='race-total');
  const hasMulti=entries.some(([,c])=>c.prior?.inputMode==='race-total-multi');
  const hasMajorityLock=entries.some(([,c])=>c.prior?.inputMode==='majority-lock');
@@ -226,10 +226,12 @@ export function validatePartialProbabilityRelease(release,evidence=partialReleas
    'invalid multi race-total share center');
    continue;
   }
-  check((aggregate?/^(?:house-[A-Z]{2}-(?:AL|[1-9]\d?)|governor-[A-Z]{2})$/:/^house-[A-Z]{2}-(?:AL|[1-9]\d?)$/).test(id)&&
+  const runoff=aggregate&&isApproved2026Runoff(id);
+  check((runoff?true:(aggregate?/^(?:house-[A-Z]{2}-(?:AL|[1-9]\d?)|governor-[A-Z]{2})$/:/^house-[A-Z]{2}-(?:AL|[1-9]\d?)$/).test(id))&&
    prior?.raceId===id&&prior.modelVersion===partialLiveModelVersion&&
    prior.method===policy.method&&(aggregate?['house','governor'].includes(prior.office):prior.office==='house')&&
-   (prior.inputMode===undefined||aggregate)&&id.startsWith(prior.office+'-')&&prior.electionDate==='2026-11-03'&&
+   (prior.inputMode===undefined||aggregate)&&id.startsWith(prior.office+'-')&&
+   prior.electionDate===(runoff?'2026-12-12':'2026-11-03')&&
    prior.rule==='plurality'&&probabilityRule(id,prior.electionDate)==='plurality','race is outside the validated office or voting rule');
   check(Array.isArray(roster)&&roster.length===2&&Array.isArray(prior.candidateIds)&&prior.candidateIds.length===2&&
    new Set(prior.candidateIds).size===2&&prior.candidateIds.every(candidate=>typeof candidate==='string'&&/^[\w-]{1,100}$/.test(candidate))&&
