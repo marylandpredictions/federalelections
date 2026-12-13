@@ -380,7 +380,7 @@
   async function boot() {
     bindToggle();
     try {
-      const response = await fetch('/data/polling/generic-ballot.json?v=20261213-gb3', {
+      const response = await fetch('/data/polling/generic-ballot.json?v=20261213-gb4', {
         signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) throw Error(`HTTP ${response.status}`);

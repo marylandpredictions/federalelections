@@ -1,12 +1,19 @@
-.approval-page {
+.approval-page,
+body.polling-538.generic-ballot,
+body.polling-538.generic-ballot .approval-page {
   --approve: #1c6dd0;
   --disapprove: #c01f35;
+}
+
+.approval-page {
   max-width: 1180px;
   margin: 0 auto;
   padding: 48px clamp(16px, 4vw, 52px) 72px;
 }
 
-[data-theme="dark"] .approval-page {
+[data-theme="dark"] .approval-page,
+[data-theme="dark"] body.polling-538.generic-ballot,
+[data-theme="dark"] body.polling-538.generic-ballot .approval-page {
   --approve: #4f8eef;
   --disapprove: #ef6b7a;
 }
@@ -217,6 +224,11 @@
 .approval-chart .series-approve { stroke: var(--approve); }
 .approval-chart .series-disapprove { stroke: var(--disapprove); }
 .approval-chart .series-net { stroke: #d7def7; }
+
+.approval-chart .poll-dot-approve { fill: var(--approve); }
+.approval-chart .poll-dot-disapprove { fill: var(--disapprove); }
+.approval-chart .end-approve { fill: var(--approve); }
+.approval-chart .end-disapprove { fill: var(--disapprove); }
 
 .approval-chart .zero-line,
 .approval-chart .election-line {

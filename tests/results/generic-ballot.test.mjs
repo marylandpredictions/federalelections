@@ -108,6 +108,8 @@ test('page has margin toggle and published data exists', () => {
   assert.match(html, /generic congressional ballot/i);
   assert.match(html, /Pollfinity/);
   assert.match(html, /href="\/polling\/generic-ballot"/);
+  assert.match(html, /class="polling-538 generic-ballot"/);
+  assert.match(html, /polling-538\.css[\s\S]*generic-ballot\.css/);
   const js = readFileSync('assets/generic-ballot.js', 'utf8');
   assert.match(js, /generic-ballot\.json/);
   assert.match(js, /2026-11-03/);
