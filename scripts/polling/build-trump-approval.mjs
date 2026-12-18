@@ -1,13 +1,15 @@
 // Build FEA Trump approval aggregate from multiple public poll feeds.
 // Soft pollster-nested decay; cross-source duplicates are removed first.
-import {mkdirSync, writeFileSync} from 'fs';
-import {dirname} from 'path';
 import {pathToFileURL} from 'url';
 import {
+  canonicalPollster,
   collectApprovalPolls,
   dedupeApprovalPolls,
   fromVoteHub,
+  isValidIsoDate,
+  isValidPercentage,
 } from './approval-sources.mjs';
+import { publishPollingDataset } from './publication-gate.mjs';
 import {
   POPULATION_WEIGHT,
   POPULATION_RANK,
@@ -38,6 +40,9 @@ export const TRUMP_APPROVAL_METHOD =
 export function normalizeApprovalPoll(raw) {
   // Already-normalized multi-source row.
   if (raw && typeof raw.endDate === 'string' && Number.isFinite(raw.approve) && Number.isFinite(raw.disapprove)) {
+    if (!isValidIsoDate(raw.endDate)) return null;
+    if (raw.startDate && (!isValidIsoDate(String(raw.startDate).slice(0, 10)) || String(raw.startDate).slice(0, 10) > raw.endDate)) return null;
+    if (!isValidPercentage(raw.approve) || !isValidPercentage(raw.disapprove)) return null;
     const population = String(raw.population || '').toLowerCase();
     if (!(population in POPULATION_WEIGHT)) return null;
     return {
@@ -53,6 +58,7 @@ export function normalizeApprovalPoll(raw) {
       net: raw.net ?? (raw.approve - raw.disapprove),
       url: raw.url || null,
       sources: raw.sources || [],
+      sourceIds: raw.sourceIds || (raw.id ? [raw.id] : []),
     };
   }
   return fromVoteHub(raw);
@@ -63,13 +69,13 @@ export function normalizeApprovalPoll(raw) {
 function pollDotWeight(poll) {
   return sampleSizeWeight(poll.sampleSize) *
     (POPULATION_WEIGHT[poll.population] || 1) *
-    pollsterQuality(normalize(poll.pollster));
+    pollsterQuality(canonicalPollster(poll.pollster));
 }
 
 export function collapseSamePollsterDay(rows) {
   const byKey = new Map();
   for (const row of rows) {
-    const key = `${normalize(row.pollster)}|${row.endDate}`;
+    const key = `${canonicalPollster(row.pollster)}|${row.endDate}`;
     const old = byKey.get(key);
     if (!old ||
         (POPULATION_RANK[row.population] || 0) > (POPULATION_RANK[old.population] || 0) ||
@@ -85,7 +91,7 @@ export function weightApprovalPolls(rows, {
   maxAgeDays,
   halfLife,
 } = {}) {
-  const keyFn = (p) => normalize(p.pollster);
+  const keyFn = (p) => canonicalPollster(p.pollster);
   const life = halfLife ?? chooseHalfLife(rows, asOf, keyFn);
   const windowDays = maxAgeDays ?? chooseMaxAgeDays(rows, asOf, keyFn);
   const eligible = rows.filter(p => {
@@ -96,7 +102,7 @@ export function weightApprovalPolls(rows, {
 
   const byPollster = new Map();
   for (const poll of eligible) {
-    const key = normalize(poll.pollster);
+    const key = canonicalPollster(poll.pollster);
     if (!byPollster.has(key)) byPollster.set(key, []);
     byPollster.get(key).push(poll);
   }
@@ -276,8 +282,20 @@ async function main() {
   const ingest = await collectApprovalPolls();
   const result = buildTrumpApproval(ingest.polls, {ingest});
   const out = 'data/polling/trump-approval.json';
-  mkdirSync(dirname(out), {recursive: true});
-  writeFileSync(out, JSON.stringify(result, null, 2) + '\n');
+  const publication = publishPollingDataset('approval', result, out);
+  for (const report of ingest.reports) {
+    console.log(`  ${report.source}: fetched ${report.fetched}, usable ${report.usable}${report.fallback ? ' (last-known-good fallback)' : ''}`);
+  }
+  for (const error of ingest.errors) console.warn(`  ${error.source} failed: ${error.error}${error.fallback ? ' (using last-known-good fallback)' : ''}`);
+  if (!publication.ok) {
+    console.error(`Trump approval publication blocked: ${publication.errors.join('; ')}`);
+    if (publication.previousPreserved) {
+      console.error('Existing published data was preserved (last-known-good).');
+      console.log('::warning title=Trump approval publication blocked::' + publication.errors.join('; '));
+      return;
+    }
+    throw Error(`Unable to publish valid Trump approval data: ${publication.errors.join('; ')}`);
+  }
   console.log(
     `Trump approval: ${result.current.approve}% / ${result.current.disapprove}% ` +
     `(net ${result.current.net >= 0 ? '+' : ''}${result.current.net}) · ` +
@@ -286,10 +304,6 @@ async function main() {
     `${result.series.length} series points · sources ${ingest.sources.join('+')} · ` +
     `deduped ${ingest.collapsed}`,
   );
-  for (const report of ingest.reports) {
-    console.log(`  ${report.source}: fetched ${report.fetched}, usable ${report.usable}`);
-  }
-  for (const error of ingest.errors) console.warn(`  ${error.source} failed: ${error.error}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

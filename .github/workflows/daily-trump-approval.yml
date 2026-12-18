@@ -1,17 +1,16 @@
 name: Daily Trump approval
 
 on:
-  schedule:
-    # Kept as an alias schedule window; prefer daily-polling-averages for both tracks.
-    - cron: "45 11 * * *"
+  # Manual fallback only. Scheduled polling publication is owned by
+  # daily-polling-averages so the two workflows cannot cancel or race each other.
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: daily-polling-averages-${{ github.ref }}
-  cancel-in-progress: true
+  group: daily-trump-approval-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -34,14 +33,20 @@ jobs:
       - name: Build polling averages
         run: npm run build:polling-averages
 
+      - name: Rebuild living DPI from climate
+        run: npm run build:dpi
+
+      - name: Run polling regression tests
+        run: node --test tests/results/trump-approval.test.mjs tests/results/generic-ballot.test.mjs tests/results/polling-freshness.test.mjs tests/results/polling-reliability.test.mjs
+
       - name: Commit polling average data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/polling/trump-approval.json data/polling/2028-primary.json
+          git add data/polling/trump-approval.json data/polling/2028-primary.json data/polling/generic-ballot.json data/dpi
           if git diff --cached --quiet; then
-            echo "No polling average changes to commit."
+            echo "No polling average or DPI changes to commit."
             exit 0
           fi
-          git commit -m "Update polling averages"
+          git commit -m "Update polling averages and living DPI"
           git push origin "HEAD:$GITHUB_REF_NAME"

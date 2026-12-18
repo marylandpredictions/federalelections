@@ -1,5 +1,12 @@
 // Multi-source generic congressional ballot ingest + cross-source dedupe.
-import { canonicalPollster, answerPct } from "./approval-sources.mjs";
+import { resolve } from "node:path";
+import {
+  canonicalPollster,
+  answerPct,
+  isValidPercentage,
+  normalizeDateRange,
+} from "./approval-sources.mjs";
+import { loadPublishedSourceReport } from "./source-fallback.mjs";
 
 const normalize = (s) => String(s || "")
   .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
@@ -49,16 +56,17 @@ async function fetchJson(url, { timeoutMs = 30000, maxBytes = 8_000_000 } = {}) 
 
 export function fromVoteHubGeneric(raw) {
   if (!raw || raw.poll_type !== "generic-ballot" || raw.internal) return null;
-  const endDate = String(raw.end_date || "").slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return null;
+  const range = normalizeDateRange(raw.start_date, raw.end_date);
+  if (!range) return null;
   const parties = demRepFromAnswers(raw.answers);
   if (!parties) return null;
   const population = populationCode(raw.population, "a");
+  const id = `votehub:${raw.id || `${normalize(raw.pollster)}-${range.endDate}`}`;
   return {
-    id: `votehub:${raw.id || `${normalize(raw.pollster)}-${endDate}`}`,
+    id,
     pollster: String(raw.pollster || "Unknown"),
-    endDate,
-    startDate: String(raw.start_date || endDate).slice(0, 10),
+    endDate: range.endDate,
+    startDate: range.startDate,
     population,
     sampleSize: sampleSize(raw.sample_size),
     partisan: Boolean(raw.partisan),
@@ -67,24 +75,27 @@ export function fromVoteHubGeneric(raw) {
     margin: parties.dem - parties.rep,
     url: raw.url || null,
     sources: ["votehub"],
-    sourceIds: [`votehub:${raw.id || `${normalize(raw.pollster)}-${endDate}`}`],
+    sourceIds: [id],
   };
 }
 
 export function fromPollfinityGeneric(raw) {
   if (!raw) return null;
-  const endDate = String(raw.end_date || raw.endDate || "").slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return null;
+  const range = normalizeDateRange(
+    raw.start_date || raw.startDate,
+    raw.end_date || raw.endDate,
+  );
+  if (!range) return null;
   const dem = Number(raw.dem ?? raw.democrat ?? raw.Dem);
   const rep = Number(raw.rep ?? raw.republican ?? raw.Rep);
-  if (!Number.isFinite(dem) || !Number.isFinite(rep)) return null;
+  if (!isValidPercentage(dem) || !isValidPercentage(rep)) return null;
   const pollster = String(raw.pollster || raw.firm || "Unknown");
   return {
-    id: `pollfinity:${normalize(pollster)}-${endDate}-${Math.round(dem)}-${Math.round(rep)}`,
+    id: `pollfinity:${normalize(pollster)}-${range.endDate}-${Math.round(dem)}-${Math.round(rep)}`,
     pollster,
-    endDate,
-    startDate: String(raw.start_date || raw.startDate || endDate).slice(0, 10),
-    population: populationCode(raw.population, "lv"),
+    endDate: range.endDate,
+    startDate: range.startDate,
+    population: populationCode(raw.population, "a"),
     sampleSize: sampleSize(raw.sample_size || raw.sampleSize),
     partisan: Boolean(raw.partisan),
     dem,
@@ -92,7 +103,34 @@ export function fromPollfinityGeneric(raw) {
     margin: dem - rep,
     url: raw.url || null,
     sources: ["pollfinity"],
-    sourceIds: [`pollfinity:${normalize(pollster)}-${endDate}`],
+    sourceIds: [`pollfinity:${normalize(pollster)}-${range.endDate}`],
+  };
+}
+
+function reusablePublishedGenericPoll(raw, source) {
+  if (!raw) return null;
+  const range = normalizeDateRange(raw.startDate, raw.endDate);
+  if (!range) return null;
+  const dem = Number(raw.dem);
+  const rep = Number(raw.rep);
+  if (!isValidPercentage(dem) || !isValidPercentage(rep)) return null;
+  const pollster = String(raw.pollster || "Unknown");
+  const population = populationCode(raw.population, "a");
+  const id = String(raw.id || `${source}:${normalize(pollster)}-${range.endDate}-${Math.round(dem)}-${Math.round(rep)}`);
+  return {
+    id,
+    pollster,
+    endDate: range.endDate,
+    startDate: range.startDate,
+    population,
+    sampleSize: sampleSize(raw.sampleSize),
+    partisan: Boolean(raw.partisan),
+    dem,
+    rep,
+    margin: dem - rep,
+    url: raw.url || null,
+    sources: Array.isArray(raw.sources) && raw.sources.length ? [...raw.sources] : [source],
+    sourceIds: Array.isArray(raw.sourceIds) && raw.sourceIds.length ? [...raw.sourceIds] : [id],
   };
 }
 
@@ -153,18 +191,19 @@ export async function fetchPollfinityGenericBallotPolls() {
   const data = await fetchJson("https://pollfinity.com/averages.json", { timeoutMs: 20000, maxBytes: 2_000_000 });
   const used = data?.tracks?.generic_ballot?.polls_used;
   if (!Array.isArray(used)) throw new Error("Unexpected Pollfinity schema");
+  const polls = used.map(fromPollfinityGeneric).filter(Boolean);
   return {
     source: "pollfinity",
     sourceUrl: "https://pollfinity.com/averages.json",
     fetched: used.length,
-    usable: used.map(fromPollfinityGeneric).filter(Boolean).length,
-    polls: used.map(fromPollfinityGeneric).filter(Boolean),
+    usable: polls.length,
+    polls,
     current: data.tracks.generic_ballot.current || null,
     lastUpdated: data.tracks.generic_ballot.last_updated || null,
   };
 }
 
-export async function collectGenericBallotPolls() {
+export async function collectGenericBallotPolls({ publishedPath = resolve(import.meta.dirname, "../../data/polling/generic-ballot.json") } = {}) {
   const reports = [];
   const errors = [];
   const all = [];
@@ -174,10 +213,32 @@ export async function collectGenericBallotPolls() {
   ]) {
     try {
       const report = await fn();
-      reports.push(report);
+      reports.push({ ...report, polls: report.polls.map((poll) => ({ ...poll })) });
       all.push(...report.polls);
     } catch (err) {
-      errors.push({ source: name, error: String(err.message || err) });
+      const message = String(err.message || err);
+      const fallback = loadPublishedSourceReport(publishedPath, name);
+      const fallbackPolls = fallback
+        ? (fallback.polls || []).map((row) => reusablePublishedGenericPoll(row, name)).filter(Boolean)
+        : [];
+      if (fallbackPolls.length) {
+        errors.push({ source: name, error: message, fallback: true });
+        reports.push({
+          source: name,
+          sourceUrl: fallback.sourceUrl || null,
+          license: fallback.license || null,
+          fetched: fallback.fetched ?? fallback.polls.length,
+          usable: fallbackPolls.length,
+          polls: fallbackPolls,
+          current: fallback.current || null,
+          lastUpdated: fallback.lastUpdated || null,
+          fallback: true,
+          error: message,
+        });
+        all.push(...fallbackPolls);
+      } else {
+        errors.push({ source: name, error: message });
+      }
     }
   }
   if (!all.length) throw new Error(`No generic-ballot polls collected (${errors.map((e) => e.error).join("; ")})`);

@@ -365,7 +365,8 @@
   async function boot() {
     bindToggle();
     try {
-      const response = await fetch('/data/polling/trump-approval.json?v=20261213-fresh1', {
+      const response = await fetch(`/data/polling/trump-approval.json?t=${Date.now()}`, {
+        cache: 'no-store',
         signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) throw Error(`HTTP ${response.status}`);

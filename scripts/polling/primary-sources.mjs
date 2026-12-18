@@ -1,4 +1,6 @@
 // 2028 presidential primary poll ingest (VoteHub + Pollfinity when available).
+import { normalizeDateRange } from './approval-sources.mjs';
+
 const normalize = s => String(s || '')
   .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -131,8 +133,8 @@ export function fromVoteHubPrimary(raw) {
   if (raw.poll_type !== 'presidential-primary') return null;
   const party = partyFromSubject(raw.subject);
   if (!party) return null;
-  const endDate = String(raw.end_date || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return null;
+  const range = normalizeDateRange(raw.start_date, raw.end_date);
+  if (!range) return null;
   const answers = [];
   for (const row of raw.answers || []) {
     const id = canonicalCandidate(row.choice);
@@ -147,11 +149,12 @@ export function fromVoteHubPrimary(raw) {
   if (answers.length < 2) return null;
   const population = populationCode(raw.population, null);
   if (!population) return null;
+  const id = `votehub:${raw.id || `${normalize(raw.pollster)}-${range.endDate}-${party}`}`;
   return {
-    id: `votehub:${raw.id}`,
+    id,
     pollster: String(raw.pollster || 'Unknown'),
-    endDate,
-    startDate: String(raw.start_date || endDate).slice(0, 10),
+    endDate: range.endDate,
+    startDate: range.startDate,
     population,
     sampleSize: sampleSize(raw.sample_size),
     partisan: Boolean(raw.partisan),
@@ -160,7 +163,7 @@ export function fromVoteHubPrimary(raw) {
     url: raw.url || null,
     answers,
     sources: ['votehub'],
-    sourceIds: [`votehub:${raw.id}`],
+    sourceIds: [id],
   };
 }
 
@@ -168,8 +171,11 @@ export function fromPollfinityPrimary(raw, partyHint = null) {
   if (!raw) return null;
   const party = partyHint || partyFromSubject(raw.subject || raw.party || raw.track);
   if (!party) return null;
-  const endDate = String(raw.end_date || raw.endDate || raw.date || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return null;
+  const range = normalizeDateRange(
+    raw.start_date || raw.startDate,
+    raw.end_date || raw.endDate || raw.date,
+  );
+  if (!range) return null;
   const answersRaw = raw.answers || raw.candidates || raw.results || [];
   const answers = [];
   for (const row of answersRaw) {
@@ -180,12 +186,13 @@ export function fromPollfinityPrimary(raw, partyHint = null) {
     answers.push({id, name: displayCandidate(choice) || choice, pct});
   }
   if (answers.length < 2) return null;
+  const pollfinityId = raw.id || `${canonicalPollster(raw.pollster)}-${range.endDate}-${party}`;
   return {
-    id: `pollfinity:${raw.id || `${canonicalPollster(raw.pollster)}-${endDate}-${party}`}`,
+    id: `pollfinity:${pollfinityId}`,
     pollster: String(raw.pollster || 'Unknown'),
-    endDate,
-    startDate: String(raw.start_date || raw.startDate || endDate).slice(0, 10),
-    population: populationCode(raw.population, 'lv'),
+    endDate: range.endDate,
+    startDate: range.startDate,
+    population: populationCode(raw.population, 'a'),
     sampleSize: sampleSize(raw.sample_size || raw.sampleSize),
     partisan: Boolean(raw.partisan),
     party,
@@ -193,7 +200,7 @@ export function fromPollfinityPrimary(raw, partyHint = null) {
     url: raw.url || null,
     answers,
     sources: ['pollfinity'],
-    sourceIds: [`pollfinity:${raw.id || endDate}`],
+    sourceIds: [`pollfinity:${pollfinityId}`],
   };
 }
 

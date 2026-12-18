@@ -1,6 +1,4 @@
 // Build FEA 2028 presidential primary averages (Democratic / Republican).
-import {mkdirSync, writeFileSync} from 'fs';
-import {dirname} from 'path';
 import {pathToFileURL} from 'url';
 import {
   collectPrimaryPolls,
@@ -17,6 +15,7 @@ import {
   sampleSizeWeight,
   pollsterQuality,
 } from './weighting.mjs';
+import { publishPollingDataset } from './publication-gate.mjs';
 
 const TOP_SERIES = 10;
 const MIN_CANDIDATE_POLLS = 4;
@@ -346,18 +345,26 @@ async function main() {
   const ingest = await collectPrimaryPolls();
   const result = build2028Primary(ingest.polls, {ingest});
   const out = 'data/polling/2028-primary.json';
-  mkdirSync(dirname(out), {recursive: true});
-  writeFileSync(out, JSON.stringify(result, null, 2) + '\n');
+  const publication = publishPollingDataset('primary', result, out);
+  for (const report of ingest.reports) {
+    console.log(`  ${report.source}: fetched ${report.fetched}, usable ${report.usable}`);
+  }
+  for (const error of ingest.errors) console.warn(`  ${error.source} failed: ${error.error}`);
+  if (!publication.ok) {
+    console.error(`2028 primary publication blocked: ${publication.errors.join('; ')}`);
+    if (publication.previousPreserved) {
+      console.error('Existing published data was preserved (last-known-good).');
+      console.log('::warning title=2028 primary publication blocked::' + publication.errors.join('; '));
+      return;
+    }
+    throw Error(`Unable to publish valid 2028 primary data: ${publication.errors.join('; ')}`);
+  }
   console.log(
     `2028 primary: parties ${result.availableParties.join('+')} · ` +
     `D polls ${result.parties.D?.coverage.usablePolls ?? 0} · ` +
     `R polls ${result.parties.R?.coverage.usablePolls ?? 0} · ` +
     `sources ${ingest.sources.join('+')} · deduped ${ingest.collapsed}`,
   );
-  for (const report of ingest.reports) {
-    console.log(`  ${report.source}: fetched ${report.fetched}, usable ${report.usable}`);
-  }
-  for (const error of ingest.errors) console.warn(`  ${error.source} failed: ${error.error}`);
   for (const party of result.availableParties) {
     const block = result.parties[party];
     const top = (block.current.field || block.current.candidates || []).slice(0, 5)

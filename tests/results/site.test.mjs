@@ -88,10 +88,12 @@ test("HTTP integration: admin auth, calls, detail and summary refresh, no foreca
   const root = await mkdtemp(join(tmpdir(), "fea-server-test-"));
   await mkdir(join(root, "scripts/results"), { recursive: true });
   await mkdir(join(root, "scripts/pef"), { recursive: true });
+  await mkdir(join(root, "scripts/lib"), { recursive: true });
   await mkdir(join(root, "assets"), { recursive: true });
   await mkdir(join(root, "data"));
   for (const file of [
     "server.mjs",
+    "scripts/lib/cache-policy.mjs",
     "scripts/generate-live-results.mjs",
     "assets/candidate-order.js",
     "scripts/results/control.mjs",

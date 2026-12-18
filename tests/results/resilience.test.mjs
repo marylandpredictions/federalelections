@@ -464,10 +464,13 @@ test("Real server process restart and fresh-checkout redeploy simulation recover
   for (const name of ["checkout-a", "checkout-b"]) {
     const checkout = join(root, name);
     await mkdir(join(checkout, "data"), { recursive: true });
-    await mkdir(join(checkout, "scripts"), { recursive: true });
+    await mkdir(join(checkout, "scripts/lib"), { recursive: true });
+    await mkdir(join(checkout, "scripts/pef"), { recursive: true });
     await mkdir(join(checkout, "assets"), { recursive: true });
     for (const file of [
       "server.mjs",
+      "scripts/lib/cache-policy.mjs",
+      "scripts/pef/read-public.mjs",
       "scripts/generate-live-results.mjs",
       "scripts/results",
       "assets/candidate-order.js",

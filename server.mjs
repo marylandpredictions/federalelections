@@ -10,6 +10,7 @@ import { createWriteStream } from "node:fs";
 import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { dirname, extname, join, resolve } from "node:path";
 import { createHash } from "node:crypto";
+import { staticCacheControl } from "./scripts/lib/cache-policy.mjs";
 import tls from "node:tls";
 import { createGzip, createBrotliCompress } from "node:zlib";
 import { pipeline } from "node:stream/promises";
@@ -1286,15 +1287,16 @@ async function serveStatic(request, response) {
       "Content-Type": contentType
     };
     
-    // Add cache headers for static assets
-    if ((isCacheable || fileExt === ".json" || precompressed) && (new URL(request.url, "http://localhost").searchParams.has("v") || /\.[a-f0-9]{12}\.json(?:\.gz)?$/.test(filePath))) {
-      headers["Cache-Control"] = "public, max-age=31536000, immutable"; // 1 year
-    } else if (fileExt === ".html") {
-      headers["Cache-Control"] = "public, max-age=60"; // 1 minute for HTML
-    } else if (fileExt === ".json") {
-      // For JSON files in /data, use a shorter cache to allow updates
-      headers["Cache-Control"] = "public, max-age=60, must-revalidate";
-    }
+    // Add cache headers for static assets. Versioned JSON data is revalidated
+    // briefly instead of being immortalized for a year by its query string.
+    const cacheControl = staticCacheControl({
+      fileExt,
+      isCacheable,
+      precompressed,
+      filePath,
+      searchParams: new URL(request.url, "http://localhost").searchParams,
+    });
+    if (cacheControl) headers["Cache-Control"] = cacheControl;
     
     headers["ETag"]='"'+createHash("sha256").update(body).digest("hex").slice(0,20)+'"';
     headers["Vary"]="Accept-Encoding";

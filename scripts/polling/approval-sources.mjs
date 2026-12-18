@@ -1,4 +1,7 @@
 // Multi-source Trump approval poll ingest + cross-source dedupe.
+import { resolve } from 'node:path';
+import { loadPublishedSourceReport } from './source-fallback.mjs';
+
 const normalize = s => String(s || '')
   .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -32,6 +35,30 @@ const POLLSTER_ALIASES = new Map(Object.entries({
 export function canonicalPollster(name) {
   const key = normalize(name);
   return POLLSTER_ALIASES.get(key) || key;
+}
+
+export function isValidIsoDate(value) {
+  const text = String(value || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const ms = Date.parse(`${text}T12:00:00Z`);
+  return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === text;
+}
+
+export function isFutureDate(value, today = new Date().toISOString().slice(0, 10)) {
+  return isValidIsoDate(value) && String(value).slice(0, 10) > today;
+}
+
+export function normalizeDateRange(startValue, endValue) {
+  const endDate = String(endValue || '').slice(0, 10);
+  if (!isValidIsoDate(endDate) || isFutureDate(endDate)) return null;
+  const rawStart = String(startValue || '').slice(0, 10);
+  if (!rawStart) return {startDate: endDate, endDate};
+  if (!isValidIsoDate(rawStart) || rawStart > endDate) return null;
+  return {startDate: rawStart, endDate};
+}
+
+export function isValidPercentage(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100;
 }
 
 export function answerPct(answers, want) {
@@ -115,15 +142,15 @@ export function fromVoteHub(raw) {
   const approve = answerPct(raw.answers, 'approve');
   const disapprove = answerPct(raw.answers, 'disapprove');
   if (approve == null || disapprove == null) return null;
-  const endDate = String(raw.end_date || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return null;
+  const range = normalizeDateRange(raw.start_date, raw.end_date);
+  if (!range) return null;
   const population = populationCode(raw.population, null);
   if (!population) return null;
   return {
-    id: `votehub:${raw.id || `${normalize(raw.pollster)}-${endDate}`}`,
+    id: `votehub:${raw.id || `${normalize(raw.pollster)}-${range.endDate}`}`,
     pollster: String(raw.pollster || 'Unknown'),
-    endDate,
-    startDate: String(raw.start_date || endDate).slice(0, 10),
+    endDate: range.endDate,
+    startDate: range.startDate,
     population,
     sampleSize: sampleSize(raw.sample_size),
     partisan: Boolean(raw.partisan),
@@ -132,7 +159,7 @@ export function fromVoteHub(raw) {
     net: approve - disapprove,
     url: raw.url || null,
     sources: ['votehub'],
-    sourceIds: [`votehub:${raw.id || `${normalize(raw.pollster)}-${endDate}`}`],
+    sourceIds: [`votehub:${raw.id || `${normalize(raw.pollster)}-${range.endDate}`}`],
   };
 }
 
@@ -140,16 +167,15 @@ export function fromPollfinity(raw) {
   if (!raw) return null;
   const approve = Number(raw.approve);
   const disapprove = Number(raw.disapprove);
-  if (!Number.isFinite(approve) || !Number.isFinite(disapprove)) return null;
-  if (approve < 0 || approve > 100 || disapprove < 0 || disapprove > 100) return null;
-  const endDate = String(raw.end_date || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return null;
+  if (!isValidPercentage(approve) || !isValidPercentage(disapprove)) return null;
+  const range = normalizeDateRange(raw.start_date || raw.startDate, raw.end_date || raw.endDate);
+  if (!range) return null;
   const pollster = String(raw.pollster || 'Unknown');
   return {
-    id: `pollfinity:${normalize(pollster)}-${endDate}-${Math.round(approve)}-${Math.round(disapprove)}`,
+    id: `pollfinity:${normalize(pollster)}-${range.endDate}-${Math.round(approve)}-${Math.round(disapprove)}`,
     pollster,
-    endDate,
-    startDate: endDate,
+    endDate: range.endDate,
+    startDate: range.startDate,
     population: populationCode(raw.population, 'a'),
     sampleSize: sampleSize(raw.sample_size),
     partisan: Boolean(raw.partisan),
@@ -158,7 +184,35 @@ export function fromPollfinity(raw) {
     net: approve - disapprove,
     url: raw.url || null,
     sources: ['pollfinity'],
-    sourceIds: [`pollfinity:${normalize(pollster)}-${endDate}`],
+    sourceIds: [`pollfinity:${normalize(pollster)}-${range.endDate}`],
+  };
+}
+
+function reusablePublishedApprovalPoll(raw, source) {
+  if (!raw) return null;
+  const range = normalizeDateRange(raw.startDate, raw.endDate);
+  if (!range) return null;
+  const approve = Number(raw.approve);
+  const disapprove = Number(raw.disapprove);
+  if (!isValidPercentage(approve) || !isValidPercentage(disapprove)) return null;
+  const population = populationCode(raw.population, null);
+  if (!population) return null;
+  const pollster = String(raw.pollster || 'Unknown');
+  const id = String(raw.id || `${source}:${normalize(pollster)}-${range.endDate}-${Math.round(approve)}-${Math.round(disapprove)}`);
+  return {
+    id,
+    pollster,
+    endDate: range.endDate,
+    startDate: range.startDate,
+    population,
+    sampleSize: sampleSize(raw.sampleSize),
+    partisan: Boolean(raw.partisan),
+    approve,
+    disapprove,
+    net: approve - disapprove,
+    url: raw.url || null,
+    sources: Array.isArray(raw.sources) && raw.sources.length ? [...raw.sources] : [source],
+    sourceIds: Array.isArray(raw.sourceIds) && raw.sourceIds.length ? [...raw.sourceIds] : [id],
   };
 }
 
@@ -179,23 +233,34 @@ export async function fetchVoteHubApprovalPolls() {
     'https://api.votehub.com/polls?poll_type=approval&subject=donald-trump',
   ];
   const byId = new Map();
+  const urlErrors = [];
   for (const url of urls) {
-    const data = await fetchJson(url);
-    const rows = Array.isArray(data) ? data : Array.isArray(data.polls) ? data.polls : null;
-    if (!rows) continue;
-    for (const row of rows) {
-      const poll = fromVoteHub(row);
-      if (!poll) continue;
-      byId.set(poll.id, poll);
+    try {
+      const data = await fetchJson(url);
+      const rows = Array.isArray(data) ? data : Array.isArray(data.polls) ? data.polls : null;
+      if (!rows) {
+        urlErrors.push(`${url}: unexpected VoteHub schema`);
+        continue;
+      }
+      for (const row of rows) {
+        const poll = fromVoteHub(row);
+        if (!poll) continue;
+        byId.set(poll.id, poll);
+      }
+    } catch (error) {
+      urlErrors.push(`${url}: ${error.message}`);
     }
   }
-  if (!byId.size) throw Error('Unexpected VoteHub schema');
+  if (!byId.size) {
+    throw Error(urlErrors.length ? urlErrors.join('; ') : 'Unexpected VoteHub schema');
+  }
   return {
     source: 'votehub',
     sourceUrl: 'https://votehub.com/polls/api/',
     license: 'CC BY 4.0',
     fetched: byId.size,
     polls: [...byId.values()],
+    urlErrors,
   };
 }
 
@@ -214,17 +279,17 @@ export async function fetchPollfinityApprovalPolls() {
   };
 }
 
-export async function collectApprovalPolls() {
+export async function collectApprovalPolls({publishedPath = resolve(import.meta.dirname, '../../data/polling/trump-approval.json')} = {}) {
   const reports = [];
   const errors = [];
   const all = [];
 
-  for (const job of [
+  for (const [name, fetcher] of [
     ['votehub', fetchVoteHubApprovalPolls],
     ['pollfinity', fetchPollfinityApprovalPolls],
   ]) {
     try {
-      const report = await job[1]();
+      const report = await fetcher();
       reports.push({
         source: report.source,
         sourceUrl: report.sourceUrl,
@@ -232,10 +297,35 @@ export async function collectApprovalPolls() {
         fetched: report.fetched,
         usable: report.polls.length,
         lastUpdated: report.lastUpdated || null,
+        polls: report.polls,
+        ...(report.urlErrors?.length ? {urlErrors: report.urlErrors} : {}),
       });
+      for (const warning of report.urlErrors || []) {
+        errors.push({source: name, error: warning, partial: true});
+      }
       all.push(...report.polls);
     } catch (error) {
-      errors.push({source: job[0], error: error.message});
+      const fallback = loadPublishedSourceReport(publishedPath, name);
+      const fallbackPolls = fallback
+        ? (fallback.polls || []).map(row => reusablePublishedApprovalPoll(row, name)).filter(Boolean)
+        : [];
+      if (fallbackPolls.length) {
+        errors.push({source: name, error: error.message, fallback: true});
+        reports.push({
+          source: name,
+          sourceUrl: fallback.sourceUrl || null,
+          license: fallback.license || null,
+          fetched: fallback.fetched ?? fallback.polls.length,
+          usable: fallbackPolls.length,
+          lastUpdated: fallback.lastUpdated || null,
+          polls: fallbackPolls,
+          fallback: true,
+          error: error.message,
+        });
+        all.push(...fallbackPolls);
+      } else {
+        errors.push({source: name, error: error.message});
+      }
     }
   }
 

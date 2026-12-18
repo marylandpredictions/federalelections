@@ -392,7 +392,8 @@
   async function boot() {
     bindToggle();
     try {
-      const response = await fetch('/data/polling/generic-ballot.json?v=20261213-gb6', {
+      const response = await fetch(`/data/polling/generic-ballot.json?t=${Date.now()}`, {
+        cache: 'no-store',
         signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) throw Error(`HTTP ${response.status}`);

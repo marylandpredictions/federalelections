@@ -22,6 +22,7 @@ import {
 import { STATE_NAMES, STATE_FIPS, districtDisplayName } from "./geography.mjs";
 import { buildEvidenceLedger } from "./evidence.mjs";
 import { evaluateDynamicReleaseGate, estimateDynamicAdjustments, DYNAMIC_STATUS } from "./dynamic.mjs";
+import { validateGenericBallotDataset } from "../polling/publication-gate.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const OUT_DIR = resolve(ROOT, "data/dpi");
@@ -41,20 +42,29 @@ function contentHash(obj) {
 function loadNationalClimate() {
   const path = resolve(ROOT, "data/polling/generic-ballot.json");
   if (!existsSync(path)) return null;
+  let data;
   try {
-    const data = JSON.parse(readFileSync(path, "utf8"));
-    const margin = Number(data?.current?.margin);
-    if (!Number.isFinite(margin)) return null;
-    return {
-      margin,
-      asOf: data.asOf || null,
-      sourcePath: "data/polling/generic-ballot.json",
-      dem: data.current?.dem ?? null,
-      rep: data.current?.rep ?? null,
-    };
-  } catch {
-    return null;
+    data = JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    throw new Error(`Unable to parse generic-ballot climate data: ${error.message}`);
   }
+  const validation = validateGenericBallotDataset(data);
+  if (!validation.ok) {
+    throw new Error(
+      `Refusing to build DPI from invalid generic-ballot climate: ${validation.errors.join("; ")}`,
+    );
+  }
+  const margin = Number(data?.current?.margin);
+  if (!Number.isFinite(margin)) {
+    throw new Error("Refusing to build DPI: generic-ballot climate margin is not finite");
+  }
+  return {
+    margin,
+    asOf: data.asOf || null,
+    sourcePath: "data/polling/generic-ballot.json",
+    dem: data.current?.dem ?? null,
+    rep: data.current?.rep ?? null,
+  };
 }
 
 function nationalComparator(year, rowsMap, meta) {

@@ -1,5 +1,5 @@
 (function () {
-  const DATA_URL = "/data/dpi/index-v2.json?v=20261213-dpi6";
+  const DATA_URL = "/data/dpi/index-v2.json?v=20261218-dpi7";
   const STATE_MAP_URL = "/data/features/polling-bias-map.json?v=20261112-dpi9";
   const HOUSE_SVG_URL = "/data/maps/house-2026.svg?v=20261112-dpi9";
 

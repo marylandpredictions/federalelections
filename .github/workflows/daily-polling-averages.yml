@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: daily-polling-averages-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -35,6 +35,9 @@ jobs:
 
       - name: Rebuild living DPI from climate
         run: npm run build:dpi
+
+      - name: Run polling regression tests
+        run: node --test tests/results/trump-approval.test.mjs tests/results/generic-ballot.test.mjs tests/results/polling-freshness.test.mjs tests/results/polling-reliability.test.mjs
 
       - name: Commit polling average data
         run: |

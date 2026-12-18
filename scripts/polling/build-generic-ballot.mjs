@@ -1,8 +1,12 @@
 // Build FEA 2026 generic congressional ballot average from public poll feeds.
-import { mkdirSync, writeFileSync } from "fs";
-import { dirname } from "path";
 import { pathToFileURL } from "url";
+import {
+  canonicalPollster,
+  isValidIsoDate,
+  isValidPercentage,
+} from "./approval-sources.mjs";
 import { collectGenericBallotPolls } from "./generic-ballot-sources.mjs";
+import { publishPollingDataset } from "./publication-gate.mjs";
 import {
   POPULATION_WEIGHT,
   POPULATION_RANK,
@@ -13,10 +17,6 @@ import {
   sampleSizeWeight,
   pollsterQuality,
 } from "./weighting.mjs";
-
-const normalize = (s) => String(s || "")
-  .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
-  .toLowerCase().replace(/[^a-z0-9]+/g, "");
 
 export const GENERIC_BALLOT_METHOD =
   "FEA builds this average from public generic-ballot polls (VoteHub, CC BY 4.0, plus Pollfinity’s "
@@ -29,13 +29,13 @@ export const GENERIC_BALLOT_METHOD =
 function pollDotWeight(poll) {
   return sampleSizeWeight(poll.sampleSize)
     * (POPULATION_WEIGHT[poll.population] || 1)
-    * pollsterQuality(normalize(poll.pollster));
+    * pollsterQuality(canonicalPollster(poll.pollster));
 }
 
 export function collapseSamePollsterDay(rows) {
   const byKey = new Map();
   for (const row of rows) {
-    const key = `${normalize(row.pollster)}|${row.endDate}`;
+    const key = `${canonicalPollster(row.pollster)}|${row.endDate}`;
     const old = byKey.get(key);
     if (!old
       || (POPULATION_RANK[row.population] || 0) > (POPULATION_RANK[old.population] || 0)
@@ -48,7 +48,7 @@ export function collapseSamePollsterDay(rows) {
 }
 
 export function weightGenericBallotPolls(rows, { asOf, maxAgeDays, halfLife } = {}) {
-  const keyFn = (p) => normalize(p.pollster);
+  const keyFn = (p) => canonicalPollster(p.pollster);
   const life = halfLife ?? chooseHalfLife(rows, asOf, keyFn);
   const windowDays = maxAgeDays ?? chooseMaxAgeDays(rows, asOf, keyFn);
   const eligible = rows.filter((p) => {
@@ -59,7 +59,7 @@ export function weightGenericBallotPolls(rows, { asOf, maxAgeDays, halfLife } = 
 
   const byPollster = new Map();
   for (const poll of eligible) {
-    const key = normalize(poll.pollster);
+    const key = canonicalPollster(poll.pollster);
     if (!byPollster.has(key)) byPollster.set(key, []);
     byPollster.get(key).push(poll);
   }
@@ -132,9 +132,16 @@ export function weightGenericBallotPolls(rows, { asOf, maxAgeDays, halfLife } = 
   };
 }
 
+function isValidGenericPoll(poll) {
+  if (!poll || typeof poll !== "object") return false;
+  if (!isValidIsoDate(poll.endDate)) return false;
+  if (poll.startDate && (!isValidIsoDate(String(poll.startDate).slice(0, 10)) || String(poll.startDate).slice(0, 10) > poll.endDate)) return false;
+  if (!isValidPercentage(poll.dem) || !isValidPercentage(poll.rep)) return false;
+  return String(poll.population || "").toLowerCase() in POPULATION_WEIGHT;
+}
+
 export function buildGenericBallot(rawPolls, { asOf, ingest = null } = {}) {
-  const polls = collapseSamePollsterDay(rawPolls)
-    .filter((p) => Number.isFinite(p.dem) && Number.isFinite(p.rep))
+  const polls = collapseSamePollsterDay(rawPolls.filter(isValidGenericPoll))
     .sort((a, b) => a.endDate.localeCompare(b.endDate) || a.id.localeCompare(b.id));
   if (!polls.length) throw new Error("No usable generic-ballot polls");
   const latest = polls.at(-1).endDate;
@@ -234,8 +241,20 @@ async function main() {
   const ingest = await collectGenericBallotPolls();
   const result = buildGenericBallot(ingest.polls, { ingest });
   const out = "data/polling/generic-ballot.json";
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, JSON.stringify(result, null, 2) + "\n");
+  const publication = publishPollingDataset("generic", result, out);
+  for (const report of ingest.reports) {
+    console.log(`  ${report.source}: fetched ${report.fetched}, usable ${report.usable}${report.fallback ? " (last-known-good fallback)" : ""}`);
+  }
+  for (const error of ingest.errors) console.warn(`  ${error.source} failed: ${error.error}${error.fallback ? " (using last-known-good fallback)" : ""}`);
+  if (!publication.ok) {
+    console.error(`Generic ballot publication blocked: ${publication.errors.join("; ")}`);
+    if (publication.previousPreserved) {
+      console.error("Existing published data was preserved (last-known-good).");
+      console.log("::warning title=Generic ballot publication blocked::" + publication.errors.join("; "));
+      return;
+    }
+    throw new Error(`Unable to publish valid generic-ballot data: ${publication.errors.join("; ")}`);
+  }
   const m = result.current.margin;
   console.log(
     `Generic ballot: Dem ${result.current.dem}% / Rep ${result.current.rep}% `
@@ -245,10 +264,6 @@ async function main() {
     + `${result.series.length} series points · sources ${ingest.sources.join("+")} · `
     + `deduped ${ingest.collapsed}`,
   );
-  for (const report of ingest.reports) {
-    console.log(`  ${report.source}: fetched ${report.fetched}, usable ${report.usable}`);
-  }
-  for (const error of ingest.errors) console.warn(`  ${error.source} failed: ${error.error}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -460,7 +460,8 @@
 
   async function boot() {
     try {
-      const response = await fetch('/data/polling/2028-primary.json?v=20261213-fresh1', {
+      const response = await fetch(`/data/polling/2028-primary.json?t=${Date.now()}`, {
+        cache: 'no-store',
         signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) throw Error(`HTTP ${response.status}`);

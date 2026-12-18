@@ -10,6 +10,7 @@ import {
 import {
   canonicalPollster,
   dedupeApprovalPolls,
+  fetchVoteHubApprovalPolls,
   fromPollfinity,
   fromVoteHub,
 } from '../../scripts/polling/approval-sources.mjs';
@@ -101,6 +102,82 @@ test('dedupes identical surveys across VoteHub and Pollfinity labels', () => {
   assert.equal(polls.length, 1);
   assert.deepEqual(polls[0].sources.sort(), ['pollfinity', 'votehub']);
   assert.ok(polls[0].url);
+});
+
+test('canonical pollster aliases share grouping, quality, and dot weights', () => {
+  const rows = [
+    makePoll({id: 'p1', pollster: 'Alpha', end: '2026-09-02', approve: 41, disapprove: 56}),
+    makePoll({id: 'p2', pollster: 'Beta', end: '2026-09-04', approve: 40, disapprove: 57}),
+    makePoll({id: 'p3', pollster: 'Gamma', end: '2026-09-06', approve: 41, disapprove: 56}),
+    makePoll({id: 'p4', pollster: 'Delta', end: '2026-09-08', approve: 39, disapprove: 58}),
+    makePoll({id: 'p5', pollster: 'Epsilon', end: '2026-09-10', approve: 40, disapprove: 57}),
+    makePoll({id: 'p6', pollster: 'Zeta', end: '2026-09-12', approve: 38, disapprove: 59}),
+    makePoll({id: 'p7', pollster: 'Eta', end: '2026-09-14', approve: 39, disapprove: 58}),
+    makePoll({id: 'p8', pollster: 'Emerson College Polling', end: '2026-09-18', approve: 40, disapprove: 57}),
+    makePoll({id: 'p9', pollster: 'Emerson', end: '2026-09-20', approve: 41, disapprove: 56}),
+  ].map(normalizeApprovalPoll);
+  const weighted = weightApprovalPolls(rows, {asOf: '2026-09-30', halfLife: 14, maxAgeDays: 45});
+  assert.equal(weighted.effectivePollsters, 8);
+
+  const collapsed = collapseSamePollsterDay([
+    normalizeApprovalPoll(makePoll({id: 'e1', pollster: 'Emerson College Polling', end: '2026-09-20', approve: 40, disapprove: 57, population: 'rv', n: 1000})),
+    normalizeApprovalPoll(makePoll({id: 'e2', pollster: 'Emerson', end: '2026-09-20', approve: 40, disapprove: 57, population: 'lv', n: 900})),
+  ]);
+  assert.equal(collapsed.length, 1);
+  assert.equal(collapsed[0].population, 'lv');
+
+  const baseline = normalizeApprovalPoll(makePoll({id: 'base', pollster: 'Alpha', end: '2026-09-20', approve: 39, disapprove: 58}));
+  const alias = normalizeApprovalPoll(makePoll({id: 'alias', pollster: 'Emerson College Polling', end: '2026-09-20', approve: 40, disapprove: 57}));
+  const canonical = normalizeApprovalPoll(makePoll({id: 'canon', pollster: 'Emerson', end: '2026-09-20', approve: 40, disapprove: 57}));
+  const withAlias = buildTrumpApproval([baseline, alias], {asOf: '2026-09-30'});
+  const withCanonical = buildTrumpApproval([baseline, canonical], {asOf: '2026-09-30'});
+  const aliasDot = withAlias.pollHistory.find(row => row[1] === 40)[3];
+  const canonicalDot = withCanonical.pollHistory.find(row => row[1] === 40)[3];
+  assert.equal(aliasDot, canonicalDot);
+});
+
+test('Pollfinity validation rejects invalid ranges and preserves start dates', () => {
+  const valid = fromPollfinity({
+    pollster: 'Emerson', start_date: '2026-12-08', end_date: '2026-12-10', approve: 40, disapprove: 57,
+  });
+  assert.equal(valid.startDate, '2026-12-08');
+  assert.equal(valid.endDate, '2026-12-10');
+  assert.equal(fromPollfinity({pollster: 'Bad', end_date: '2026-12-10', approve: 120, disapprove: 20}), null);
+  assert.equal(fromPollfinity({pollster: 'Bad', end_date: '2026-12-10', approve: 40, disapprove: -1}), null);
+  assert.equal(fromPollfinity({
+    pollster: 'Bad', start_date: '2026-12-11', end_date: '2026-12-10', approve: 40, disapprove: 57,
+  }), null);
+  assert.equal(fromPollfinity({pollster: 'Bad', end_date: '2999-01-01', approve: 40, disapprove: 57}), null);
+});
+
+test('VoteHub approval fetch continues to the second subject URL after a failure', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    if (calls.length === 1) return new Response('upstream error', {status: 500});
+    return new Response(JSON.stringify([{
+      id: 'vh-fallback',
+      poll_type: 'approval',
+      sample_size: 1000,
+      population: 'rv',
+      start_date: '2026-10-26',
+      end_date: '2026-10-26',
+      pollster: 'YouGov',
+      answers: [{choice: 'Approve', pct: 39}, {choice: 'Disapprove', pct: 58}],
+      internal: false,
+    }]), {status: 200, headers: {'content-type': 'application/json'}});
+  };
+  try {
+    const report = await fetchVoteHubApprovalPolls();
+    assert.equal(calls.length, 2);
+    assert.equal(report.fetched, 1);
+    assert.equal(report.polls[0].id, 'votehub:vh-fallback');
+    assert.equal(report.urlErrors.length, 1);
+    assert.match(report.urlErrors[0], /HTTP 500/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test('page has net toggle and published data exists', () => {
