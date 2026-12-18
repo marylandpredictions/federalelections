@@ -1,6 +1,6 @@
 // Multi-source Trump approval poll ingest + cross-source dedupe.
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { loadPublishedSourceReport } from './source-fallback.mjs';
 
 const normalize = s => String(s || '')
   .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
@@ -216,6 +216,31 @@ function reusablePublishedApprovalPoll(raw, source) {
   };
 }
 
+function loadPublishedApprovalFallback(publishedPath, source) {
+  if (!publishedPath || !existsSync(publishedPath)) return null;
+  try {
+    const data = JSON.parse(readFileSync(publishedPath, 'utf8'));
+    const report = (data?.sources || []).find(item => item?.source === source) || null;
+    const sourcePolls = Array.isArray(report?.polls)
+      ? report.polls.map(row => reusablePublishedApprovalPoll(row, source)).filter(Boolean)
+      : [];
+    if (sourcePolls.length) return {report, polls: sourcePolls, partial: false};
+    // Older published files only retained weighted recentPolls. They still prove
+    // last-known-good values exist, but the publication gate rejects partial
+    // rebuilds so a short recent window can never replace the full dataset.
+    const recent = Array.isArray(data?.recentPolls)
+      ? data.recentPolls
+        .filter(row => Array.isArray(row?.sources) && row.sources.includes(source))
+        .map(row => reusablePublishedApprovalPoll(row, source))
+        .filter(Boolean)
+      : [];
+    if (recent.length) return {report, polls: recent, partial: true};
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchJson(url, {timeoutMs = 30000, maxBytes = 8_000_000} = {}) {
   const response = await fetch(url, {
     signal: AbortSignal.timeout(timeoutMs),
@@ -305,24 +330,29 @@ export async function collectApprovalPolls({publishedPath = resolve(import.meta.
       }
       all.push(...report.polls);
     } catch (error) {
-      const fallback = loadPublishedSourceReport(publishedPath, name);
-      const fallbackPolls = fallback
-        ? (fallback.polls || []).map(row => reusablePublishedApprovalPoll(row, name)).filter(Boolean)
-        : [];
-      if (fallbackPolls.length) {
-        errors.push({source: name, error: error.message, fallback: true});
+      const fallback = loadPublishedApprovalFallback(publishedPath, name);
+      if (fallback) {
+        errors.push({
+          source: name,
+          error: error.message,
+          fallback: true,
+          ...(fallback.partial ? {partial: true} : {}),
+        });
         reports.push({
           source: name,
-          sourceUrl: fallback.sourceUrl || null,
-          license: fallback.license || null,
-          fetched: fallback.fetched ?? fallback.polls.length,
-          usable: fallbackPolls.length,
-          lastUpdated: fallback.lastUpdated || null,
-          polls: fallbackPolls,
+          sourceUrl: fallback.report?.sourceUrl || null,
+          license: fallback.report?.license || null,
+          fetched: fallback.partial
+            ? fallback.polls.length
+            : (fallback.report?.fetched ?? fallback.polls.length),
+          usable: fallback.polls.length,
+          lastUpdated: fallback.report?.lastUpdated || null,
+          polls: fallback.polls,
           fallback: true,
+          ...(fallback.partial ? {partial: true} : {}),
           error: error.message,
         });
-        all.push(...fallbackPolls);
+        all.push(...fallback.polls);
       } else {
         errors.push({source: name, error: error.message});
       }

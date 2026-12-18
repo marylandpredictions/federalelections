@@ -29,7 +29,9 @@ export function repoPath(rel) {
 }
 
 export function fileSha256(absPath) {
-  return createHash("sha256").update(readFileSync(absPath)).digest("hex");
+  // Normalize CRLF so source provenance hashes are identical on Windows and CI.
+  const text = readFileSync(absPath, "utf8").replace(/\r\n/g, "\n");
+  return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
 export function readJson(rel) {

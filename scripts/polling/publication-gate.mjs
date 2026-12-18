@@ -42,6 +42,8 @@ function validateCommon(label, data, { previous = null, today, limits }) {
     errors.push(`${label}: sources report is missing or empty`);
   } else if (data.sources.some((item) => !item || typeof item.source !== 'string')) {
     errors.push(`${label}: sources report contains an invalid entry`);
+  } else if (data.sources.some((item) => item.partial === true)) {
+    errors.push(`${label}: build used a partial last-known-good fallback (recent polls only)`);
   }
   if (data.coverage && data.coverage.sourceErrors !== undefined && !Array.isArray(data.coverage.sourceErrors)) {
     errors.push(`${label}: coverage.sourceErrors must be an array`);

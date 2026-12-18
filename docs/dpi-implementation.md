@@ -65,5 +65,5 @@ Note: `docs/` is not publicly served by `server.mjs`. Public methodology is mirr
 
 1. Prefer verified 2020 presidential retabulations on current lines wherever a publisher releases them (replaces state-2020 prior).  
 2. Add multi-pollster party favorability if VoteHub/Pollfinity (or an equivalent) expose it.  
-3. Immutable snapshots land in `data/dpi/history/` on each content-hash change.  
+3. Immutable snapshots land in `data/dpi/history/` on each content-hash change; existing snapshot files and ledger entries are never overwritten, a corrupt ledger is backed up and rebuilt from snapshot directories, and movement falls back to the newest usable v2 snapshot. Integration tests write to an isolated temporary directory.
 4. Leave-year-out calibration of living weights before raising the non-structural cap.

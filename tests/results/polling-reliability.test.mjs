@@ -7,7 +7,7 @@ import {
   publishPollingDataset,
   validatePollingDataset,
 } from '../../scripts/polling/publication-gate.mjs';
-import { fromPollfinityPrimary, fromVoteHubPrimary } from '../../scripts/polling/primary-sources.mjs';
+import { collectPrimaryPolls, fromPollfinityPrimary, fromVoteHubPrimary } from '../../scripts/polling/primary-sources.mjs';
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -142,9 +142,35 @@ test('primary parsers validate date ranges and do not assume Pollfinity populati
   assert.ok(votehub.id.startsWith('votehub:yougov-2026-12-10-D'));
 });
 
-test('publishing workflows do not cancel each other and stage/tests cover all outputs', () => {
+test('primary ingest falls back to published source rows when all live feeds fail', async () => {
+  const result = await collectPrimaryPolls({
+    fetchers: {
+      votehub: async () => { throw new Error('HTTP 500'); },
+      pollfinity: async () => { throw new Error('HTTP 500'); },
+      wikipedia: async () => { throw new Error('HTTP 500'); },
+    },
+  });
+  assert.ok(result.polls.length >= 200);
+  assert.ok(result.polls.some((poll) => (poll.sources || []).includes('votehub')));
+  assert.ok(result.polls.some((poll) => (poll.sources || []).includes('wikipedia')));
+  const votehub = result.reports.find((report) => report.source === 'votehub');
+  const wikipedia = result.reports.find((report) => report.source === 'wikipedia');
+  assert.equal(votehub.fallback, true);
+  assert.ok(votehub.usable >= 100);
+  assert.equal(wikipedia.fallback, true);
+  assert.ok(result.errors.filter((error) => error.source !== 'pollfinity')
+    .every((error) => error.fallback === true));
+  assert.ok(result.errors.some((error) => error.source === 'pollfinity' && !error.fallback));
+});
+
+test('publishing workflows do not cancel each other, overlap approval ownership, or skip tests/staging', () => {
   const pollingWorkflow = readFileSync('.github/workflows/daily-polling-averages.yml', 'utf8');
   const approvalWorkflow = readFileSync('.github/workflows/daily-trump-approval.yml', 'utf8');
+  const forecastWorkflow = readFileSync('.github/workflows/daily-forecast.yml', 'utf8');
+  const pollingGroup = pollingWorkflow.match(/group:\s*(\S+)/)?.[1];
+  const approvalGroup = approvalWorkflow.match(/group:\s*(\S+)/)?.[1];
+  assert.ok(pollingGroup);
+  assert.equal(approvalGroup, pollingGroup, 'manual approval fallback must serialize with scheduled polling');
   assert.match(pollingWorkflow, /cancel-in-progress:\s*false/);
   assert.match(pollingWorkflow, /tests\/results\/polling-reliability\.test\.mjs/);
   assert.match(pollingWorkflow, /data\/polling\/generic-ballot\.json/);
@@ -153,4 +179,6 @@ test('publishing workflows do not cancel each other and stage/tests cover all ou
   assert.match(approvalWorkflow, /cancel-in-progress:\s*false/);
   assert.match(approvalWorkflow, /tests\/results\/polling-reliability\.test\.mjs/);
   assert.match(approvalWorkflow, /data\/polling\/trump-approval\.json data\/polling\/2028-primary\.json data\/polling\/generic-ballot\.json data\/dpi/);
+  assert.doesNotMatch(forecastWorkflow, /build:trump-approval/);
+  assert.doesNotMatch(forecastWorkflow, /data\/polling\/trump-approval\.json/);
 });

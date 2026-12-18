@@ -9,7 +9,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: daily-polling-averages-${{ github.ref }}
+  # Shared with the manual approval fallback so polling publication never races.
+  group: polling-publication-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

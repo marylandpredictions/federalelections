@@ -3,8 +3,16 @@
  * Deterministic FEA DPI build v2: absolute structural margins + hierarchical living blend.
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync, readFileSync, existsSync, copyFileSync } from "node:fs";
-import { resolve, join } from "node:path";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadDpiInputs } from "./inputs.mjs";
 import {
@@ -28,14 +36,23 @@ const ROOT = resolve(import.meta.dirname, "../..");
 const OUT_DIR = resolve(ROOT, "data/dpi");
 const HISTORY_DIR = resolve(OUT_DIR, "history");
 
+function canonicalNumber(value) {
+  if (!Number.isFinite(value)) return JSON.stringify(value);
+  // Hashing should not change when V8 math routines differ in the last ULP
+  // between Node releases. Twelve decimal places is far below display precision.
+  const rounded = Number(value.toFixed(12));
+  return JSON.stringify(Object.is(rounded, -0) ? 0 : rounded);
+}
+
 function stableStringify(value) {
+  if (typeof value === "number") return canonicalNumber(value);
   if (value === null || typeof value !== "object") return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
   const keys = Object.keys(value).sort();
   return `{${keys.map((k) => `${JSON.stringify(k)}:${stableStringify(value[k])}`).join(",")}}`;
 }
 
-function contentHash(obj) {
+export function contentHash(obj) {
   return createHash("sha256").update(stableStringify(obj)).digest("hex");
 }
 
@@ -195,31 +212,127 @@ function buildDistrictScores(inputs, nationalByYear, { stateLean2020ById, applyS
   return scores;
 }
 
-function writeHistorySnapshot({ contentHash: hash, builtAt, methodologyVersion }) {
-  mkdirSync(HISTORY_DIR, { recursive: true });
-  const stamp = hash.slice(0, 16);
-  const dest = join(HISTORY_DIR, stamp);
+function resolveRecordedPath(pathValue) {
+  return isAbsolute(pathValue) ? pathValue : resolve(ROOT, pathValue);
+}
+
+function recordedSnapshotPath(dest) {
+  const rel = relative(ROOT, dest);
+  if (rel && !rel.startsWith("..") && !isAbsolute(rel)) {
+    return rel.split(sep).join("/");
+  }
+  return dest;
+}
+
+function atomicWriteFile(path, text) {
+  const temp = `${path}.tmp-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  writeFileSync(temp, text);
+  renameSync(temp, path);
+}
+
+function parseJsonFile(path) {
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function scanHistorySnapshots(historyDir) {
+  if (!existsSync(historyDir)) return [];
+  let entries;
+  try {
+    entries = readdirSync(historyDir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const snapshots = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const dir = join(historyDir, entry.name);
+    const index = parseJsonFile(join(dir, "index-v2.json"));
+    if (!index || typeof index.contentHash !== "string" || !index.contentHash) continue;
+    snapshots.push({
+      contentHash: index.contentHash,
+      methodologyVersion: index.methodologyVersion || null,
+      builtAt: index.builtAt || null,
+      path: recordedSnapshotPath(dir),
+    });
+  }
+  return snapshots;
+}
+
+function readHistoryLedger(historyDir) {
+  const ledgerPath = join(historyDir, "index.json");
+  if (!existsSync(ledgerPath)) {
+    return {
+      ledger: { schemaVersion: "fea-dpi-history-v1", snapshots: [] },
+      ledgerPath,
+      corruptRaw: null,
+    };
+  }
+  let raw = null;
+  try {
+    raw = readFileSync(ledgerPath, "utf8");
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && Array.isArray(parsed.snapshots)) {
+      return { ledger: parsed, ledgerPath, corruptRaw: null };
+    }
+  } catch {
+    /* fall through to recovery below */
+  }
+  const recovered = scanHistorySnapshots(historyDir);
+  if (recovered.length) {
+    return {
+      ledger: { schemaVersion: "fea-dpi-history-v1", snapshots: recovered },
+      ledgerPath,
+      corruptRaw: raw,
+    };
+  }
+  return { ledger: null, ledgerPath, corruptRaw: raw };
+}
+
+function writeHistorySnapshot({
+  contentHash: hash,
+  builtAt,
+  methodologyVersion,
+  outDir = OUT_DIR,
+  historyDir = join(outDir, "history"),
+}) {
+  mkdirSync(historyDir, { recursive: true });
+  const { ledger, ledgerPath, corruptRaw } = readHistoryLedger(historyDir);
+  if (!ledger) {
+    throw new Error(
+      `DPI history ledger at ${ledgerPath} is unreadable and no snapshots could be recovered; refusing to overwrite history`,
+    );
+  }
+  if (corruptRaw != null) {
+    writeFileSync(`${ledgerPath}.corrupt-${Date.now()}`, corruptRaw);
+  }
+  const existing = ledger.snapshots.find((s) => s && s.contentHash === hash);
+  const dest = existing?.path
+    ? resolveRecordedPath(existing.path)
+    : join(historyDir, hash.slice(0, 16));
   mkdirSync(dest, { recursive: true });
+  // Snapshots are immutable records keyed by content hash: fill in missing
+  // companion files if a prior write was interrupted, but never overwrite one.
   for (const name of ["index-v2.json", "evidence-v2.json", "audit-v2.json", "manifest.json", "validation-v2.json"]) {
-    const src = resolve(OUT_DIR, name);
-    if (existsSync(src)) copyFileSync(src, join(dest, name));
+    const src = resolve(outDir, name);
+    const target = join(dest, name);
+    if (existsSync(src) && !existsSync(target)) copyFileSync(src, target);
   }
-  const ledgerPath = join(HISTORY_DIR, "index.json");
-  let ledger = { schemaVersion: "fea-dpi-history-v1", snapshots: [] };
-  if (existsSync(ledgerPath)) {
-    try { ledger = JSON.parse(readFileSync(ledgerPath, "utf8")); } catch { /* keep empty */ }
-  }
-  if (!Array.isArray(ledger.snapshots)) ledger.snapshots = [];
-  if (!ledger.snapshots.some((s) => s.contentHash === hash)) {
+  if (!existing) {
     ledger.snapshots.push({
       contentHash: hash,
       methodologyVersion,
       builtAt,
-      path: `data/dpi/history/${stamp}`,
+      path: recordedSnapshotPath(dest),
     });
-    ledger.snapshots.sort((a, b) => String(a.builtAt).localeCompare(String(b.builtAt)));
+    ledger.snapshots.sort((a, b) =>
+      String(a.builtAt || "").localeCompare(String(b.builtAt || ""))
+      || String(a.contentHash || "").localeCompare(String(b.contentHash || "")));
   }
-  writeFileSync(ledgerPath, JSON.stringify(ledger, null, 2) + "\n");
+  atomicWriteFile(ledgerPath, JSON.stringify(ledger, null, 2) + "\n");
 }
 
 function weightedMeanMargin(scores) {
@@ -268,35 +381,40 @@ function applyLiving(scores, adjustmentsById) {
   }
 }
 
-/** Load prior snapshot living margins for movement chips (most recent different hash). */
-function loadPriorLivingById(currentHash) {
-  const ledgerPath = join(HISTORY_DIR, "index.json");
-  if (!existsSync(ledgerPath)) return { prior: null, byId: new Map() };
-  let ledger;
-  try {
-    ledger = JSON.parse(readFileSync(ledgerPath, "utf8"));
-  } catch {
-    return { prior: null, byId: new Map() };
-  }
+/**
+ * Load prior snapshot living margins for movement chips. Walk newest-first and
+ * skip dangling/corrupt/non-v2 entries so one bad historical record cannot
+ * silently blank every movement chip.
+ */
+function loadPriorLivingById(currentHash, historyDir = HISTORY_DIR) {
+  const loaded = readHistoryLedger(historyDir);
+  const ledger = loaded.ledger || {
+    snapshots: scanHistorySnapshots(historyDir),
+  };
   const snaps = [...(ledger.snapshots || [])]
     .filter((s) => s?.path && s.contentHash && s.contentHash !== currentHash)
-    .sort((a, b) => String(b.builtAt || "").localeCompare(String(a.builtAt || "")));
-  const prior = snaps[0];
-  if (!prior) return { prior: null, byId: new Map() };
-  const indexPath = resolve(ROOT, prior.path, "index-v2.json");
-  if (!existsSync(indexPath)) return { prior, byId: new Map() };
-  try {
-    const prev = JSON.parse(readFileSync(indexPath, "utf8"));
+    .sort((a, b) =>
+      String(b.builtAt || "").localeCompare(String(a.builtAt || ""))
+      || String(b.contentHash || "").localeCompare(String(a.contentHash || "")));
+  for (const prior of snaps) {
+    const dir = resolveRecordedPath(prior.path);
+    const prev = parseJsonFile(join(dir, "index-v2.json"));
+    if (!prev || prev.schemaVersion !== "fea-dpi-v2"
+      || !Array.isArray(prev.states) || !Array.isArray(prev.districts)) {
+      continue;
+    }
+    if (typeof prev.contentHash === "string" && prev.contentHash !== prior.contentHash) {
+      continue;
+    }
     const byId = new Map();
-    for (const row of [...(prev.states || []), ...(prev.districts || [])]) {
+    for (const row of [...prev.states, ...prev.districts]) {
       if (row?.id != null && Number.isFinite(row.livingMargin ?? row.lean)) {
         byId.set(row.id, row.livingMargin ?? row.lean);
       }
     }
-    return { prior, byId };
-  } catch {
-    return { prior, byId: new Map() };
+    if (byId.size) return { prior, byId };
   }
+  return { prior: null, byId: new Map() };
 }
 
 function applyPriorMovement(scores, priorById) {
@@ -308,11 +426,18 @@ function applyPriorMovement(scores, priorById) {
       continue;
     }
     row.priorLivingMargin = prior;
-    row.shiftSincePrior = roundToTenths((row.livingMargin ?? row.lean) - prior);
+    const shift = roundToTenths((row.livingMargin ?? row.lean) - prior);
+    row.shiftSincePrior = Object.is(shift, -0) ? 0 : shift;
   }
 }
 
-export function buildDpi({ write = true } = {}) {
+export function buildDpi({
+  write = true,
+  outDir = OUT_DIR,
+  historyDir = join(outDir, "history"),
+} = {}) {
+  const resolvedOutDir = resolve(outDir);
+  const resolvedHistoryDir = resolve(historyDir);
   const inputs = loadDpiInputs();
   const nationalByYear = {
     2016: nationalComparator(2016, stateMap(inputs, 2016), inputs.states.meta.y2016),
@@ -399,7 +524,7 @@ export function buildDpi({ write = true } = {}) {
   };
 
   const dataContentHash = contentHash(numericPayload);
-  const { prior: priorSnap, byId: priorById } = loadPriorLivingById(dataContentHash);
+  const { prior: priorSnap, byId: priorById } = loadPriorLivingById(dataContentHash, resolvedHistoryDir);
   applyPriorMovement(states, priorById);
   applyPriorMovement(districts, priorById);
 
@@ -502,16 +627,18 @@ export function buildDpi({ write = true } = {}) {
   };
 
   if (write) {
-    mkdirSync(OUT_DIR, { recursive: true });
-    writeFileSync(resolve(OUT_DIR, "index-v2.json"), JSON.stringify(index, null, 2) + "\n");
-    writeFileSync(resolve(OUT_DIR, "evidence-v2.json"), JSON.stringify(evidenceLedger, null, 2) + "\n");
-    writeFileSync(resolve(OUT_DIR, "audit-v2.json"), JSON.stringify(audit, null, 2) + "\n");
-    writeFileSync(resolve(OUT_DIR, "validation-v2.json"), JSON.stringify(validation, null, 2) + "\n");
-    writeFileSync(resolve(OUT_DIR, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+    mkdirSync(resolvedOutDir, { recursive: true });
+    atomicWriteFile(resolve(resolvedOutDir, "index-v2.json"), JSON.stringify(index, null, 2) + "\n");
+    atomicWriteFile(resolve(resolvedOutDir, "evidence-v2.json"), JSON.stringify(evidenceLedger, null, 2) + "\n");
+    atomicWriteFile(resolve(resolvedOutDir, "audit-v2.json"), JSON.stringify(audit, null, 2) + "\n");
+    atomicWriteFile(resolve(resolvedOutDir, "validation-v2.json"), JSON.stringify(validation, null, 2) + "\n");
+    atomicWriteFile(resolve(resolvedOutDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
     writeHistorySnapshot({
       contentHash: dataContentHash,
       builtAt,
       methodologyVersion: METHODOLOGY_VERSION,
+      outDir: resolvedOutDir,
+      historyDir: resolvedHistoryDir,
     });
   }
 
@@ -626,7 +753,11 @@ if (isMain) {
   const failed = result.audit.checks.filter((c) => !c.ok);
   console.log(`DPI build complete. contentHash=${result.index.contentHash}`);
   console.log(`Coverage: states two-election=${result.index.coverage.twoElectionStates}; districts two-election=${result.index.coverage.twoElectionDistricts}; state-prior=${result.index.coverage.statePriorDistricts}; 2024-only=${result.index.coverage.year2024OnlyDistricts}`);
-  console.log(`State-prior leave-out: passed=${result.validation.statePriorLeaveOut.passed} maePrior=${result.validation.statePriorLeaveOut.maePrior} mae2024Only=${result.validation.statePriorLeaveOut.mae2024Only}`);
+  const leaveOut = result.validation.statePriorLeaveOut;
+  console.log(
+    `State-prior leave-out: ${leaveOut.passed ? "adopted (prior beats 2024-only)" : "not adopted (2024-only beats prior)"} `
+    + `maePrior=${leaveOut.maePrior} mae2024Only=${leaveOut.mae2024Only} sample=${leaveOut.sampleSize}`,
+  );
   console.log(`Dynamic: ${result.index.dynamic.status}; climate=${result.index.dynamic.nationalClimate?.display || "none"}`);
   console.log(`Audit checks: ${result.audit.checks.length - failed.length}/${result.audit.checks.length} passed`);
   if (failed.length) {

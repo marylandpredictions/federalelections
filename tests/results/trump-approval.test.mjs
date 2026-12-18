@@ -1,14 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'fs';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'fs';
+import {tmpdir} from 'os';
+import {join} from 'path';
 import {
   normalizeApprovalPoll,
   collapseSamePollsterDay,
   weightApprovalPolls,
   buildTrumpApproval,
 } from '../../scripts/polling/build-trump-approval.mjs';
+import { validateApprovalDataset } from '../../scripts/polling/publication-gate.mjs';
 import {
   canonicalPollster,
+  collectApprovalPolls,
   dedupeApprovalPolls,
   fetchVoteHubApprovalPolls,
   fromPollfinity,
@@ -177,6 +181,69 @@ test('VoteHub approval fetch continues to the second subject URL after a failure
     assert.match(report.urlErrors[0], /HTTP 500/);
   } finally {
     globalThis.fetch = originalFetch;
+  }
+});
+
+test('approval collection falls back to last-known-good source polls during an outage', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fea-approval-fallback-'));
+  const fallbackPath = join(dir, 'trump-approval.json');
+  const fallbackPoll = fromVoteHub(makePoll({
+    id: 'v1', pollster: 'Alpha', end: '2026-12-01', approve: 40, disapprove: 57,
+  }));
+  writeFileSync(fallbackPath, JSON.stringify({
+    sources: [{
+      source: 'votehub',
+      sourceUrl: 'https://votehub.com/polls/api/',
+      license: 'CC BY 4.0',
+      fetched: 1,
+      usable: 1,
+      polls: [fallbackPoll],
+    }],
+  }));
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error('upstream down'); };
+  try {
+    const ingest = await collectApprovalPolls({publishedPath: fallbackPath});
+    const report = ingest.reports.find(row => row.source === 'votehub');
+    assert.equal(report.fallback, true);
+    assert.ok(!report.partial);
+    assert.equal(report.usable, 1);
+    assert.equal(report.fetched, 1);
+    assert.equal(ingest.polls[0].id, 'votehub:v1');
+    assert.equal(ingest.errors.find(row => row.source === 'votehub').fallback, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('published recentPolls fallback is marked partial and rejected by the publication gate', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fea-approval-recent-fallback-'));
+  const fallbackPath = join(dir, 'trump-approval.json');
+  const fallbackPoll = fromVoteHub(makePoll({
+    id: 'r1', pollster: 'Beta', end: '2026-12-01', approve: 39, disapprove: 58,
+  }));
+  writeFileSync(fallbackPath, JSON.stringify({
+    sources: [{source: 'votehub', sourceUrl: 'https://votehub.com/polls/api/', license: 'CC BY 4.0', fetched: 900, usable: 900}],
+    recentPolls: [{...fallbackPoll, sources: ['votehub']}],
+  }));
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error('upstream down'); };
+  try {
+    const ingest = await collectApprovalPolls({publishedPath: fallbackPath});
+    const report = ingest.reports.find(row => row.source === 'votehub');
+    assert.equal(report.fallback, true);
+    assert.equal(report.partial, true);
+    assert.equal(report.fetched, 1);
+    assert.equal(report.usable, 1);
+    assert.equal(ingest.errors.find(row => row.source === 'votehub').partial, true);
+    assert.equal(ingest.polls[0].id, fallbackPoll.id);
+    const validation = validateApprovalDataset({sources: ingest.reports});
+    assert.equal(validation.ok, false);
+    assert.ok(validation.errors.some(error => /partial/.test(error)));
+  } finally {
+    globalThis.fetch = originalFetch;
+    rmSync(dir, {recursive: true, force: true});
   }
 });
 

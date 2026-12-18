@@ -86,7 +86,7 @@ National two-party shares and relative leans (local share minus national) remain
 
 ## Reproducibility
 
-`npm run build:dpi` regenerates `data/dpi/index-v2.json` (and evidence/audit companions). Numeric content is hashed (`contentHash`). Rebuilds with identical inputs and methodology yield the same hash; `builtAt` may differ. National climate is read from `data/polling/generic-ballot.json` (`npm run build:generic-ballot`).
+`npm run build:dpi` regenerates `data/dpi/index-v2.json` (and evidence/audit companions). Numeric content is hashed (`contentHash`) after canonicalizing floats to 12 decimal places so last-ULP differences between Node/V8 releases do not change the hash; real changes still produce a new hash. Source provenance hashes normalize CRLF/LF line endings. Rebuilds with identical inputs and methodology yield the same hash; `builtAt` may differ. History snapshots are immutable and keyed by `contentHash`; the prior-movement loader skips dangling, corrupt, or non-v2 snapshots. National climate is read from `data/polling/generic-ballot.json` (`npm run build:generic-ballot`) and fails closed if that dataset is invalid.
 
 ## Related documents
 

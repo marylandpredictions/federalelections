@@ -15,8 +15,12 @@ function sha256(buf) {
 
 function safeReadJson(abs) {
   try {
-    const raw = readFileSync(abs);
-    return { data: JSON.parse(raw.toString("utf8")), sha256: sha256(raw), missing: false };
+    const text = readFileSync(abs, "utf8");
+    return {
+      data: JSON.parse(text),
+      sha256: sha256(Buffer.from(text.replace(/\r\n/g, "\n"), "utf8")),
+      missing: false,
+    };
   } catch (err) {
     return { data: null, sha256: null, missing: true, error: String(err.message || err) };
   }

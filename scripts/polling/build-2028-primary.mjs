@@ -347,9 +347,9 @@ async function main() {
   const out = 'data/polling/2028-primary.json';
   const publication = publishPollingDataset('primary', result, out);
   for (const report of ingest.reports) {
-    console.log(`  ${report.source}: fetched ${report.fetched}, usable ${report.usable}`);
+    console.log(`  ${report.source}: fetched ${report.fetched}, usable ${report.usable}${report.fallback ? ' (last-known-good fallback)' : ''}`);
   }
-  for (const error of ingest.errors) console.warn(`  ${error.source} failed: ${error.error}`);
+  for (const error of ingest.errors) console.warn(`  ${error.source} failed: ${error.error}${error.fallback ? ' (using last-known-good fallback)' : ''}`);
   if (!publication.ok) {
     console.error(`2028 primary publication blocked: ${publication.errors.join('; ')}`);
     if (publication.previousPreserved) {

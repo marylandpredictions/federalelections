@@ -9,7 +9,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: daily-trump-approval-${{ github.ref }}
+  # Shared with the scheduled polling workflow so the two cannot publish concurrently.
+  group: polling-publication-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
