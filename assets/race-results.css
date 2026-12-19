@@ -638,6 +638,14 @@ html body.results-board.race-page.has-site-header.has-status-rail {
 .results-board.race-page :is(#night-controls, #night-drawer, #desk-pins, #desk-poll-clock, #desk-map-legend, #desk-race-index, #desk-masthead, #desk-share),
 .results-board.race-page #board-menu label:has(#desk-window-preset) { display: none !important; }
 .results-board.race-page #desk-status-rail { position: sticky; bottom: 0; z-index: 20; min-height: var(--feed-rail-height, 30px); }
+
+/* Shared live analyst comment under the map */
+.results-board.race-page .race-map-analyst-notes { margin: 0; padding: 14px 16px; border: 0; border-top: 1px solid var(--panel-border); border-radius: 0; background: linear-gradient(135deg, color-mix(in srgb, #fff 4%, transparent), transparent 42%, color-mix(in srgb, #849eed 7%, transparent)), var(--panel-bg); box-shadow: none; }
+.results-board.race-page .race-map-analyst-notes[hidden] { display: none !important; }
+.results-board.race-page .race-map-analyst-notes .analysis-note-history { border-top-color: var(--panel-border); }
+.results-board.race-page .race-map-analyst-notes .analysis-note-history article { background: var(--panel-raised); border-color: var(--panel-border); }
+.results-board.race-page .race-map-analyst-notes .analysis-note-byline strong { color: #ff7b8b; }
+.results-board.race-page .race-map-analyst-notes .analysis-note-avatar { background: color-mix(in srgb, var(--panel-raised) 82%, transparent); border-color: var(--panel-border); }
 .results-board.race-page .fea-projections { position: fixed; right: 16px; bottom: 48px; top: auto; left: auto; z-index: 40; }
 .results-board.race-page.race-page-missing .race-layout,
 .results-board.race-page.race-page-missing .race-page-actions,

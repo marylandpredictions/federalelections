@@ -54,7 +54,7 @@
     const race=state.allRaces.find(r=>r.id===raceId);
     if (!await confirmAction(`${verbs[action] || action}${race?` — ${race.label}`:""}?`)) return;
     const payload = await adminFetch("/api/admin/results-control", {method:"POST",body:JSON.stringify({action,raceId})});
-    controlSnapshot = payload; state.calls.races = payload.states; state.allRaces = payload.races.map(r=>({...r,label:FEAResultsUI.raceLabel({...r,stateName:stateNames[r.state]}),watch:state.watchlist?.get(r.id)})); renderControl(); if(currentRace()){renderRaceMeta(currentRace());renderCandidateList(currentRace());}
+    controlSnapshot = payload; state.calls.races = payload.states; state.allRaces = withAnalystRaces(payload.races.map(r=>({...r,label:FEAResultsUI.raceLabel({...r,stateName:stateNames[r.state]}),watch:state.watchlist?.get(r.id)}))); renderControl(); if(currentRace()){renderRaceMeta(currentRace());renderCandidateList(currentRace());}
     setStatus($("control-status"), "Saved.");backupStatus(payload);
   }
   function relativeTime(value) {
@@ -105,7 +105,7 @@
   }
   async function refreshControl() {
     if(refreshingControl) return; refreshingControl=true;
-    try { const payload=await adminFetch("/api/admin/results-control"); controlSnapshot={...payload,receivedAt:Date.now()}; state.allRaces=payload.races.map(r=>({...r,label:FEAResultsUI.raceLabel({...r,stateName:stateNames[r.state]}),watch:state.watchlist?.get(r.id)})); state.latestRaces=state.allRaces; state.calls.races=payload.states; renderControl(); if(currentRace()){renderRaceMeta(currentRace());renderCandidateList(currentRace());} }
+    try { const payload=await adminFetch("/api/admin/results-control"); controlSnapshot={...payload,receivedAt:Date.now()}; state.allRaces=withAnalystRaces(payload.races.map(r=>({...r,label:FEAResultsUI.raceLabel({...r,stateName:stateNames[r.state]}),watch:state.watchlist?.get(r.id)}))); state.latestRaces=state.allRaces; state.calls.races=payload.states; renderControl(); if(currentRace()){renderRaceMeta(currentRace());renderCandidateList(currentRace());} }
     catch(e) { setStatus($("control-status"),"Unable to refresh results. Your edits are still here.",true); }
     finally { refreshingControl=false; }
   }
@@ -185,6 +185,14 @@
       .replace(/'/g, "&#039;");
   }
 
+  const ANALYST_EXTRA_RACES = [
+    { id: "chicago-mayor-2027", label: "Chicago Mayor 2027", state: "IL", type: "mayor", district: "", candidates: [], expectedVotePercent: null, estimatedVoteReporting: null, lastUpdated: null, sourceUrl: null, providerRaceId: null, countyCount: 50 }
+  ];
+  function withAnalystRaces(races) {
+    const list = Array.isArray(races) ? [...races] : [];
+    for (const extra of ANALYST_EXTRA_RACES) if (!list.some((race) => race.id === extra.id)) list.push(extra);
+    return list;
+  }
   function currentRace() {
     return state.allRaces.find((race) => race.id === raceSelect.value) || null;
   }
@@ -478,7 +486,7 @@
     try { const response=await fetch("data/election-night-watchlist.json",{cache:"no-store"});state.watchlist=FEAResultsUI.watchMetadata(response.ok?await response.json():null,payload.races||[]); } catch {state.watchlist=new Map();}
     sessionStorage.setItem("feaAdminSecret", state.secret);
     state.latestRaces = payload.latestRaces || payload.races || [];
-    state.allRaces = payload.allRaces || state.latestRaces;
+    state.allRaces = withAnalystRaces(payload.allRaces || state.latestRaces);
     state.calls = payload.calls || { races: {} };
     state.notes = payload.notes || { races: {} };
     state.overlay = payload.overlay || { tickerItems: [], producerNote: "" };

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Election Library | Federal Elections Analysis</title>
+  <meta name="description" content="Searchable election results library from Federal Elections Analysis.">
+  <link rel="icon" href="/assets/img/FEA_Icon.webp" type="image/webp">
+  <meta name="theme-color" content="#849eed" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000e38" media="(prefers-color-scheme: dark)">
+  <script src="/assets/desk-theme.js?v=20261219-results1"></script>
+  <script src="/assets/theme.js?v=20261219-results1"></script>
+  <link rel="stylesheet" href="/assets/wiki.css?v=20261219-nav2">
+  <link rel="stylesheet" href="/assets/elections/elections.css?v=20261219-results12">
+</head>
+<body class="elections-page" data-page="election-library">
+  <header class="site-header">
+    <a class="brand" href="/">
+      <img class="brand-mark" src="/assets/img/FEA_Icon.webp" alt="Federal Elections Analysis">
+      <span><strong>Federal Elections Analysis</strong><small style="font-weight: 700;">Election analysis</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Primary navigation"><a href="/">Home</a><a class="active" aria-current="page" href="/elections">Results</a><a href="/videos">Videos</a><a href="/articles">Articles</a><details class="nav-dropdown"><summary>Features</summary><div class="nav-dropdown-menu"><a href="/features/polling-bias">State polling bias</a><a href="/features/partisan-index">Partisan Index</a><a href="/features/map-maker/2028">2028 Map Maker</a><a href="/features/map-maker/2027">2027 Map Maker</a><a href="/2026-atlas">Election Atlas</a><a href="/archive">Archive</a></div></details><details class="nav-dropdown"><summary>Polling averages</summary><div class="nav-dropdown-menu"><a href="/polling/trump-approval">Trump Approval</a><a href="/polling/generic-ballot">Generic Ballot</a><a href="/polling/2028-primary">2028 Primary</a></div></details></nav>
+  </header>
+
+  <main class="library-page">
+    <nav class="library-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><span aria-hidden="true">/</span><span>Election Library</span>
+    </nav>
+
+    <section class="library-hero" aria-labelledby="library-title">
+      <p class="library-kicker">Federal Elections Analysis</p>
+      <h1 id="library-title">Election Library</h1>
+      <p>Results and collections by year. Search elections and individual races.</p>
+    </section>
+
+    <section class="library-toolbar" aria-label="Library filters">
+      <label for="library-search">Search
+        <input id="library-search" type="search" placeholder="Election, state, district, or candidate" autocomplete="off">
+      </label>
+      <label for="library-year">Year
+        <select id="library-year"><option value="all">All years</option></select>
+      </label>
+      <label for="library-type">Type
+        <select id="library-type">
+          <option value="all">All types</option>
+          <option value="general">General</option>
+          <option value="runoff">Runoff</option>
+          <option value="municipal">Municipal</option>
+        </select>
+      </label>
+      <label for="library-geography">Geography
+        <select id="library-geography">
+          <option value="all">All</option>
+          <option value="national">National</option>
+          <option value="city">City</option>
+          <option value="district">District</option>
+        </select>
+      </label>
+    </section>
+
+    <div class="library-section-head">
+      <h2>Elections by year</h2>
+      <p id="library-count" role="status">Loading elections…</p>
+    </div>
+    <div id="library-list" aria-live="polite">
+      <p class="library-empty">Loading election library…</p>
+    </div>
+
+    <section id="library-race-section" aria-labelledby="library-race-title" hidden>
+      <div class="library-section-head">
+        <h2 id="library-race-title">Matching races</h2>
+        <p id="library-race-count" role="status"></p>
+      </div>
+      <div id="library-race-list" class="race-search-list" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="/assets/elections/library.js?v=20261219-results3" defer></script>
+</body>
+</html>

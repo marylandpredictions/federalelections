@@ -557,8 +557,8 @@
       const kicker = document.getElementById("race-page-kicker");
       if (kicker) {
         kicker.innerHTML = runoffPage
-          ? `<a href="/">Home</a><span aria-hidden="true">/</span><span>Louisiana runoffs</span><span aria-hidden="true">/</span><span>${esc(stateName(race))} ${esc(String(race.district))}</span>`
-          : `<a href="/2026-results">2026 results</a><span aria-hidden="true">/</span><a href="${officeUrl(race.type)}">${esc(OFFICE_PLURAL[race.type] || office)}</a><span aria-hidden="true">/</span><span>${esc(stateName(race))}</span>`;
+          ? `<a href="/">Home</a><span aria-hidden="true">/</span><a href="/elections">Election Library</a><span aria-hidden="true">/</span><span>Louisiana runoffs</span><span aria-hidden="true">/</span><span>${esc(stateName(race))} ${esc(String(race.district))}</span>`
+          : `<a href="/elections">Election Library</a><span aria-hidden="true">/</span><a href="/elections/2026/${esc(race.type)}">2026 ${esc(OFFICE_PLURAL[race.type] || office)}</a><span aria-hidden="true">/</span><span>${esc(stateName(race))}</span>`;
       }
       const heading = document.getElementById("race-page-title");
       if (heading) heading.textContent = name;

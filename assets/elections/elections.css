@@ -1,0 +1,675 @@
+/* Election Library, 2026 election collections, and the Chicago 2027 page.
+   Uses the same FEA results tokens and flat board canvas as the 2026 results
+   board and race pages (including the Louisiana runoff pages). */
+body.elections-page {
+  --board-bg: #0e1525;
+  --ink: var(--text-primary, #f5f7fd);
+  --muted: var(--text-muted, #a4b7d0);
+  --paper: var(--panel-bg, #1f2d45);
+  --paper-2: var(--panel-raised, #273750);
+  --line: var(--panel-border, #52627d);
+  --bg: var(--board-bg, #0e1525);
+  margin: 0;
+  padding-top: 0 !important;
+  background: var(--board-bg, #0e1525) !important;
+  color: var(--text-primary, #f5f7fd);
+  animation: none;
+}
+body.elections-page > .site-header {
+  position: sticky;
+  top: 0;
+  padding: 8px clamp(14px, 3vw, 44px);
+  background: color-mix(in srgb, var(--board-bg, #0e1525) 96%, transparent);
+}
+body.elections-page > .site-header .brand-mark { height: 34px; }
+.library-page,
+.collection-page {
+  --lib-line: color-mix(in srgb, var(--line) 55%, transparent);
+  --lib-line-strong: var(--line);
+  --lib-surface: var(--paper);
+  --lib-surface-2: var(--paper-2);
+  --lib-accent: var(--focus, #c1d1ff);
+  width: min(1180px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 14px 0 54px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.library-page a,
+.collection-page a {
+  color: var(--ink);
+}
+
+.library-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: .84rem;
+  font-weight: 800;
+}
+.library-breadcrumb a { color: var(--muted); text-decoration: none; }
+.library-breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+.library-breadcrumb span[aria-hidden] { opacity: .55; }
+
+.library-hero,
+.collection-hero,
+.chicago-hero {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+  border: 1px solid var(--lib-line);
+  border-radius: 8px;
+  background: var(--lib-surface);
+}
+.library-kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.library-hero h1,
+.collection-hero h1,
+.chicago-hero h1 {
+  margin: 0;
+  font: 950 clamp(1.7rem, 3.4vw, 2.5rem)/1.05 "Telegraf", "Segoe UI", Arial, sans-serif;
+  letter-spacing: -.01em;
+}
+.library-hero p,
+.collection-hero p,
+.chicago-hero p {
+  margin: 0;
+  max-width: 860px;
+  color: var(--muted);
+  font-weight: 700;
+  line-height: 1.45;
+}
+.library-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.library-chip,
+.library-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 24px;
+  padding: 2px 9px;
+  border: 1px solid var(--lib-line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper-2) 55%, transparent);
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.library-status[data-tone="upcoming"] { color: #dbe3ff; border-color: color-mix(in srgb, #c6d2ff 50%, transparent); }
+.library-status[data-tone="results"] { color: #8fe3b4; border-color: color-mix(in srgb, #49d38a 48%, transparent); }
+.library-status[data-tone="live"] { color: #ffd27a; border-color: color-mix(in srgb, #f4a629 50%, transparent); }
+.library-status[data-tone="certified"] { color: #9bd6ff; border-color: color-mix(in srgb, #6bb8ff 50%, transparent); }
+
+.library-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(130px, auto));
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--lib-line);
+  border-radius: 8px;
+  background: var(--lib-surface);
+  position: sticky;
+  top: calc(var(--header-offset, 74px) + 6px);
+  z-index: 40;
+  backdrop-filter: blur(10px);
+}
+.library-toolbar label { display: grid; gap: 3px; color: var(--muted); font-size: .68rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.library-toolbar input,
+.library-toolbar select,
+.library-search {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--lib-line-strong);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 72%, var(--paper));
+  color: var(--ink);
+  font: 800 .88rem/1.25 "Telegraf", "Segoe UI", Arial, sans-serif;
+}
+.library-toolbar input:focus,
+.library-toolbar select:focus,
+.library-search:focus { outline: 2px solid color-mix(in srgb, var(--lib-accent) 55%, transparent); outline-offset: 1px; }
+.library-toolbar input::placeholder,
+.library-search::placeholder { color: color-mix(in srgb, var(--muted) 72%, transparent); }
+
+.library-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+.library-section-head h2 {
+  margin: 0;
+  font: 950 1.15rem/1.15 "Telegraf", "Segoe UI", Arial, sans-serif;
+}
+.library-section-head p { margin: 0; color: var(--muted); font-size: .8rem; font-weight: 800; }
+
+.library-year { display: grid; gap: 6px; }
+.library-year-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--lib-line);
+}
+.library-year-head h2 { margin: 0; font: 950 1.55rem/1 "Telegraf", "Segoe UI", Arial, sans-serif; letter-spacing: -.02em; }
+.library-year-head span { color: var(--muted); font-size: .76rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+
+.library-list { display: grid; gap: 6px; }
+.election-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--lib-line);
+  border-radius: 7px;
+  background: var(--lib-surface);
+}
+.election-row:hover { border-color: var(--lib-line-strong); background: var(--lib-surface-2); }
+.election-date {
+  display: grid;
+  justify-items: center;
+  padding: 4px 6px;
+  border-right: 1px solid var(--lib-line);
+  line-height: 1;
+}
+.election-date strong { font: 950 1.15rem/1 "Telegraf", "Segoe UI", Arial, sans-serif; }
+.election-date span { color: var(--muted); font-size: .66rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.election-main { display: grid; gap: 3px; min-width: 0; }
+.election-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 950;
+  text-decoration: none;
+  line-height: 1.2;
+}
+.election-title:hover { text-decoration: underline; text-underline-offset: 3px; }
+.election-meta { color: var(--muted); font-size: .82rem; font-weight: 700; line-height: 1.35; }
+.election-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 1px; }
+.election-tags .library-chip { min-height: 20px; padding: 1px 7px; font-size: .66rem; }
+.election-actions { display: grid; gap: 5px; justify-items: end; }
+.library-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1px solid var(--lib-line-strong);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--paper-2) 78%, transparent);
+  color: var(--ink);
+  font: 900 .8rem/1 "Telegraf", "Segoe UI", Arial, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.library-btn:hover { border-color: var(--lib-accent); background: color-mix(in srgb, var(--lib-accent) 14%, var(--paper-2)); }
+.library-btn-primary { border-color: color-mix(in srgb, var(--lib-accent) 58%, transparent); background: color-mix(in srgb, var(--lib-accent) 18%, var(--paper-2)); }
+.library-link { color: var(--lib-accent); font-size: .76rem; font-weight: 900; text-decoration: none; }
+.library-link:hover { text-decoration: underline; }
+
+.race-search-list { display: grid; gap: 4px; }
+.race-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 10px;
+  border: 1px solid var(--lib-line);
+  border-radius: 6px;
+  background: var(--lib-surface);
+  text-decoration: none;
+}
+.race-search-row:hover { border-color: var(--lib-accent); }
+.race-search-row strong { font-size: .88rem; font-weight: 950; }
+.race-search-row span { display: block; color: var(--muted); font-size: .76rem; font-weight: 700; }
+.race-search-row em { color: var(--lib-accent); font-size: .74rem; font-style: normal; font-weight: 900; white-space: nowrap; }
+
+.library-note {
+  margin: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--lib-line);
+  border-left: 3px solid var(--lib-accent);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--paper-2) 45%, transparent);
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.library-empty { padding: 18px; text-align: center; color: var(--muted); font-weight: 800; }
+
+/* Collection pages */
+.collection-featured {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.featured-race {
+  display: grid;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid var(--lib-line);
+  border-radius: 7px;
+  background: var(--lib-surface);
+  text-decoration: none;
+}
+.featured-race:hover { border-color: var(--lib-accent); }
+.featured-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.featured-head strong { font-size: .94rem; font-weight: 950; line-height: 1.15; }
+.featured-candidates { display: grid; gap: 4px; }
+.featured-candidate { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 7px; align-items: center; font-size: .82rem; font-weight: 800; }
+.featured-candidate.is-winner { color: var(--ink); }
+.featured-candidate small { color: var(--muted); font-weight: 800; }
+.featured-candidate b { font-variant-numeric: tabular-nums; font-weight: 950; }
+.featured-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; color: var(--muted); font-size: .74rem; font-weight: 800; }
+
+.candidate-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: inline-grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--lib-accent) 20%, var(--paper-2));
+  color: var(--ink);
+  font-size: .66rem;
+  font-weight: 950;
+  flex: 0 0 auto;
+}
+.candidate-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.candidate-avatar.is-lg { width: 52px; height: 52px; font-size: .95rem; }
+
+.directory-toolbar {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(160px, 220px) minmax(130px, 170px);
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--lib-line);
+  border-radius: 8px;
+  background: var(--lib-surface);
+  position: sticky;
+  top: calc(var(--header-offset, 74px) + 6px);
+  z-index: 35;
+  backdrop-filter: blur(10px);
+}
+.directory-toolbar label { display: grid; gap: 3px; color: var(--muted); font-size: .68rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.directory-toolbar input,
+.directory-toolbar select {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid var(--lib-line-strong);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 72%, var(--paper));
+  color: var(--ink);
+  font: 800 .86rem/1.2 "Telegraf", "Segoe UI", Arial, sans-serif;
+}
+
+.state-group {
+  border: 1px solid var(--lib-line);
+  border-radius: 7px;
+  background: var(--lib-surface);
+  overflow: hidden;
+}
+.state-group + .state-group { margin-top: 6px; }
+.state-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--lib-line);
+  background: color-mix(in srgb, var(--paper-2) 52%, transparent);
+}
+.state-group-head h3 { margin: 0; font: 950 .98rem/1.15 "Telegraf", "Segoe UI", Arial, sans-serif; }
+.state-group-head span { color: var(--muted); font-size: .72rem; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; }
+.race-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 1.15fr) minmax(220px, 1.7fr) minmax(120px, .9fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--lib-line);
+  font-size: .84rem;
+}
+.race-row:last-child { border-bottom: 0; }
+.race-row:hover { background: color-mix(in srgb, var(--paper-2) 38%, transparent); }
+.race-row-name { display: grid; gap: 2px; min-width: 0; }
+.race-row-name a { font-weight: 950; text-decoration: none; }
+.race-row-name a:hover { text-decoration: underline; }
+.race-row-name small { color: var(--muted); font-size: .72rem; font-weight: 800; }
+.race-row-candidates { display: flex; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
+.race-row-candidate { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: .78rem; font-weight: 800; }
+.race-row-candidate.is-winner { color: var(--ink); }
+.race-row-candidate .candidate-avatar { width: 20px; height: 20px; font-size: .56rem; }
+.party-tag {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-size: .6rem;
+  font-weight: 950;
+  color: #fff;
+}
+.party-tag[data-party="D"] { background: #1467d8; }
+.party-tag[data-party="R"] { background: #c52833; }
+.party-tag[data-party="I"] { background: #7c5cd6; }
+.party-tag[data-party="O"] { background: #5a6478; }
+.race-row-result { display: grid; gap: 1px; min-width: 0; }
+.race-row-result strong { font-size: .76rem; font-weight: 950; }
+.race-row-result small { color: var(--muted); font-size: .72rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.race-row .library-btn { min-height: 28px; padding: 4px 8px; font-size: .72rem; }
+
+/* Chicago page */
+.chicago-date-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 8px; margin-top: 2px; }
+.chicago-date-card { padding: 9px 11px; border: 1px solid var(--lib-line-strong); border-radius: 6px; background: var(--lib-surface-2); display: grid; gap: 2px; }
+.chicago-date-card span { color: var(--muted); font-size: .68rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.chicago-date-card strong { font: 950 1.05rem/1.1 "Telegraf", "Segoe UI", Arial, sans-serif; }
+.chicago-date-card small { color: var(--muted); font-size: .74rem; font-weight: 700; }
+
+.chicago-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.chicago-panel {
+  display: grid;
+  gap: 8px;
+  padding: 13px 15px;
+  border: 1px solid var(--lib-line);
+  border-radius: 8px;
+  background: var(--lib-surface);
+  align-content: start;
+  min-width: 0;
+}
+.chicago-panel h2 { margin: 0; font: 950 1.15rem/1.15 "Telegraf", "Segoe UI", Arial, sans-serif; }
+.chicago-panel h3 { margin: 0; font: 950 .95rem/1.2 "Telegraf", "Segoe UI", Arial, sans-serif; }
+.chicago-panel p { margin: 0; color: var(--muted); font-size: .84rem; font-weight: 700; line-height: 1.45; }
+.chicago-panel ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: .84rem; font-weight: 700; line-height: 1.5; }
+.chicago-panel li strong { color: var(--ink); }
+.fact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.fact { padding: 8px 9px; border: 1px solid var(--lib-line); border-radius: 6px; background: var(--lib-surface-2); display: grid; gap: 2px; }
+.fact span { color: var(--muted); font-size: .66rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.fact strong { font-size: .86rem; font-weight: 950; line-height: 1.25; }
+.fact small { color: var(--muted); font-size: .72rem; font-weight: 700; line-height: 1.3; }
+
+.candidate-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.candidate-filter-btn {
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 1px solid var(--lib-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 900 .74rem/1 "Telegraf", "Segoe UI", Arial, sans-serif;
+}
+.candidate-filter-btn[aria-pressed="true"] { color: var(--ink); border-color: var(--lib-accent); background: color-mix(in srgb, var(--lib-accent) 16%, transparent); }
+.chicago-candidate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.chicago-candidate {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 9px 10px;
+  border: 1px solid var(--lib-line);
+  border-radius: 6px;
+  background: var(--lib-surface-2);
+}
+.chicago-candidate.is-challenged { border-style: dashed; }
+.chicago-candidate-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 950; line-height: 1.2; }
+.chicago-candidate p { margin: 2px 0 0; color: var(--muted); font-size: .78rem; font-weight: 700; line-height: 1.35; }
+.candidate-status { width: fit-content; padding: 1px 7px; border-radius: 999px; font-size: .64rem; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; border: 1px solid var(--lib-line-strong); color: var(--muted); }
+.candidate-status.is-challenged { color: #ffd27a; border-color: color-mix(in srgb, #f4a629 50%, transparent); }
+.candidate-status.is-filed { color: #8fe3b4; border-color: color-mix(in srgb, #49d38a 44%, transparent); }
+
+.poll-card { display: grid; gap: 7px; padding: 10px 11px; border: 1px solid var(--lib-line); border-radius: 6px; background: var(--lib-surface-2); }
+.poll-meta { display: flex; flex-wrap: wrap; gap: 5px 12px; color: var(--muted); font-size: .74rem; font-weight: 800; }
+.poll-meta strong { color: var(--ink); }
+.poll-table { width: 100%; border-collapse: collapse; }
+.poll-table th, .poll-table td { padding: 5px 6px; border-bottom: 1px solid var(--lib-line); text-align: left; font-size: .82rem; font-weight: 800; }
+.poll-table th { color: var(--muted); font-size: .66rem; letter-spacing: .05em; text-transform: uppercase; }
+.poll-table td:last-child, .poll-table th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.poll-table tr:last-child td { border-bottom: 0; }
+.poll-bar { height: 5px; border-radius: 999px; background: color-mix(in srgb, var(--lib-accent) 20%, transparent); overflow: hidden; min-width: 90px; }
+.poll-bar i { display: block; height: 100%; background: var(--lib-accent); }
+.poll-bar.is-undecided i { background: #9aa6bc; }
+
+.history-election { display: grid; gap: 8px; }
+.history-election > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.history-election > header strong { font: 950 1.05rem/1.1 "Telegraf", "Segoe UI", Arial, sans-serif; }
+.history-election > header span { color: var(--muted); font-size: .76rem; font-weight: 800; }
+.history-round { display: grid; gap: 4px; }
+.history-round h4 { margin: 0; font: 950 .82rem/1.2 "Telegraf", "Segoe UI", Arial, sans-serif; color: var(--ink); }
+.history-table { width: 100%; border-collapse: collapse; }
+.history-table td, .history-table th { padding: 4px 6px; border-bottom: 1px solid var(--lib-line); font-size: .78rem; font-weight: 800; text-align: left; }
+.history-table th { color: var(--muted); font-size: .64rem; letter-spacing: .05em; text-transform: uppercase; }
+.history-table td:nth-child(2), .history-table td:nth-child(3), .history-table th:nth-child(2), .history-table th:nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; }
+.history-table tr:last-child td { border-bottom: 0; }
+.history-table tr.is-advanced td { color: var(--ink); }
+.history-table tr.is-advanced td:first-child::after { content: " • advanced"; color: var(--muted); font-size: .66rem; font-weight: 900; }
+.history-table tr.is-winner td:first-child::after { content: " • winner"; color: #8fe3b4; font-size: .66rem; font-weight: 900; }
+.history-winner { color: #8fe3b4; }
+
+.chicago-map-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 310px); gap: 10px; align-items: start; }
+.ward-map-shell { position: relative; border: 1px solid var(--lib-line); border-radius: 7px; background: color-mix(in srgb, var(--bg) 55%, var(--paper)); overflow: hidden; }
+#chicago-ward-map { width: 100%; height: auto; display: block; touch-action: none; }
+#chicago-ward-map path.ward-shape { cursor: pointer; stroke: rgba(4, 10, 26, .85); stroke-width: .55; vector-effect: non-scaling-stroke; }
+#chicago-ward-map path.ward-shape:hover, #chicago-ward-map path.ward-shape:focus { stroke: #ffffff; stroke-width: 1.4; outline: none; }
+#chicago-ward-map path.ward-shape.is-selected { stroke: #ffd82d; stroke-width: 1.9; }
+.ward-map-controls { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; z-index: 5; }
+.ward-map-controls button { min-width: 28px; min-height: 28px; padding: 0 7px; border: 1px solid var(--lib-line-strong); border-radius: 5px; background: color-mix(in srgb, var(--paper-2) 90%, transparent); color: var(--ink); font: 900 .8rem/1 "Telegraf", "Segoe UI", Arial, sans-serif; }
+.ward-map-controls button:hover { border-color: var(--lib-accent); }
+.ward-tooltip { position: absolute; z-index: 8; pointer-events: none; padding: 6px 8px; border: 1px solid var(--lib-line-strong); border-radius: 5px; background: #071024; color: var(--ink); font-size: .76rem; font-weight: 800; line-height: 1.3; box-shadow: 0 8px 20px rgba(0, 0, 0, .35); max-width: 220px; }
+.ward-tooltip strong { display: block; font-size: .82rem; }
+.ward-legend { display: flex; flex-wrap: wrap; gap: 5px 10px; padding: 7px 10px; border-top: 1px solid var(--lib-line); color: var(--muted); font-size: .74rem; font-weight: 800; }
+.ward-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.ward-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; border: 1px solid var(--lib-line-strong); }
+.ward-panel { display: grid; gap: 7px; padding: 10px 11px; border: 1px solid var(--lib-line); border-radius: 7px; background: var(--lib-surface); align-content: start; }
+.ward-panel h3 { margin: 0; font: 950 1rem/1.15 "Telegraf", "Segoe UI", Arial, sans-serif; }
+.ward-panel p { margin: 0; color: var(--muted); font-size: .8rem; font-weight: 700; line-height: 1.4; }
+.ward-list { display: grid; gap: 3px; max-height: 300px; overflow: auto; padding-right: 2px; }
+.ward-list button { display: flex; justify-content: space-between; gap: 8px; padding: 5px 8px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--muted); font: 800 .78rem/1.2 "Telegraf", "Segoe UI", Arial, sans-serif; text-align: left; }
+.ward-list button:hover, .ward-list button[aria-pressed="true"] { border-color: var(--lib-line-strong); color: var(--ink); background: var(--lib-surface-2); }
+
+.results-state-card { display: grid; gap: 7px; padding: 11px 12px; border: 1px solid var(--lib-line); border-left: 3px solid var(--lib-accent); border-radius: 6px; background: var(--lib-surface-2); }
+.results-state-card strong { font: 950 .95rem/1.2 "Telegraf", "Segoe UI", Arial, sans-serif; }
+.results-state-card p { margin: 0; color: var(--muted); font-size: .82rem; font-weight: 700; line-height: 1.4; }
+.results-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 6px; }
+.results-stat { padding: 8px 9px; border: 1px solid var(--lib-line); border-radius: 6px; background: var(--lib-surface-2); display: grid; gap: 2px; }
+.results-stat span { color: var(--muted); font-size: .64rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.results-stat strong { font: 950 1.05rem/1.1 "Telegraf", "Segoe UI", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.results-stat small { color: var(--muted); font-size: .7rem; font-weight: 700; }
+.results-progress { height: 7px; border-radius: 999px; background: color-mix(in srgb, var(--lib-accent) 18%, transparent); overflow: hidden; }
+.results-progress i { display: block; height: 100%; background: var(--lib-accent); }
+.results-candidate-table { width: 100%; border-collapse: collapse; }
+.results-candidate-table th, .results-candidate-table td { padding: 6px 7px; border-bottom: 1px solid var(--lib-line); text-align: left; font-size: .82rem; font-weight: 800; }
+.results-candidate-table th { color: var(--muted); font-size: .66rem; letter-spacing: .05em; text-transform: uppercase; }
+.results-candidate-table td:nth-child(n+2), .results-candidate-table th:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
+.results-candidate-table tr:last-child td { border-bottom: 0; }
+
+.chicago-sources { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.chicago-sources li { display: grid; gap: 1px; padding: 6px 8px; border: 1px solid var(--lib-line); border-radius: 5px; background: var(--lib-surface-2); font-size: .78rem; font-weight: 700; }
+.chicago-sources a { font-weight: 900; text-decoration: none; color: var(--lib-accent); }
+.chicago-sources a:hover { text-decoration: underline; }
+.chicago-sources small { color: var(--muted); font-size: .72rem; }
+.photo-credit { color: var(--muted); font-size: .7rem; font-weight: 700; }
+
+/* Election Library visual cleanup */
+.library-page { width: min(1120px, calc(100% - 32px)); padding: 18px 0 64px; gap: 16px; }
+.library-page .library-breadcrumb { margin-top: 2px; font-size: .8rem; }
+.library-page .library-hero { gap: 7px; padding: 24px 26px; border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, color-mix(in srgb, var(--lib-accent) 8%, var(--lib-surface)), var(--lib-surface) 56%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
+.library-page .library-kicker { color: var(--lib-accent); font-size: .68rem; letter-spacing: .12em; }
+.library-page .library-hero h1 { font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -.025em; }
+.library-page .library-hero p { max-width: 680px; font-size: .92rem; }
+.library-page .library-toolbar { grid-template-columns: minmax(260px, 1.6fr) repeat(3, minmax(128px, .7fr)); gap: 10px; padding: 12px 14px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .16); }
+.library-page .library-toolbar label { gap: 5px; font-size: .66rem; letter-spacing: .08em; }
+.library-page .library-toolbar input,
+.library-page .library-toolbar select { min-height: 38px; padding: 7px 11px; border-radius: 8px; }
+.library-page .library-section-head { align-items: center; margin-top: 6px; }
+.library-page .library-section-head h2 { font-size: 1.2rem; }
+.library-page .library-section-head p { padding: 3px 10px; border: 1px solid var(--lib-line); border-radius: 999px; background: color-mix(in srgb, var(--lib-surface-2) 55%, transparent); font-size: .72rem; }
+.library-page .library-year { gap: 10px; margin-top: 2px; }
+.library-page .library-year + .library-year { margin-top: 8px; }
+.library-page .library-year-head { align-items: center; gap: 10px; padding-bottom: 8px; border-bottom-color: color-mix(in srgb, var(--lib-line) 80%, transparent); }
+.library-page .library-year-head h2 { font-size: 1.75rem; }
+.library-page .library-year-head span { padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--lib-surface-2) 55%, transparent); font-size: .68rem; }
+.library-page .library-list { gap: 8px; }
+.library-page .election-row { gap: 14px; padding: 13px 14px; border-radius: 10px; transition: border-color .15s ease, background .15s ease, transform .15s ease, box-shadow .15s ease; }
+.library-page .election-row:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0, 0, 0, .16); }
+.library-page .election-date { gap: 4px; justify-items: center; min-height: 52px; padding: 7px 8px; border: 1px solid var(--lib-line); border-radius: 8px; background: color-mix(in srgb, var(--paper-2) 55%, transparent); }
+.library-page .election-date strong { font-size: 1.3rem; }
+.library-page .election-date span { font-size: .64rem; }
+.library-page .election-main { gap: 4px; }
+.library-page .election-title { gap: 7px 8px; font-size: 1.04rem; }
+.library-page .library-status { min-height: 22px; padding: 2px 8px; font-size: .68rem; }
+.library-page .election-meta { font-size: .8rem; }
+.library-page .election-preview { gap: 6px 12px; margin-top: 1px; }
+.library-page .preview-counts { font-size: .78rem; }
+.library-page .preview-upcoming { width: fit-content; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, #c6d2ff 10%, transparent); }
+.library-page .election-actions { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 5px; min-width: 82px; }
+.library-page .library-btn { min-height: 34px; padding: 7px 14px; border-radius: 8px; font-size: .78rem; transition: border-color .15s ease, background .15s ease; }
+.library-page .library-btn-primary { border-color: color-mix(in srgb, var(--lib-accent) 58%, transparent); background: color-mix(in srgb, var(--lib-accent) 18%, var(--paper-2)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lib-accent) 12%, transparent); }
+.library-page .election-actions .library-link { padding: 2px 4px; color: var(--muted); font-size: .72rem; }
+.library-page .election-actions .library-link:hover { color: var(--lib-accent); }
+.library-page .race-search-row { gap: 12px; padding: 10px 12px; border-radius: 8px; transition: border-color .15s ease, background .15s ease; }
+.library-page .race-search-row:hover { background: var(--lib-surface-2); }
+
+@media (max-width: 900px) {
+  .library-toolbar { grid-template-columns: 1fr 1fr; position: static; }
+  .library-toolbar label:first-child { grid-column: 1 / -1; }
+  .directory-toolbar { grid-template-columns: 1fr 1fr; position: static; }
+  .directory-toolbar label:first-child { grid-column: 1 / -1; }
+  .race-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .race-row-result { grid-column: 1; }
+  .race-row .library-btn { grid-column: 2; justify-self: end; }
+}
+@media (max-width: 720px) {
+  .election-row { grid-template-columns: 58px minmax(0, 1fr); }
+  .election-actions { grid-column: 1 / -1; grid-auto-flow: column; justify-content: start; justify-items: start; }
+  .collection-featured { grid-template-columns: 1fr; }
+  .chicago-grid, .chicago-map-layout { grid-template-columns: 1fr; }
+  .chicago-candidate-grid { grid-template-columns: 1fr; }
+  .chicago-date-grid { grid-template-columns: 1fr; }
+  .race-row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 10px; }
+  .race-row .library-btn { grid-column: auto; justify-self: start; }
+  .library-toolbar, .directory-toolbar { grid-template-columns: 1fr; }
+  .library-toolbar label:first-child, .directory-toolbar label:first-child { grid-column: auto; }
+}
+
+/* Brief result/margin previews and party coloring */
+.preview-party-text[data-party="D"] { color: #78b7ff; }
+.preview-party-text[data-party="R"] { color: #ff8a91; }
+.preview-party-text[data-party="O"] { color: #c0c8d8; }
+.election-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; margin-top: 3px; }
+.preview-counts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; color: var(--ink); font-size: .78rem; font-weight: 800; }
+.preview-counts strong { font-weight: 950; }
+.preview-called, .preview-runner { color: var(--muted); font-weight: 800; }
+.preview-bar { display: inline-flex; width: 150px; height: 6px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--line) 40%, transparent); }
+.preview-bar i { display: block; height: 100%; }
+.preview-bar i[data-party="D"] { background: #1473e6; }
+.preview-bar i[data-party="R"] { background: #d6303c; }
+.preview-bar i[data-party="O"] { background: #8a94a8; }
+.preview-note { color: var(--muted); font-size: .74rem; font-weight: 800; }
+.preview-upcoming { color: #dbe3ff; font-size: .76rem; font-weight: 900; }
+.race-search-row { grid-template-columns: minmax(0, 1fr) minmax(150px, auto) auto; border-left: 3px solid var(--lib-line-strong); }
+.race-search-row[data-party="D"] { border-left-color: #1473e6; }
+.race-search-row[data-party="R"] { border-left-color: #d6303c; }
+.race-search-main { display: grid; gap: 1px; min-width: 0; }
+.race-search-row .race-search-main span { display: block; color: var(--muted); font-size: .74rem; font-weight: 700; }
+.race-search-row .race-search-preview { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 5px; color: var(--ink); font-size: .78rem; font-weight: 800; }
+.race-search-row .race-search-preview strong { color: var(--ink); font-size: .8rem; }
+.race-search-row .race-search-preview.is-upcoming { color: #dbe3ff; font-size: .74rem; font-weight: 900; }
+.race-search-row .party-tag { display: inline-grid; color: #fff; font-size: .6rem; }
+.race-search-row .preview-party-text { display: inline; }
+.race-row[data-party="D"] { box-shadow: inset 3px 0 0 #1473e6; }
+.race-row[data-party="R"] { box-shadow: inset 3px 0 0 #d6303c; }
+.race-row[data-party="O"] { box-shadow: inset 3px 0 0 #8a94a8; }
+
+/* Chicago results page: same race-results shell and cards as the 2026 race pages. */
+body.chicago-election-page {
+  --board-bg: #0e1525;
+  --ink: var(--text-primary, #f5f7fd);
+  --muted: var(--text-muted, #a4b7d0);
+  --paper: var(--panel-bg, #1f2d45);
+  --paper-2: var(--panel-raised, #273750);
+  --line: var(--panel-border, #52627d);
+  --bg: var(--board-bg, #0e1525);
+  --lib-line: color-mix(in srgb, var(--panel-border, #52627d) 55%, transparent);
+  --lib-line-strong: var(--panel-border, #52627d);
+  --lib-surface: var(--panel-bg, #1f2d45);
+  --lib-surface-2: var(--panel-raised, #273750);
+  --lib-accent: var(--focus, #c1d1ff);
+  margin: 0;
+  padding-top: 0 !important;
+  background: var(--board-bg, #0e1525) !important;
+  color: var(--text-primary, #f5f7fd);
+  animation: none;
+}
+body.chicago-election-page > .site-header {
+  position: sticky;
+  top: 0;
+  padding: 8px clamp(14px, 3vw, 44px);
+  background: color-mix(in srgb, var(--board-bg, #0e1525) 96%, transparent);
+}
+body.chicago-election-page > .site-header .brand-mark { height: 34px; }
+.chicago-election-page .race-status-pill[data-state="upcoming"] { background: color-mix(in srgb, #c6d2ff 18%, var(--panel-bg)); }
+.chicago-election-page #desk-status-rail a { color: var(--text-primary); font-weight: 700; }
+.chicago-election-page #chicago-ward-map { width: 100%; height: 100%; display: block; touch-action: none; }
+.chicago-election-page #chicago-ward-map path.ward-shape { stroke: rgba(255, 255, 255, .65); stroke-width: .8; cursor: pointer; }
+.chicago-election-page #chicago-ward-map path.ward-shape:hover, .chicago-election-page #chicago-ward-map path.ward-shape:focus { stroke: #ffffff; stroke-width: 2; outline: none; }
+.chicago-election-page #chicago-ward-map path.ward-shape.is-selected { stroke: #ffffff; stroke-width: 2.4; filter: brightness(1.1); }
+.chicago-election-page #chicago-ward-map .chicago-context-layer path.chicago-context-county { fill: color-mix(in srgb, var(--panel-bg, #1f2d45) 46%, var(--board-bg, #0e1525)); stroke: color-mix(in srgb, var(--panel-border, #52627d) 72%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chicago-election-page .ward-tooltip { display: block; width: auto; max-width: 220px; padding: 8px 10px; border: 1px solid var(--panel-border); border-radius: 6px; background: #071024; color: var(--text-primary); font-size: .78rem; font-weight: 800; line-height: 1.35; box-shadow: 0 8px 20px rgba(0, 0, 0, .35); }
+.chicago-election-page .ward-tooltip strong { display: block; margin-bottom: 2px; font-size: .84rem; }
+.chicago-election-page .ward-tooltip[hidden] { display: none !important; }
+.chicago-election-page .comparison-column[hidden], .chicago-election-page #desk-past-margins[hidden] { display: none !important; }
+.results-board.race-page.chicago-election-page #focused-race-panel.race-analysis-card { max-width: none !important; }
+.chicago-election-page .candidate-party-tag[data-party-tag="NP"] { background: var(--party-i, #9867e8); color: #ffffff; }
+.chicago-election-page .candidate-avatar { position: relative; display: inline-grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; overflow: hidden; border-radius: 9px; background: var(--candidate-color, #52627d); color: var(--candidate-ink, #fff); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); font: 900 .68rem/1 "Telegraf", "Segoe UI", Arial, sans-serif; letter-spacing: .02em; }
+.chicago-election-page .candidate-avatar.comparison { width: 28px; height: 28px; flex-basis: 28px; border-radius: 7px; }
+.chicago-election-page .candidate-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 18%; }
+.chicago-election-page .candidate-avatar-fallback { display: grid; width: 100%; height: 100%; place-items: center; }
+.chicago-election-page .selected-race-table td strong.candidate-name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 10px; }
+.chicago-election-page .selected-race-table td strong.candidate-name-row .candidate-party-tag { margin-left: 4px; }
+.chicago-election-page .comparison-candidate-name { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.chicago-election-page .comparison-candidate-name > span { min-width: 0; overflow-wrap: anywhere; }
+.chicago-election-page .comparison-candidate small .candidate-party-tag { margin-left: 0; margin-right: 3px; }
+.chicago-election-page .candidate-list-toggle { display: block; width: 100%; margin: 10px 0 2px; padding: 9px 12px; border: 1px solid var(--panel-border); border-radius: 8px; background: var(--panel-raised); color: var(--text-primary); font: inherit; font-size: .78rem; font-weight: 800; text-align: center; cursor: pointer; }
+.chicago-election-page .candidate-list-toggle:hover, .chicago-election-page .candidate-list-toggle:focus-visible { border-color: var(--focus); outline: none; }
+.chicago-election-page #race-county-table th .candidate-party-tag { margin-left: 4px; vertical-align: 1px; }
+@media (max-width: 900px) {
+  .race-search-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .race-search-row .race-search-main { grid-column: 1 / -1; }
+  .race-search-row .race-search-preview { justify-content: flex-start; grid-column: 1; }
+  .race-search-row em { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 900px) {
+  .library-page .library-toolbar { grid-template-columns: 1fr 1fr; position: static; }
+  .library-page .library-toolbar label:first-child { grid-column: 1 / -1; }
+  .library-page .election-actions { flex-direction: row; align-items: center; flex-wrap: wrap; }
+}
+@media (max-width: 720px) {
+  .preview-bar { width: 100%; }
+  .library-page .library-toolbar { grid-template-columns: 1fr; }
+  .library-page .library-toolbar label:first-child { grid-column: auto; }
+}
