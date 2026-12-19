@@ -66,7 +66,7 @@
     const size = ["small", "medium", "large", "full"].includes(block.size) ? block.size : "medium";
     const caption = block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : "";
     const alt = block.alt || block.caption || "Analyst comment image";
-    return `<figure class="analysis-note-media analysis-note-media-${esc(size)}"><a class="analysis-note-media-link" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Open full image"><img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>${caption}</figure>`;
+    return `<figure class="analysis-note-media analysis-note-media-${esc(size)}"><img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">${caption}</figure>`;
   }
   function embedMarkup(value) {
     const block = typeof value === "string" ? { url: value } : (value?.embed || value || {});
