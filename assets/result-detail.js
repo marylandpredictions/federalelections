@@ -997,9 +997,12 @@ function noteImageMarkup(value) {
   if (!url) return "";
   const size = ["small", "medium", "large", "full"].includes(block.size) ? block.size : "medium";
   const caption = block.caption ? `<figcaption>${escapeHtml(block.caption)}</figcaption>` : "";
+  const alt = block.alt || block.caption || "Analyst comment image";
   return `
     <figure class="analysis-note-media analysis-note-media-${escapeHtml(size)}">
-      <img src="${escapeHtml(url)}" alt="${escapeHtml(block.alt || block.caption || "")}" loading="lazy">
+      <a class="analysis-note-media-link" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="Open full image">
+        <img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+      </a>
       ${caption}
     </figure>
   `;
@@ -2246,12 +2249,44 @@ function countyRows(race) {
   `;
 }
 
+let analysisNotesCache = null;
+let analysisNotesSeq = 0;
+let analysisNotesAppliedSeq = 0;
+
 async function loadAnalysisNotes() {
+  const seq = ++analysisNotesSeq;
   const cacheBust = Date.now();
-  return fetch(`data/result-analysis-notes.json?v=${cacheBust}`, { cache: "no-store" })
-    .then((response) => response.ok ? response.json() : { races: {} })
-    .catch(() => ({ races: {} }));
+  let response = null;
+  try {
+    response = await fetch(`data/result-analysis-notes.json?v=${cacheBust}`, { cache: "no-store" });
+  } catch {
+    return analysisNotesCache;
+  }
+  if (!response?.ok) return analysisNotesCache;
+  const data = await response.json().catch(() => null);
+  if (!data || typeof data !== "object" || !data.races || typeof data.races !== "object") return analysisNotesCache;
+  if (seq >= analysisNotesAppliedSeq) {
+    analysisNotesCache = data;
+    analysisNotesAppliedSeq = seq;
+  }
+  return analysisNotesCache;
 }
+
+function analysisNoteTextMarkup(value) {
+  const normalized = String(value ?? "").replace(/\r\n?/g, "\n").trim();
+  if (!normalized) return "";
+  return normalized
+    .split(/\n{2,}/)
+    .map((block) => `<p class="analysis-note-text">${escapeHtml(block).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+}
+
+document.addEventListener("error", (event) => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.closest(".analysis-note-media")) return;
+  const figure = image.closest("figure");
+  if (figure) figure.hidden = true;
+}, true);
 
 async function analysisNoteMarkup(notes) {
   if (!Array.isArray(notes) || !notes.length) {
@@ -2291,7 +2326,7 @@ async function analysisNoteMarkup(notes) {
       <div class="analysis-note-copy">
         <p class="kicker">Latest analyst comment</p>
         ${analystByline(latest)}
-        <p>${escapeHtml(latest.text || "No note text entered.")}</p>
+        ${analysisNoteTextMarkup(latest.text || "No note text entered.")}
       </div>
       ${media}
       ${history.length ? `
@@ -2299,7 +2334,7 @@ async function analysisNoteMarkup(notes) {
           <summary>Previous analyst comments</summary>
           ${history.map((note) => `
             <article>
-              <p>${escapeHtml(note.text || "")}</p>
+              ${analysisNoteTextMarkup(note.text || "")}
               ${analystByline(note)}
             </article>
           `).join("")}
@@ -2313,11 +2348,14 @@ async function refreshAnalysisNotes(race) {
   const panel = page.querySelector(".analysis-note-panel");
   if (!panel || !race?.id) return;
   const notesData = await loadAnalysisNotes();
+  if (!notesData) return;
   const analystNotes = notesData.races?.[String(race.id)] || [];
+  const markup = (await analysisNoteMarkup(analystNotes)).trim();
   const replacement = document.createElement("div");
-  replacement.innerHTML = (await analysisNoteMarkup(analystNotes)).trim();
+  replacement.innerHTML = markup;
   const nextPanel = replacement.firstElementChild;
-  if (nextPanel) panel.replaceWith(nextPanel);
+  if (!nextPanel || panel.innerHTML.trim() === nextPanel.innerHTML.trim()) return;
+  panel.replaceWith(nextPanel);
 }
 
 function voteHistoryChart(race) {
@@ -3272,7 +3310,7 @@ async function renderRace(race) {
   const leader = leadingCandidate(race);
   const mapMarkup = await countyShapeMap(race);
   const notesData = await loadAnalysisNotes();
-  const analystNotes = notesData.races?.[String(race.id)] || [];
+  const analystNotes = notesData?.races?.[String(race.id)] || [];
   const closeIso = pollCloseIso(race);
   const reporting = Math.max(0, Math.min(100, Number(race.estimatedVoteReporting ?? 0)));
   document.title = `${race.electionName} | Federal Elections Analysis`;

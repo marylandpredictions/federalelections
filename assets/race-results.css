@@ -640,8 +640,11 @@ html body.results-board.race-page.has-site-header.has-status-rail {
 .results-board.race-page #desk-status-rail { position: sticky; bottom: 0; z-index: 20; min-height: var(--feed-rail-height, 30px); }
 
 /* Shared live analyst comment under the map */
-.results-board.race-page .race-map-analyst-notes { margin: 0; padding: 14px 16px; border: 0; border-top: 1px solid var(--panel-border); border-radius: 0; background: linear-gradient(135deg, color-mix(in srgb, #fff 4%, transparent), transparent 42%, color-mix(in srgb, #849eed 7%, transparent)), var(--panel-bg); box-shadow: none; }
+.results-board.race-page .race-map-analyst-notes { display: flex; flex-direction: column; gap: 12px; align-items: stretch; min-width: 0; margin: 0; padding: 14px 16px; border: 0; border-top: 1px solid var(--panel-border); border-radius: 0; background: linear-gradient(135deg, color-mix(in srgb, #fff 4%, transparent), transparent 42%, color-mix(in srgb, #849eed 7%, transparent)), var(--panel-bg); box-shadow: none; }
 .results-board.race-page .race-map-analyst-notes[hidden] { display: none !important; }
+.results-board.race-page .race-map-analyst-notes .analysis-note-media,
+.results-board.race-page .race-map-analyst-notes .analysis-note-media-link { width: 100%; }
+.results-board.race-page .race-map-analyst-notes .analysis-note-media img { width: 100%; height: auto; max-height: none; object-fit: contain; }
 .results-board.race-page .race-map-analyst-notes .analysis-note-history { border-top-color: var(--panel-border); }
 .results-board.race-page .race-map-analyst-notes .analysis-note-history article { background: var(--panel-raised); border-color: var(--panel-border); }
 .results-board.race-page .race-map-analyst-notes .analysis-note-byline strong { color: #ff7b8b; }
@@ -676,4 +679,5 @@ html body.results-board.race-page.has-site-header.has-status-rail {
   .results-board.race-page .race-county-search input { width: 100%; }
   .results-board.race-page .race-county-search { flex-basis: 100%; }
   .results-board.race-page .race-county-table-wrap { max-height: 70vh; }
+  .results-board.race-page .race-map-analyst-notes { padding: 12px; gap: 10px; }
 }

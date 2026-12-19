@@ -6353,10 +6353,15 @@ button.race-board-row {
 }
 
 .analysis-note-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(180px, .26fr);
-  gap: 14px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.analysis-note-copy {
+  min-width: 0;
 }
 
 .result-map-panel .analysis-note-panel {
@@ -6373,7 +6378,16 @@ button.race-board-row {
 .analysis-note-panel p {
   margin: 9px 0 0;
   color: var(--ink);
-  font: 850 .96rem/1.42 "Telegraf", "Segoe UI", Arial, sans-serif;
+  font: 500 .96rem/1.42 "Telegraf", "Segoe UI", Arial, sans-serif;
+}
+
+.analysis-note-panel p.analysis-note-text:first-of-type {
+  margin-top: 8px;
+}
+
+.analysis-note-text {
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .analysis-note-panel p.kicker {
@@ -6450,23 +6464,37 @@ button.race-board-row {
   object-fit: cover;
 }
 
-.analysis-note-media {
-  margin: 0;
-}
-
 .analysis-note-media,
 .analysis-note-embed {
   margin: 0;
+  width: 100%;
+  min-width: 0;
+}
+
+.analysis-note-media[hidden] {
+  display: none !important;
+}
+
+.analysis-note-media-link {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
 }
 
 .analysis-note-media img,
 .analysis-note-embed iframe {
   width: 100%;
-  max-height: 210px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  object-fit: cover;
   overflow: hidden;
+}
+
+.analysis-note-media img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  max-height: none;
+  object-fit: contain;
 }
 
 .analysis-note-embed iframe {
@@ -6480,6 +6508,26 @@ button.race-board-row {
   margin-top: 5px;
   color: var(--muted);
   font: 800 .68rem/1.2 "Telegraf", "Segoe UI", Arial, sans-serif;
+}
+
+@media (max-width: 600px) {
+  .analysis-note-panel {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .analysis-note-panel p {
+    font-size: .92rem;
+  }
+
+  .analysis-note-byline small {
+    white-space: normal;
+  }
+
+  .analysis-note-media img,
+  .analysis-note-embed iframe {
+    border-radius: 4px;
+  }
 }
 
 .analysis-note-forecast {

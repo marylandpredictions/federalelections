@@ -1,4 +1,4 @@
-/* Shared live analyst comments for race results pages.
+/* Shared live analyst comments for election page.
    Uses the existing data/result-analysis-notes.json store and admin API.
    Add a container with data-analyst-notes (race id or "auto") under the map. */
 (function (root) {
@@ -8,7 +8,9 @@
     "nathan-wang": { image: "/assets/img/analysts/nathan-wang.webp" },
     "nevonomical": { image: "/assets/img/analysts/Nevonomical.webp" },
   };
-  const cache = { data: null, at: 0 };
+  // Keep the last successful response. Never replace it with an empty or failed one.
+  const cache = { data: null, at: 0, seq: 0, applied: 0 };
+  const CACHE_TTL_MS = 15000;
 
   function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -49,13 +51,22 @@
       return "";
     }
   }
+  function textMarkup(value) {
+    const normalized = String(value ?? "").replace(/\r\n?/g, "\n").trim();
+    if (!normalized) return "";
+    return normalized
+      .split(/\n{2,}/)
+      .map((block) => `<p class="analysis-note-text">${esc(block).replace(/\n/g, "<br>")}</p>`)
+      .join("");
+  }
   function imageMarkup(value) {
     const block = typeof value === "string" ? { url: value } : (value || {});
     const url = safeMediaUrl(block.url || block.src);
     if (!url) return "";
     const size = ["small", "medium", "large", "full"].includes(block.size) ? block.size : "medium";
     const caption = block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : "";
-    return `<figure class="analysis-note-media analysis-note-media-${esc(size)}"><img src="${esc(url)}" alt="${esc(block.alt || block.caption || "")}" loading="lazy">${caption}</figure>`;
+    const alt = block.alt || block.caption || "Analyst comment image";
+    return `<figure class="analysis-note-media analysis-note-media-${esc(size)}"><a class="analysis-note-media-link" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Open full image"><img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>${caption}</figure>`;
   }
   function embedMarkup(value) {
     const block = typeof value === "string" ? { url: value } : (value?.embed || value || {});
@@ -77,7 +88,7 @@
     return `<div class="analysis-note-byline"><span class="analysis-note-avatar ${profile ? "has-image" : ""}${placeholder}">${avatar}</span><span>${note.date ? `<strong>${esc(note.date)}</strong>` : ""}<small>${esc(author)}${note.role ? `, ${esc(note.role)}` : ""}</small></span></div>`;
   }
   function panelMarkup(notes, options = {}) {
-    const list = Array.isArray(notes) ? notes : [];
+    const list = Array.isArray(notes) ? notes.slice() : [];
     if (!list.length) {
       if (options.hideWhenEmpty) return "";
       list.push({
@@ -87,14 +98,27 @@
     }
     const [latest, ...history] = list;
     const media = latest.image ? imageMarkup(latest.image) : latest.embed ? embedMarkup(latest.embed) : "";
-    return `<div class="analysis-note-copy"><p class="kicker">Latest analyst comment</p>${byline(latest)}<p>${esc(latest.text || "No note text entered.")}</p></div>${media}${history.length ? `<details class="analysis-note-history"><summary>Previous analyst comments</summary>${history.map((note) => `<article><p>${esc(note.text || "")}</p>${byline(note)}</article>`).join("")}</details>` : ""}`;
+    const latestText = textMarkup(latest.text || "No note text entered.");
+    return `<div class="analysis-note-copy"><p class="kicker">Latest analyst comment</p>${byline(latest)}${latestText}</div>${media}${history.length ? `<details class="analysis-note-history"><summary>Previous analyst comments</summary>${history.map((note) => `<article>${textMarkup(note.text || "")}${byline(note)}</article>`).join("")}</details>` : ""}`;
   }
   async function loadNotes(force = false) {
-    if (!force && cache.data && Date.now() - cache.at < 15000) return cache.data;
-    const response = await fetch(`/data/result-analysis-notes.json?v=${Date.now()}`, { cache: "no-store" }).catch(() => null);
-    const data = response?.ok ? await response.json().catch(() => null) : null;
-    cache.data = data || { races: {} };
-    cache.at = Date.now();
+    if (!force && cache.data && Date.now() - cache.at < CACHE_TTL_MS) return cache.data;
+    const seq = ++cache.seq;
+    let response = null;
+    try {
+      response = await fetch(`/data/result-analysis-notes.json?v=${Date.now()}`, { cache: "no-store" });
+    } catch {
+      return cache.data;
+    }
+    if (!response?.ok) return cache.data;
+    const data = await response.json().catch(() => null);
+    if (!data || typeof data !== "object" || !data.races || typeof data.races !== "object") return cache.data;
+    // A newer request already wrote the cache: never let an older response win.
+    if (seq >= cache.applied) {
+      cache.data = data;
+      cache.at = Date.now();
+      cache.applied = seq;
+    }
     return cache.data;
   }
   function deriveRaceId(element) {
@@ -112,25 +136,33 @@
     if (!raceId) return;
     element.dataset.analystNotes = raceId;
     const data = await loadNotes(force);
-    const notes = data.races?.[String(raceId)] || [];
+    if (!data) return;
+    const notes = Array.isArray(data.races?.[String(raceId)]) ? data.races[String(raceId)] : [];
     const html = panelMarkup(notes, { hideWhenEmpty: element.dataset.analystHideEmpty === "true" });
     if (element.dataset.analystHtml === html) return;
     element.dataset.analystHtml = html;
     element.innerHTML = html;
     element.hidden = !html;
   }
-  function mountAll(container = document) {
-    return Promise.all([...container.querySelectorAll("[data-analyst-notes]")].map((element) => mount(element)));
+  function mountAll(container = document, force = false) {
+    return Promise.all([...container.querySelectorAll("[data-analyst-notes]")].map((element) => mount(element, force)));
   }
   root.FEAAnalystNotes = { mount, mountAll, panelMarkup, loadNotes, deriveRaceId };
   if (typeof document === "undefined") return;
+  // A failed media load hides only that media block. The comment stays visible.
+  document.addEventListener("error", (event) => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement) || !image.closest(".analysis-note-media")) return;
+    const figure = image.closest("figure");
+    if (figure) figure.hidden = true;
+  }, true);
   const start = () => {
     mountAll();
     setInterval(() => {
-      if (document.visibilityState === "visible") mountAll();
+      if (document.visibilityState === "visible") mountAll(document, true);
     }, 30000);
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") mountAll();
+      if (document.visibilityState === "visible") mountAll(document, true);
     });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
