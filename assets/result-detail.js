@@ -1000,9 +1000,7 @@ function noteImageMarkup(value) {
   const alt = block.alt || block.caption || "Analyst comment image";
   return `
     <figure class="analysis-note-media analysis-note-media-${escapeHtml(size)}">
-      <a class="analysis-note-media-link" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="Open full image">
-        <img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-      </a>
+      <img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
       ${caption}
     </figure>
   `;
