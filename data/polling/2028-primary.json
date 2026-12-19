@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "race": "2028 presidential primary",
-  "builtAt": "2026-12-17T17:21:12.585Z",
+  "builtAt": "2026-12-19T16:02:42.986Z",
   "source": "VoteHub + Wikipedia + Pollfinity public polls",
   "sourceUrl": "https://votehub.com/polls/api/",
   "sources": [
@@ -10,7 +10,9 @@
       "sourceUrl": "https://votehub.com/polls/api/",
       "license": "CC BY 4.0",
       "fetched": 205,
-      "usable": 205
+      "usable": 205,
+      "fallback": true,
+      "error": "https://api.votehub.com/polls?poll_type=presidential-primary&limit=500 → 500"
     },
     {
       "source": "pollfinity",
@@ -74076,7 +74078,9 @@
             "sourceUrl": "https://votehub.com/polls/api/",
             "license": "CC BY 4.0",
             "fetched": 205,
-            "usable": 205
+            "usable": 205,
+            "fallback": true,
+            "error": "https://api.votehub.com/polls?poll_type=presidential-primary&limit=500 → 500"
           },
           {
             "source": "pollfinity",
@@ -74104,7 +74108,13 @@
             ]
           }
         ],
-        "errors": [],
+        "errors": [
+          {
+            "source": "votehub",
+            "error": "https://api.votehub.com/polls?poll_type=presidential-primary&limit=500 → 500",
+            "fallback": true
+          }
+        ],
         "sources": [
           "votehub",
           "wikipedia"
@@ -134199,7 +134209,9 @@
             "sourceUrl": "https://votehub.com/polls/api/",
             "license": "CC BY 4.0",
             "fetched": 205,
-            "usable": 205
+            "usable": 205,
+            "fallback": true,
+            "error": "https://api.votehub.com/polls?poll_type=presidential-primary&limit=500 → 500"
           },
           {
             "source": "pollfinity",
@@ -134227,7 +134239,13 @@
             ]
           }
         ],
-        "errors": [],
+        "errors": [
+          {
+            "source": "votehub",
+            "error": "https://api.votehub.com/polls?poll_type=presidential-primary&limit=500 → 500",
+            "fallback": true
+          }
+        ],
         "sources": [
           "votehub",
           "wikipedia"
@@ -134241,6 +134259,12 @@
   ],
   "coverage": {
     "collapsedDuplicates": 87,
-    "sourceErrors": []
+    "sourceErrors": [
+      {
+        "source": "votehub",
+        "error": "https://api.votehub.com/polls?poll_type=presidential-primary&limit=500 → 500",
+        "fallback": true
+      }
+    ]
   }
 }

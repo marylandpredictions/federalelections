@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "subject": "2026 Generic Congressional Ballot",
   "asOf": "2026-12-10",
-  "builtAt": "2026-12-16T20:25:41.283Z",
+  "builtAt": "2026-12-19T16:02:45.017Z",
   "source": "VoteHub + Pollfinity public polls",
   "sourceUrl": "https://votehub.com/polls/api/",
   "sources": [
@@ -10425,7 +10425,11 @@
             "votehub:gen202ips86625ab0"
           ]
         }
-      ]
+      ],
+      "current": null,
+      "lastUpdated": null,
+      "fallback": true,
+      "error": "HTTP 500"
     },
     {
       "source": "pollfinity",
@@ -10438,7 +10442,7 @@
           "pollster": "Emerson College Polling",
           "endDate": "2026-12-10",
           "startDate": "2026-12-10",
-          "population": "lv",
+          "population": "a",
           "sampleSize": null,
           "partisan": false,
           "dem": 49,
@@ -10457,7 +10461,7 @@
           "pollster": "Emerson",
           "endDate": "2026-12-10",
           "startDate": "2026-12-10",
-          "population": "lv",
+          "population": "a",
           "sampleSize": null,
           "partisan": false,
           "dem": 49,
@@ -10489,7 +10493,13 @@
     "latestPoll": "2026-12-10",
     "usablePolls": 424,
     "collapsedDuplicates": 12,
-    "sourceErrors": []
+    "sourceErrors": [
+      {
+        "source": "votehub",
+        "error": "HTTP 500",
+        "fallback": true
+      }
+    ]
   },
   "current": {
     "dem": 49.1,
@@ -17925,7 +17935,7 @@
       "pollster": "Emerson College Polling",
       "endDate": "2026-12-10",
       "startDate": "2026-12-10",
-      "population": "lv",
+      "population": "a",
       "sampleSize": null,
       "dem": 49,
       "rep": 37,
@@ -20912,7 +20922,7 @@
       "2026-12-10",
       49,
       37,
-      1.188
+      0.99
     ]
   ]
 }
