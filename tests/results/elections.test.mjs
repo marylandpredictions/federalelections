@@ -246,6 +246,14 @@ test("Chicago gives every candidate a unique color shared across results and com
   assert.equal(chicago.colorFor("Lori E. Lightfoot", colors), colors.get("Lori Lightfoot"));
 });
 
+test("Chicago results page has no polling tab", async () => {
+  const script = await readText("assets/elections/chicago-2027.js");
+  const css = await readText("assets/elections/elections.css");
+  assert.doesNotMatch(script, /data-panel-tab="polling"/);
+  assert.doesNotMatch(script, /function pollingMarkup/);
+  assert.doesNotMatch(css, /chicago-poll/);
+});
+
 test("Chicago ward geographies exist for all 50 wards", async () => {
   const wards = await readJson("data/features/chicago-wards-2023.geojson");
   const numbers = new Set(wards.features.map((feature) => Number(feature.properties.ward)));

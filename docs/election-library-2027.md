@@ -87,8 +87,16 @@ Reviewed `race-results.js`, `results-desk-board.js`, `desk-experience.js`, `resu
 - Surrounding outlines: added `data/features/chicago-area-counties.geojson` (11 Chicago-area counties); map fits wards with 26% context margin and draws county outlines behind wards. The city outline masks the context layer inside Chicago so the low-detail county line is hidden along Chicago's Lake Michigan coastline.
 - `assets/election-analyst-notes.js` unchanged. Cache queries bumped to `20261219-results18`; tests updated to cover context counties, mask, ward clear button, and margin lens.
 
+## Ninth pass (poll chart and map/photo follow-ups)
+
+- Added a `Polling` tab to the Chicago Analysis card, between `trends` and `Probability`. It renders the verified NORC/ChicagoSpeaks first-choice poll from `data/elections/chicago-mayor-2027.json`: bars in candidate colors, `NP` tags, 15 candidates plus `Not sure`, poll facts (pollster, field dates, published date, sample, population, margin of error, mode), source links and the multi-candidate/runoff notes.
+- Expanded the poll's `results` from the top 5 to the full 16-row chart (WTTW / NORC): Giannoulias 26.9, Johnson 16.3, Wilson 7.4, Mendoza 7.1, Quigley 4.1, Pappas 3.1, Carter-Walters 1.6, Kelly 1.4, Nee 1.4, Cardenas 1.3, Ma 0.4, Quinlan 0.4, Maronto 0.2, Brewer 0.1, Holberg 0.1, Not sure 28.2. Rows use official candidate names for color matching plus chart labels; figures sum to 100.0%.
+- Polling styles added to `assets/elections/elections.css`; cache queries bumped to `20261219-results23` and JSON fetch to `?v=3`. Test added: `Chicago polling lists the full first-choice chart and sums to 100` (10 tests pass).
+- Earlier in this pass: surrounding county outlines and zoom grouping fixed, city mask built from ward outer rings, aspect-matched map viewBox with ResizeObserver, and 5 more Wikimedia Commons candidate portraits (11 of 14 candidates now have photos; Lisa Nee, William J. Quinlan and Zoe X. Ma keep initials).
+
 ## Checks
 
+- `node --test tests/results/elections.test.mjs` — 10 passed after ninth pass; preview shows the Polling tab with 16 rows, no horizontal overflow at 1366px or 390px.
 - `node --test tests/results/elections.test.mjs` — 9 passed after eighth pass.
 - Preview synthetic live test (results file backed up and restored): citywide rows sorted Brewer/Giannoulias/Quigley; Margin lens changed Ward 1 fill to 90% mix and Ward 3 to 39% mix; Ward 1 detail showed `Ward 1 Full race results`, vote-sorted candidates, and facts `Votes counted 1,000`, `Expected vote in 100.0%`, `Lead margin 50.0 pts`.
 - Scheduled preview: 11 context county paths render behind 50 wards; mask path exists; clicking Ward 1 row opens `Ward 1` detail with `Awaiting ward results.` and clear button; clear returns to `Results`.
