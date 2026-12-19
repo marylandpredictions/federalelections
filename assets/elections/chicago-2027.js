@@ -894,7 +894,7 @@
     document.body.classList.add("has-status-rail");
     try {
       const [data, results] = await Promise.all([
-        fetch("/data/elections/chicago-mayor-2027.json?v=2").then((response) => { if (!response.ok) throw new Error(`data ${response.status}`); return response.json(); }),
+        fetch("/data/elections/chicago-mayor-2027.json?v=3").then((response) => { if (!response.ok) throw new Error(`data ${response.status}`); return response.json(); }),
         fetch("/data/elections/chicago-mayor-2027-results.json").then((response) => (response.ok ? response.json() : null)).catch(() => null),
       ]);
       state.data = data;
